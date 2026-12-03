@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The Chatwoot plugin (0.2.1) can act on the conversation it answers.** The agent can hand it to a person (one notice to the customer, a private note, optional team or agent, the conversation opened and checked), resolve it, leave private notes, add labels and set the priority. Email with an empty body is read by its subject, automatic email is no longer answered, attachments reach the agent and files can be sent back, and Chatwoot shows it typing.
+
 ### Fixed
 
 - The self-contained binaries for Linux x86 and macOS ARM build again. They were missing from the 0.22.0 and 0.23.0 releases after the build machines changed underneath them. The Docker images were not affected.

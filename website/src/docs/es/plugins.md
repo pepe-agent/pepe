@@ -526,6 +526,16 @@ pepe plugin install ./examples/plugins/chatwoot
 
 **Traspaso nativo a una persona, sin pegamento adicional.** Chatwoot lleva la señal de traspaso en cada webhook: el `status` de la conversación. El plugin implementa `parse/1` para responder solo a las conversaciones marcadas `pending` (propiedad del bot); en el momento en que un agente humano la toma (`open`), Pepe se queda callado, y retoma en cuanto vuelve a `pending`.
 
+**El agente puede actuar sobre la conversación.** Termina su respuesta con una directiva que el canal ejecuta y que el cliente nunca ve: `[[CHATWOOT_HANDOFF]]` avisa al cliente una sola vez, deja una nota privada, asigna un equipo o una persona si lo configuras, abre la conversación y confirma que quedó abierta. `[[CHATWOOT_RESOLVE]]`, `[[CHATWOOT_NOTE]]`, `[[CHATWOOT_LABELS]]` y `[[CHATWOOT_PRIORITY]]` la resuelven, la anotan, la etiquetan y le dan prioridad. La directiva no lleva ningún ID de conversación que se pueda equivocar y no requiere permiso de herramienta.
+
+```text
+[[CHATWOOT_HANDOFF]]
+message: Voy a pasar tu caso a un especialista.
+reason: Pregunta por la comisión.
+```
+
+**Lo que lee.** Un correo sin cuerpo se lee por su asunto, las respuestas automáticas y los remitentes `no-reply` no reciben contestación, los adjuntos llegan al agente (que también puede enviar archivos) y Chatwoot muestra que está escribiendo mientras trabaja. El `README.md` del plugin recoge todos los campos y las instrucciones para pegar en el agente.
+
 **Configuración, del lado de Chatwoot:** crea un AgentBot y apunta su webhook saliente a `https://TU_HOST/webhooks/<project>/chatwoot/<slug>`. La conexión guarda `base_url`, `account_id` y un `api_token` (como `${ENV_VAR}`) a través de `config_schema/0`, completados desde el panel con el mismo patrón de Configurar que cualquier otro plugin.
 
 La conexión se crea en el panel, en Integraciones (la página de Plugins tiene un botón que lleva allí). El secreto del webhook (`webhook_secret`, que es el secreto del AgentBot) es obligatorio: Pepe verifica la firma de cada entrega y, fuera del entorno de desarrollo, rechaza las peticiones sin firma, mal firmadas o antiguas. Guárdalo como `${ENV_VAR}`.

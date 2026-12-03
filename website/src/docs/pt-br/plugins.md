@@ -528,6 +528,16 @@ pepe plugin install ./examples/plugins/chatwoot
 
 **Transferência para um humano de forma nativa, sem nenhuma integração extra.** O Chatwoot já carrega o sinal de transferência em todo webhook: o `status` da conversa. O plugin implementa `parse/1` para responder só às conversas marcadas como `pending` (sob controle do bot); no instante em que um atendente humano assume (`open`), o Pepe fica quieto, e só volta a falar quando a conversa retorna para `pending`.
 
+**O agente pode agir na conversa.** Ele termina a resposta com uma diretiva que o canal executa e o cliente nunca vê: `[[CHATWOOT_HANDOFF]]` avisa o cliente uma vez, deixa uma nota privada, atribui um time ou uma pessoa se você quiser, abre a conversa e confirma que ficou aberta. `[[CHATWOOT_RESOLVE]]`, `[[CHATWOOT_NOTE]]`, `[[CHATWOOT_LABELS]]` e `[[CHATWOOT_PRIORITY]]` resolvem, anotam, etiquetam e priorizam. A diretiva não tem ID de conversa para errar e não precisa de permissão de ferramenta.
+
+```text
+[[CHATWOOT_HANDOFF]]
+message: Vou encaminhar seu caso para um especialista.
+reason: Pergunta sobre comissão.
+```
+
+**O que ele lê.** E-mail sem corpo é lido pelo assunto, respostas automáticas e remetentes `no-reply` não são respondidos, os anexos chegam ao agente (que também envia arquivos) e o Chatwoot mostra que ele está digitando enquanto trabalha. O `README.pt-BR.md` do plugin traz todos os campos e as instruções para colar no agente.
+
 **Configurando no Chatwoot:** crie um AgentBot e aponte o webhook de saída dele para `https://SEU_HOST/webhooks/<project>/chatwoot/<slug>`. A conexão guarda `base_url`, `account_id` e um `api_token` (como `${ENV_VAR}`) via `config_schema/0`, preenchidos pelo painel, no mesmo padrão de Configurar de qualquer outro plugin.
 
 A conexão é criada no painel, em Integrações (a página de Plugins tem um botão que leva até lá). O segredo do webhook (`webhook_secret`, que é o segredo do AgentBot) é obrigatório: o Pepe confere a assinatura de cada entrega e, fora do ambiente de desenvolvimento, recusa requisições sem assinatura, com assinatura errada ou antigas. Guarde como `${ENV_VAR}`.
