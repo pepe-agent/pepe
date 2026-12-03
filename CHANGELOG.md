@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The self-contained binaries for Linux x86 and macOS ARM build again. They were missing from the 0.22.0 and 0.23.0 releases after the build machines changed underneath them. The Docker images were not affected.
+
 ## [0.23.0] - 2026-12-03
 
 ### Added
