@@ -7,7 +7,18 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- The dashboard now fills the webhook URL with the address you opened it on, when it is a public one, instead of `YOUR_HOST`, and says what to do when it cannot.
+- Who can train a connection: the default option now says only what applies to the chosen mode.
+- The Plugins page now shows a "Configure in Integrations" button on channel plugins, which are set up there.
+- **The Google Workspace plugin (0.2.2) can work a whole inbox.** On top of searching and sending, an agent can read a message or conversation in full, reply in the same thread, mark read or unread, archive, apply or remove labels, move to spam (only as malicious or unrelated advertising) or to the trash, and take a temporary lease on an email so two runs do not work on it at once. A reply is refused when the email was already answered. Each action is its own tool, so spam and trash can be left waiting for a person. There is no permanent delete.
+- **Mail and calendar text is now treated as written by a stranger.** After reading it, a run asks again before using pre-approved tools. An agent that acts on incoming mail without a person present needs `trust_untrusted_content`.
 - **A subscription connection now shows its sign-in status on the Models page.** A new "Sign-in" line says until when the current token is valid and that Pepe renews it on its own. When the provider refuses the renewal (the subscription lapsed or the access was revoked), the line turns red and asks you to sign in again with Reconnect, instead of leaving you to find out from a failed conversation.
+
+### Fixed
+
+- Chatwoot plugin: incoming webhooks are now verified with the signature Chatwoot actually sends, and the webhook secret can be filled from the dashboard. It is required: unsigned requests are refused outside development.
+- Google Workspace plugin: the access token field and `GOOGLE_ACCESS_TOKEN` are gone. It connects with the client ID, client secret and refresh token only, so an expired token left in the form can no longer break the connection.
+- Google Workspace plugin: searching mail and replying in a thread failed before reaching Gmail, because of how the requested headers were put in the address.
 
 ## [0.22.0] - 2026-11-12
 

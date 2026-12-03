@@ -45,21 +45,35 @@ defmodule Pepe.Webhooks do
 
   @doc """
   The scheme+host every callback URL is built from. `PEPE_PUBLIC_URL` overrides outright;
-  else falls back to `PHX_HOST` (already set for a release's endpoint, see
-  `config/runtime.exs`) as `https://<host>`, else the `"YOUR_HOST"` placeholder. Reads the
-  raw env var, not `Application.get_env` - `config/runtime.exs` never runs under plain
-  `mix pepe ...`.
+  else `PHX_HOST` (already set for a release's endpoint, see `config/runtime.exs`) as
+  `https://<host>`; else `seen`, the address the dashboard was opened on, when a provider
+  could reach it too; else the `"YOUR_HOST"` placeholder. Reads the raw env var, not
+  `Application.get_env` - `config/runtime.exs` never runs under plain `mix pepe ...`.
   """
-  def public_host do
+  def public_host(seen \\ nil) do
     System.get_env("PEPE_PUBLIC_URL") ||
       case System.get_env("PHX_HOST") do
         host when is_binary(host) and host != "" -> "https://" <> host
-        _ -> "https://YOUR_HOST"
+        _ -> reachable_origin(seen) || "https://YOUR_HOST"
       end
   end
 
+  # A localhost, private or single-label name means something only on this side of the network.
+  defp reachable_origin(%URI{scheme: scheme, host: host, port: port}) when is_binary(scheme) and is_binary(host) do
+    public? =
+      case Pepe.Net.parse_address(host) do
+        {:ok, ip} -> not Pepe.Net.internal?(ip)
+        :error -> String.contains?(host, ".") and not String.ends_with?(host, [".local", ".localhost", ".internal"])
+      end
+
+    if public?, do: URI.to_string(%URI{scheme: scheme, host: host, port: port})
+  end
+
+  defp reachable_origin(_unknown), do: nil
+
   @doc "The full callback URL for a connection - what gets pasted into the provider's own webhook config."
-  def callback_url(project, provider, slug), do: "#{public_host()}/webhooks/#{project || "root"}/#{provider}/#{slug}"
+  def callback_url(project, provider, slug, seen \\ nil),
+    do: "#{public_host(seen)}/webhooks/#{project || "root"}/#{provider}/#{slug}"
 
   @doc "The provider module for a name (built-in or plugin), or nil."
   def provider(name), do: Map.get(registry(), name)

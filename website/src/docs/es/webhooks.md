@@ -19,7 +19,7 @@ Un `GET` a esa URL responde al handshake de verificación del proveedor (Pepe si
 
 Hay una sola ruta genérica para todo esto. Agregar un proveedor nuevo nunca implica agregar un endpoint nuevo.
 
-<div class="note"><strong>Host público.</strong> Los canales por webhook necesitan una URL a la que la plataforma pueda llegar. Expón tu instancia de Pepe detrás de un proxy inverso o un túnel. Si <code>PHX_HOST</code> ya está definido (ver <a href="../deploy/">Desplegar en un servidor</a>), las URL de retorno ya salen bien; define <code>PEPE_PUBLIC_URL</code> para sobrescribir eso o completarlo cuando no lo esté. Si solo necesitas un túnel rápido para probar, corre <code>pepe serve --tunnel</code>.</div>
+<div class="note"><strong>Host público.</strong> Los canales por webhook necesitan una URL a la que la plataforma pueda llegar. Expón tu instancia de Pepe detrás de un proxy inverso o un túnel. Si <code>PHX_HOST</code> ya está definido (ver <a href="../deploy/">Desplegar en un servidor</a>), las URL de retorno ya salen bien; define <code>PEPE_PUBLIC_URL</code> para sobrescribir eso o completarlo cuando no lo esté. Sin ninguna de las dos, el panel usa la dirección en la que lo abriste, siempre que sea pública. Si solo necesitas un túnel rápido para probar, corre <code>pepe serve --tunnel</code>.</div>
 
 ## Slack, Discord, Microsoft Teams, Google Chat
 

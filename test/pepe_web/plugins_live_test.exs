@@ -83,9 +83,18 @@ defmodule PepeWeb.PluginsLiveTest do
     render_click(view, "configure", %{"name" => "google"})
 
     view
-    |> form("form[phx-submit=settings_save]", %{"cfg" => %{"access_token" => "${GOOGLE_TOKEN}"}})
+    |> form("form[phx-submit=settings_save]", %{"cfg" => %{"refresh_token" => "${GOOGLE_TOKEN}"}})
     |> render_submit()
 
-    assert Pepe.Config.plugin_config("google")["access_token"] == "${GOOGLE_TOKEN}"
+    assert Pepe.Config.plugin_config("google")["refresh_token"] == "${GOOGLE_TOKEN}"
+  end
+
+  test "a channel plugin points to Integrations, where its connections are set up" do
+    {:ok, view, _} = live(conn(), "/plugins")
+    render_click(view, "toggle_trust")
+    view |> form("form[phx-submit=install]", %{src: "examples/plugins/chatwoot"}) |> render_submit()
+    render_async(view)
+
+    assert has_element?(view, ~s(a[href^="/integrations"]), "Configure in Integrations")
   end
 end

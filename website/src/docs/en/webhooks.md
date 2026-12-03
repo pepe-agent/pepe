@@ -33,7 +33,7 @@ endpoint.
 platform can reach. Expose your Pepe instance behind a reverse proxy or a
 tunnel. If <code>PHX_HOST</code> is already set (see <a href="../deploy/">Deploying</a>),
 the callback URLs the CLI and dashboard print already use it; set
-<code>PEPE_PUBLIC_URL</code> to override that or fill it in when it isn't. For a
+<code>PEPE_PUBLIC_URL</code> to override that or fill it in when it isn't. Without either, the dashboard uses the address you opened it on, as long as it is a public one. For a
 quick tunnel while testing, run <code>pepe serve --tunnel</code>.</div>
 
 ## Slack, Discord, Microsoft Teams, Google Chat

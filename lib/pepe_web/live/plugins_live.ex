@@ -103,6 +103,10 @@ defmodule PepeWeb.PluginsLive do
                 <div :if={manifest_desc(p)} class="mt-0.5 truncate text-base text-zinc-400">{manifest_desc(p)}</div>
               </div>
               <div class="flex shrink-0 flex-wrap gap-1">
+                <%!-- A channel is set up per connection, on another page: say so here, where people look. --%>
+                <.link :if={channel?(p)} navigate={~p"/integrations?#{[scope: @scope]}"} class={btn_ghost()}>
+                  {gettext("Configure in Integrations")}
+                </.link>
                 <button :if={configurable?(p)} phx-click="configure" phx-value-name={p.name} class={btn_ghost()}>{gettext("Configure")}</button>
                 <button phx-click="remove" phx-value-name={p.name}
                   data-confirm={gettext("Remove plugin %{name}?", name: p.name)}
@@ -274,6 +278,15 @@ defmodule PepeWeb.PluginsLive do
 
   defp configurable?(%{manifest: %{"config" => fields}}) when is_list(fields), do: fields != []
   defp configurable?(_), do: false
+
+  defp channel?(%{manifest: %{"provides" => provides}}) when is_list(provides) do
+    Enum.any?(provides, fn
+      "channel:" <> name -> not Pepe.Webhooks.builtin?(name) and Pepe.Webhooks.provider(name) != nil
+      _ -> false
+    end)
+  end
+
+  defp channel?(_), do: false
 
   defp settings_val(values, key), do: to_string(Map.get(values, key, ""))
 

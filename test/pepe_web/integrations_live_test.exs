@@ -13,8 +13,10 @@ defmodule PepeWeb.IntegrationsLiveTest do
 
     home = Path.join(System.tmp_dir!(), "pepe_integrations_#{System.unique_integer([:positive])}")
     File.mkdir_p!(Path.join(home, "plugins"))
-    prev = System.get_env("PEPE_HOME")
+    prev = Map.new(~w(PEPE_HOME PEPE_PUBLIC_URL PHX_HOST), &{&1, System.get_env(&1)})
     System.put_env("PEPE_HOME", home)
+    # A public address set in the developer's shell would replace the one these tests look for.
+    Enum.each(~w(PEPE_PUBLIC_URL PHX_HOST), &System.delete_env/1)
 
     # install the Chatwoot channel plugin so its provider shows up
     {:ok, "chatwoot", _} = Pepe.Plugins.install("examples/plugins/chatwoot")
@@ -22,7 +24,11 @@ defmodule PepeWeb.IntegrationsLiveTest do
     Config.put_agent(%Config.Agent{name: "assistant", system_prompt: "hi"})
 
     on_exit(fn ->
-      if prev, do: System.put_env("PEPE_HOME", prev), else: System.delete_env("PEPE_HOME")
+      Enum.each(prev, fn
+        {key, nil} -> System.delete_env(key)
+        {key, value} -> System.put_env(key, value)
+      end)
+
       File.rm_rf(home)
     end)
 
@@ -67,5 +73,31 @@ defmodule PepeWeb.IntegrationsLiveTest do
     # back on the list, the webhook URL is shown for pasting into the provider
     assert html =~ "/webhooks/"
     assert html =~ "chatwoot/acme"
+  end
+
+  test "the default for who can train says only what applies to the chosen mode" do
+    {:ok, view, _} = live(conn(), "/integrations")
+    html = view |> element("button[phx-value-name='chatwoot']") |> render_click()
+
+    assert html =~ "Default in Support mode: no one"
+    refute html =~ "Default in Admin mode"
+
+    html = view |> form("form[phx-submit=save]", %{"mode" => "admin"}) |> render_change()
+    assert html =~ "Default in Admin mode: everyone"
+  end
+
+  test "the webhook URL uses the address the dashboard was opened on, and says so when it cannot" do
+    Pepe.Config.put_webhook("cw", %{"provider" => "chatwoot", "agent" => "a", "mode" => "support", "config" => %{}})
+
+    # The dashboard only answers to a name it was told about.
+    Pepe.Config.save(Map.put(Pepe.Config.load(), "dashboard", %{"allowed_hosts" => ["pepe.example.com"]}))
+
+    {:ok, _view, html} = live(%{conn() | host: "pepe.example.com"}, "/integrations")
+    assert html =~ "http://pepe.example.com/webhooks/root/chatwoot/cw"
+    refute html =~ "replace YOUR_HOST"
+
+    {:ok, _view, html} = live(%{conn() | host: "localhost"}, "/integrations")
+    assert html =~ "https://YOUR_HOST/webhooks/root/chatwoot/cw"
+    assert html =~ "replace YOUR_HOST"
   end
 end

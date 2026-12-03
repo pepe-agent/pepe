@@ -54,6 +54,38 @@ defmodule Pepe.PluginProviderTest do
     assert :ignore = mod.parse(%{"event" => "conversation_updated"})
   end
 
+  test "chatwoot accepts only deliveries signed with the bot secret, and recent ones", %{home: home} do
+    install_chatwoot(home)
+    mod = Pepe.Webhooks.provider("chatwoot")
+    config = %{"config" => %{"webhook_secret" => "s3cret"}}
+    body = ~s({"event":"message_created"})
+    now = System.system_time(:second)
+
+    assert :ok = mod.authenticate(config, body, signed("s3cret", now, body))
+    assert :error = mod.authenticate(config, body <> " ", signed("s3cret", now, body))
+    assert :error = mod.authenticate(config, body, signed("other", now, body))
+    assert :error = mod.authenticate(config, body, signed("s3cret", now - 3600, body))
+    assert :error = mod.authenticate(config, body, %{"x-chatwoot-signature" => "s3cret"})
+    assert :error = mod.authenticate(config, body, %{})
+  end
+
+  test "chatwoot refuses unsigned deliveries when no secret is set, and asks for one", %{home: home} do
+    install_chatwoot(home)
+    mod = Pepe.Webhooks.provider("chatwoot")
+
+    assert :error = mod.authenticate(%{"config" => %{}}, "{}", %{})
+    assert "webhook_secret" in Enum.map(mod.config_schema(), & &1["key"])
+  end
+
+  defp signed(secret, timestamp, body) do
+    mac = :crypto.mac(:hmac, :sha256, secret, "#{timestamp}.#{body}")
+
+    %{
+      "x-chatwoot-timestamp" => to_string(timestamp),
+      "x-chatwoot-signature" => "sha256=" <> Base.encode16(mac, case: :lower)
+    }
+  end
+
   test "chatwoot deliver posts an outgoing message to the conversation", %{home: home} do
     install_chatwoot(home)
     mod = Pepe.Webhooks.provider("chatwoot")

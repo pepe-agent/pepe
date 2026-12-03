@@ -36,6 +36,7 @@ defmodule PepeWeb.ConnectionsComponent do
     {:ok,
      socket
      |> assign(assigns)
+     |> assign(:host_uri, socket.host_uri)
      |> assign(:webhooks, Config.webhooks())
      |> assign_new(:show_picker, fn -> true end)
      |> assign_new(:adding, fn -> nil end)
@@ -119,9 +120,12 @@ defmodule PepeWeb.ConnectionsComponent do
               <span class="text-zinc-500">{gettext("answers the channels that have no agent of their own")}</span>
             </:item>
             <:item :if={mention_gated?(p.name)} label={gettext("Mention:")}>{mention_default_label(e["mention_optional"] == true)}</:item>
-            <:item label={gettext("Webhook URL")} mono>{webhook_url(e["project"], p.name, slug)}</:item>
+            <:item label={gettext("Webhook URL")} mono>{webhook_url(e["project"], p.name, slug, @host_uri)}</:item>
           </.meta_list>
           <p class="mt-2 text-xs text-zinc-600">{gettext("Paste this into the provider as the address it sends messages to.")}</p>
+          <p :if={unknown_host?(e["project"], p.name, slug, @host_uri)} class="mt-1 text-xs text-orange-400/80">
+            {gettext("Pepe does not know its public address, so replace YOUR_HOST with it. To have it filled in, set PEPE_PUBLIC_URL.")}
+          </p>
           <%!-- The channels this connection has heard from, each with its own settings. --%>
           <.live_component
             module={PepeWeb.SeenChannelsComponent}
@@ -221,7 +225,7 @@ defmodule PepeWeb.ConnectionsComponent do
               field="trainers"
               value={@form_values["trainers"]}
               people={@form_people}
-              inherit_label={gettext("Default: everyone in an Admin connection, no one in a Support one")}
+              inherit_label={default_trainers_label(fval(@form_values, "mode"))}
               rename_form={@editing_slug && @id <> "-rename-person"}
               renaming={@renaming_person}
               target={@myself}
@@ -517,6 +521,10 @@ defmodule PepeWeb.ConnectionsComponent do
     end
   end
 
+  # What "default" means depends on the mode picked above, so only that answer is shown.
+  defp default_trainers_label("admin"), do: gettext("Default in Admin mode: everyone")
+  defp default_trainers_label(_), do: gettext("Default in Support mode: no one")
+
   defp mode_hint("admin"),
     do:
       gettext(
@@ -585,5 +593,7 @@ defmodule PepeWeb.ConnectionsComponent do
   defp fval(values, key), do: to_string(Map.get(values, key, ""))
   defp cfgval(values, key), do: to_string(get_in(values, ["cfg", key]) || "")
 
-  defp webhook_url(project, provider, slug), do: Pepe.Webhooks.callback_url(project, provider, slug)
+  defp webhook_url(project, provider, slug, seen), do: Pepe.Webhooks.callback_url(project, provider, slug, seen)
+
+  defp unknown_host?(project, provider, slug, seen), do: webhook_url(project, provider, slug, seen) =~ "//YOUR_HOST/"
 end

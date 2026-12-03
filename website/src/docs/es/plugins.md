@@ -343,7 +343,7 @@ Para conceder una herramienta a *otro* agente, la acción `add_tool` de `manage_
 
 ## Dónde viven los plugins y cómo se cargan
 
-Los plugins viven en `~/.pepe/plugins/` (respeta `PEPE_HOME`). Pepe recorre esa carpeta de forma recursiva buscando archivos `.exs`, compila cada uno una sola vez, y solo vuelve a compilarlo cuando cambia en disco. Sueltas un archivo ahí y funciona sin reiniciar nada; lo editas, y el cambio se aplica en la siguiente llamada a una herramienta. Un mismo archivo puede definir varios módulos (el ejemplo de Google de más abajo trae cuatro).
+Los plugins viven en `~/.pepe/plugins/` (respeta `PEPE_HOME`). Pepe recorre esa carpeta de forma recursiva buscando archivos `.exs`, compila cada uno una sola vez, y solo vuelve a compilarlo cuando cambia en disco. Sueltas un archivo ahí y funciona sin reiniciar nada; lo editas, y el cambio se aplica en la siguiente llamada a una herramienta. Un mismo archivo puede definir varios módulos (el ejemplo de Google de más abajo trae así diez herramientas).
 
 Un plugin toma una de dos formas: un archivo `.exs` suelto, o un **paquete** (un directorio con un `manifest.json` y uno o más archivos `.exs`).
 
@@ -403,15 +403,14 @@ El `manifest.json` de un paquete lo identifica, lo describe y, lo más útil de 
 ```json
 {
   "name": "google",
-  "version": "0.1.0",
-  "description": "Google Workspace tools: read/create Calendar events and search/send Gmail, as agent tools.",
-  "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_send"],
+  "version": "0.2.2",
+  "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
+  "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],
   "config": [
-    {"key": "access_token", "label": "Access token", "type": "secret", "hint": "ya29... (expires in ~1h); or fill the refresh trio below. Store as ${ENV_VAR} to keep it out of the file."},
     {"key": "client_id", "label": "OAuth client ID", "type": "text", "hint": "...apps.googleusercontent.com"},
     {"key": "client_secret", "label": "OAuth client secret", "type": "secret"},
-    {"key": "refresh_token", "label": "Refresh token", "type": "secret", "hint": "minted once from the consent flow; survives access-token expiry"}
+    {"key": "refresh_token", "label": "Refresh token", "type": "secret", "hint": "minted once from the consent flow"}
   ]
 }
 ```
@@ -421,7 +420,7 @@ Cada entrada de `config` describe un campo: `key` (el nombre que lee tu código)
 Lee un ajuste guardado desde el código de tu propio plugin con `Pepe.Plugins.config/3` (el nombre es el del paquete en el manifiesto; el tercer argumento es un valor por defecto):
 
 ```elixir
-token = Pepe.Plugins.config("google", "access_token")
+secret = Pepe.Plugins.config("google", "client_secret")
 region = Pepe.Plugins.config("myplugin", "region", "us-east-1")
 ```
 
@@ -429,27 +428,29 @@ Un patrón habitual: preferir el valor guardado en el panel, y si no está, recu
 
 ## Ejemplo: el plugin de herramientas de Google Workspace
 
-`examples/plugins/google/google.exs` trae cuatro herramientas en un solo archivo:
+`examples/plugins/google/google.exs` trae diez herramientas en un solo archivo:
 
 | Herramienta | Qué hace |
 |------|--------------|
 | `gcal_upcoming` | Lista los próximos eventos del Google Calendar principal |
 | `gcal_create_event` | Crea un evento (resumen, inicio, fin, descripción) |
-| `gmail_search` | Busca en Gmail y devuelve remitente y asunto de las coincidencias |
-| `gmail_send` | Envía un correo en texto plano |
+| `gmail_search` | Busca en Gmail: id del mensaje y de la conversación, fecha, si está sin leer, remitente y asunto |
+| `gmail_read` | Lee el cuerpo completo de un mensaje o de toda la conversación |
+| `gmail_send` | Envía un correo nuevo en texto plano |
+| `gmail_reply` | Responde en la misma conversación y se niega a contestar dos veces el mismo correo |
+| `gmail_organize` | Marca como leído o no leído, archiva, pone o quita tus etiquetas |
+| `gmail_spam` | Mueve a spam (solo como `malicious` o `unrelated_advertising`) o lo saca de ahí |
+| `gmail_trash` | Manda a la papelera o restaura; no hay borrado definitivo |
+| `gmail_claim` | Reserva un correo por un tiempo, para que dos ejecuciones no lo trabajen a la vez |
+
+Cada acción es una herramienta aparte, para que las habilites una por una. Leer correo o calendario trae texto escrito por otra persona, así que desde ese momento esa ejecución vuelve a pedir permiso para herramientas ya aprobadas. Un agente que tiene que actuar solo sobre el correo entrante necesita `trust_untrusted_content`; si dejas `gmail_spam` y `gmail_trash` fuera de `auto_approve`, esas dos siguen esperando a una persona.
 
 ```bash
 pepe plugin install ./examples/plugins/google
-pepe agent add assistant --tools gcal_upcoming,gcal_create_event,gmail_search,gmail_send
+pepe agent add assistant --tools gcal_upcoming,gcal_create_event,gmail_search,gmail_read,gmail_send,gmail_reply,gmail_organize,gmail_spam,gmail_trash,gmail_claim
 ```
 
-Se autentica con un token bearer de OAuth2 resuelto en el momento de cada llamada; nada sensible queda embebido en el código. Puedes exportar un token de acceso ya generado (lo más rápido, pero expira en aproximadamente una hora):
-
-```bash
-export GOOGLE_ACCESS_TOKEN=ya29....
-```
-
-o usar un refresh token (sobrevive a la expiración, porque el plugin genera un token de acceso nuevo en cada llamada):
+Se autentica con OAuth2 usando el ID de cliente, el secreto y un refresh token, leídos en el momento de cada llamada; nada sensible queda embebido en el código. El propio plugin genera un token de acceso nuevo en cada llamada, así que no hay ningún token que pegar ni renovar:
 
 ```bash
 export GOOGLE_CLIENT_ID=...apps.googleusercontent.com
@@ -463,6 +464,7 @@ El código completo de una de las herramientas, para ver el patrón de principio
 
 ```elixir
 defmodule Pepe.Plugins.GCalUpcoming do
+  @moduledoc "List the next few events on the primary Google Calendar."
   @behaviour Pepe.Tools.Tool
 
   import Pepe.Tools.Tool, only: [function: 3]
@@ -470,6 +472,10 @@ defmodule Pepe.Plugins.GCalUpcoming do
 
   @impl true
   def name, do: "gcal_upcoming"
+
+  # Anybody can send an invite, so event titles are text a stranger wrote.
+  @impl true
+  def outside_content?, do: true
 
   @impl true
   def spec do
@@ -490,10 +496,17 @@ defmodule Pepe.Plugins.GCalUpcoming do
       params = [maxResults: max, orderBy: "startTime", singleEvents: true, timeMin: now]
 
       case API.get("https://www.googleapis.com/calendar/v3/calendars/primary/events", token, params) do
-        {:ok, %{"items" => items}} -> {:ok, format_events(items)}
+        {:ok, %{"items" => [_ | _] = items}} -> {:ok, API.untrusted("calendar", format_events(items))}
         {:ok, _} -> {:ok, "No upcoming events."}
         error -> error
       end
+    end)
+  end
+
+  defp format_events(items) do
+    Enum.map_join(items, "\n", fn e ->
+      start = get_in(e, ["start", "dateTime"]) || get_in(e, ["start", "date"]) || "?"
+      "#{start}  #{e["summary"] || "(no title)"}"
     end)
   end
 end
@@ -514,6 +527,8 @@ pepe plugin install ./examples/plugins/chatwoot
 **Traspaso nativo a una persona, sin pegamento adicional.** Chatwoot lleva la señal de traspaso en cada webhook: el `status` de la conversación. El plugin implementa `parse/1` para responder solo a las conversaciones marcadas `pending` (propiedad del bot); en el momento en que un agente humano la toma (`open`), Pepe se queda callado, y retoma en cuanto vuelve a `pending`.
 
 **Configuración, del lado de Chatwoot:** crea un AgentBot y apunta su webhook saliente a `https://TU_HOST/webhooks/<project>/chatwoot/<slug>`. La conexión guarda `base_url`, `account_id` y un `api_token` (como `${ENV_VAR}`) a través de `config_schema/0`, completados desde el panel con el mismo patrón de Configurar que cualquier otro plugin.
+
+La conexión se crea en el panel, en Integraciones (la página de Plugins tiene un botón que lleva allí). El secreto del webhook (`webhook_secret`, que es el secreto del AgentBot) es obligatorio: Pepe verifica la firma de cada entrega y, fuera del entorno de desarrollo, rechaza las peticiones sin firma, mal firmadas o antiguas. Guárdalo como `${ENV_VAR}`.
 
 > Esta es una de dos formas mutuamente excluyentes de usar WhatsApp: **o bien** WhatsApp directo dentro de Pepe (el proveedor `whatsapp` integrado), **o bien** WhatsApp sobre Chatwoot con Pepe detrás (este plugin). Nunca conectes el mismo número a las dos a la vez.
 
