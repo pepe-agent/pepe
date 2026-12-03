@@ -466,6 +466,7 @@ O código completo de uma dessas ferramentas, mostrando o padrão do começo ao 
 
 ```elixir
 defmodule Pepe.Plugins.GCalUpcoming do
+  @moduledoc "List the next few events on the primary Google Calendar."
   @behaviour Pepe.Tools.Tool
 
   import Pepe.Tools.Tool, only: [function: 3]
@@ -473,6 +474,10 @@ defmodule Pepe.Plugins.GCalUpcoming do
 
   @impl true
   def name, do: "gcal_upcoming"
+
+  # Anybody can send an invite, so event titles are text a stranger wrote.
+  @impl true
+  def outside_content?, do: true
 
   @impl true
   def spec do
@@ -493,10 +498,17 @@ defmodule Pepe.Plugins.GCalUpcoming do
       params = [maxResults: max, orderBy: "startTime", singleEvents: true, timeMin: now]
 
       case API.get("https://www.googleapis.com/calendar/v3/calendars/primary/events", token, params) do
-        {:ok, %{"items" => items}} -> {:ok, format_events(items)}
+        {:ok, %{"items" => [_ | _] = items}} -> {:ok, API.untrusted("calendar", format_events(items))}
         {:ok, _} -> {:ok, "No upcoming events."}
         error -> error
       end
+    end)
+  end
+
+  defp format_events(items) do
+    Enum.map_join(items, "\n", fn e ->
+      start = get_in(e, ["start", "dateTime"]) || get_in(e, ["start", "date"]) || "?"
+      "#{start}  #{e["summary"] || "(no title)"}"
     end)
   end
 end

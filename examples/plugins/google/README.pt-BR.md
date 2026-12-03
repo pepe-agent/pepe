@@ -23,7 +23,7 @@ Cada ação é uma ferramenta separada, para você liberar uma a uma. Ler e-mail
 
 Uma resposta do tipo "não tenho interesse" ou "remova meu contato" não é spam. Em vez de `gmail_spam`, coloque a pessoa na sua lista de bloqueio (um marcador como `opt-out` resolve) e encerre com cordialidade.
 
-`gmail_claim` evita que duas execuções trabalhem no mesmo e-mail: o `claim`, antes de começar, devolve uma reserva, e o `done` (aplica o marcador `pepe-processed`) e o `release` só funcionam com ela. Se uma execução morrer no meio, a reserva vence em 15 minutos.
+`gmail_claim` evita que duas execuções trabalhem no mesmo e-mail: o `claim`, antes de começar, devolve uma reserva, e o `done` (aplica o marcador `pepe-processed`) e o `release` só funcionam com ela. A reserva dura 15 minutos, então a execução precisa terminar nesse prazo: depois disso outra pode reservar o e-mail, mesmo que a primeira ainda esteja trabalhando. É também o que libera o e-mail quando uma execução morre no meio.
 
 É uma reserva temporária, e não uma garantia de que algo será feito uma única vez. Se a execução parar depois de enviar e antes do `done`, o e-mail volta a poder ser reservado. Por isso, o que agir sobre ele precisa poder ser repetido sem dano, ou conferir antes o que já foi enviado. O `gmail_reply` faz essa conferência sozinho e recusa responder um e-mail que já teve resposta.
 

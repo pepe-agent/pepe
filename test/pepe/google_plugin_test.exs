@@ -120,7 +120,7 @@ defmodule Pepe.GooglePluginTest do
     stub_gmail(thread([received("m1", "Orçamento\r\nBcc: evil@x.com")]))
 
     assert {:ok, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Hi"}, %{})
-    assert msg =~ "ana@x.com"
+    refute msg =~ "ana@x.com"
 
     assert_received {:post, "/messages/send", %{"threadId" => "t1", "raw" => raw}}
     mail = Base.url_decode64!(raw, padding: false)
@@ -160,18 +160,34 @@ defmodule Pepe.GooglePluginTest do
     assert_received {:post, "/messages/send", _}
   end
 
-  test "gmail_reply sees its own reply by the headers, and by position when there are none" do
-    for messages <- [
-          [received("m1", "Hi"), received("m2", "Also"), sent("m3", "<m1@x.com>")],
-          [received("m1", "Hi"), sent("m3", nil)]
-        ] do
-      stub_gmail(thread(messages))
+  test "gmail_reply sees its own reply by In-Reply-To, or by the last id in References" do
+    references = %{"name" => "References", "value" => "<m0@x.com>\r\n <m1@x.com> (sent from desktop)"}
+    by_references = put_in(sent("m3", nil), ["payload", "headers"], [references])
+
+    for reply <- [sent("m3", "<m1@x.com>"), by_references] do
+      stub_gmail(thread([received("m1", "Hi"), received("m2", "Also"), reply]))
 
       assert {:error, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Again"}, %{})
       assert msg =~ "already answered"
     end
 
     refute_received {:post, "/messages/send", _}
+  end
+
+  test "gmail_reply holds back when a later sent message does not say what it answers" do
+    stub_gmail(thread([received("m1", "Hi"), sent("m3", nil)]))
+
+    assert {:error, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Again"}, %{})
+    assert msg =~ "cannot tell"
+    refute_received {:post, "/messages/send", _}
+  end
+
+  test "gmail_read falls back to the HTML when the plain text part is empty" do
+    payload = %{"mimeType" => "multipart/alternative", "parts" => [part("text/plain", "\r\n"), part("text/html", "<p>Real</p>")]}
+    stub_gmail(%{"/messages/m1" => %{"id" => "m1", "payload" => payload}})
+
+    assert {:ok, out} = Pepe.Plugins.GmailRead.run(%{"message_id" => "m1"}, %{})
+    assert out =~ "Real"
   end
 
   test "gmail_reply sends nothing without a conversation id or a Message-ID" do

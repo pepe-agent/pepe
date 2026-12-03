@@ -25,7 +25,7 @@ Each action is a separate tool so you can grant them one by one. Reading mail or
 
 A reply that says "not interested" or "remove me" is not spam. Keep it out of `gmail_spam`: put it on your block list (a label such as `opt-out` works) and close politely.
 
-`gmail_claim` keeps two runs from working on the same email: `claim` before starting returns a lease, and `done` (adds the `pepe-processed` label) or `release` need that lease. A lease left behind by a run that died expires after 15 minutes.
+`gmail_claim` keeps two runs from working on the same email: `claim` before starting returns a lease, and `done` (adds the `pepe-processed` label) or `release` need that lease. A lease lasts 15 minutes, so a run has to finish within that time: afterwards another run may claim the email, even if the first one is still working.
 
 It is a lease, not a guarantee of doing something only once. A run that stops after sending but before `done` leaves the email free to be claimed again, so whatever acts on it should be safe to repeat, or check what was already sent first. `gmail_reply` does that check on its own and refuses to answer an email that already has a reply.
 

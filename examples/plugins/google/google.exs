@@ -454,15 +454,17 @@ defmodule Pepe.Plugins.GmailRead do
   end
 
   defp text(%{"parts" => parts}) do
-    case parts |> Enum.map(&text/1) |> Enum.reject(&(&1 in [nil, ""])) do
+    case parts |> Enum.map(&text/1) |> Enum.reject(&is_nil/1) do
       [] -> nil
       texts -> Enum.join(texts, "\n\n")
     end
   end
 
-  defp text(%{"mimeType" => "text/plain", "body" => %{"data" => data}}), do: decode(data)
-  defp text(%{"mimeType" => "text/html", "body" => %{"data" => data}}), do: data |> decode() |> html_text()
+  defp text(%{"mimeType" => "text/plain", "body" => %{"data" => data}}), do: data |> decode() |> present()
+  defp text(%{"mimeType" => "text/html", "body" => %{"data" => data}}), do: data |> decode() |> html_text() |> present()
   defp text(_), do: nil
+
+  defp present(text), do: if(is_binary(text) and String.trim(text) != "", do: text)
 
   defp plain?(%{"mimeType" => "text/plain"}), do: true
   defp plain?(%{"parts" => parts}), do: Enum.any?(parts, &plain?/1)
@@ -606,10 +608,22 @@ defmodule Pepe.Plugins.GmailReply do
   defp answerable(messages, id) do
     case Enum.split_while(messages, &(&1["id"] != id)) do
       {_, [original | later]} ->
+        replies = Enum.filter(later, &sent?/1)
+
         cond do
-          sent?(original) -> {:error, "message #{id} was sent by this account; reply to a received message"}
-          answered?(original, later) -> {:error, "already answered: this conversation has a reply to #{id}"}
-          true -> {:ok, original}
+          sent?(original) ->
+            {:error, "message #{id} was sent by this account; reply to a received message"}
+
+          Enum.any?(replies, &answers?(&1, message_id(original))) ->
+            {:error, "already answered: this conversation has a reply to #{id}"}
+
+          Enum.any?(replies, &(parent(&1) == nil)) ->
+            {:error,
+             "cannot tell whether #{id} was already answered: a later message sent in this conversation " <>
+               "does not say what it replies to; read it with gmail_read (thread) and leave the reply to a person"}
+
+          true ->
+            {:ok, original}
         end
 
       _ ->
@@ -619,32 +633,20 @@ defmodule Pepe.Plugins.GmailReply do
 
   defp sent?(message), do: "SENT" in (message["labelIds"] || [])
 
-  # A sent message answers the email its headers point at. One without those headers counts
-  # as answering the last email received before it.
-  defp answered?(original, later) do
-    message_id = message_id(original)
-
-    later
-    |> Enum.reduce_while(true, fn message, latest? ->
-      cond do
-        not sent?(message) -> {:cont, false}
-        answers?(message, message_id, latest?) -> {:halt, :answered}
-        true -> {:cont, latest?}
-      end
-    end)
-    |> Kernel.==(:answered)
+  defp answers?(sent, message_id) do
+    parent = parent(sent)
+    parent != nil and message_id != nil and String.contains?(parent, message_id)
   end
 
-  defp answers?(sent, message_id, latest?) do
-    case parent(sent) do
-      nil -> latest?
-      parent -> message_id != nil and String.contains?(parent, message_id)
-    end
-  end
-
+  # The email a message replies to: In-Reply-To, else the last id listed in References,
+  # leaving out the comments and line folds either header may carry.
   defp parent(message) do
-    Gmail.header(message, "In-Reply-To") ||
-      (Gmail.header(message, "References") || "") |> String.split() |> List.last()
+    Gmail.header(message, "In-Reply-To") || last_id(Gmail.header(message, "References") || "")
+  end
+
+  defp last_id(references) do
+    ids = Regex.scan(~r/<[^<>\s]+>/, String.replace(references, ~r/\([^()]*\)/, " "))
+    ids |> List.flatten() |> List.last()
   end
 
   defp message_id(message) do
@@ -673,8 +675,8 @@ defmodule Pepe.Plugins.GmailReply do
         extra = [{"In-Reply-To", message_id}, {"References", references}]
 
         case Gmail.send_mail(token, to, subject, body, extra, thread_id) do
-          {:ok, %{"id" => sent}} -> {:ok, "Reply sent to #{to} (id #{sent})."}
-          {:ok, _} -> {:ok, "Reply sent to #{to}."}
+          {:ok, %{"id" => sent}} -> {:ok, "Reply sent (id #{sent})."}
+          {:ok, _} -> {:ok, "Reply sent."}
           error -> error
         end
     end
@@ -894,10 +896,10 @@ defmodule Pepe.Plugins.GmailClaim do
   def spec do
     function(
       "gmail_claim",
-      "Keep two runs from working on the same email. Call 'claim' before working on it and stop if refused; " <>
-        "it returns a lease that lasts 15 minutes. Call 'done' with that lease when finished, or 'release' " <>
-        "to give it up. This is not a guarantee of doing something only once: if a run stops after sending " <>
-        "but before 'done', the email can be claimed again, so check what was already sent before repeating it.",
+      "Keep other runs off an email while you work on it. Call 'claim' before starting and stop if refused; " <>
+        "it returns a lease that lasts 15 minutes, so finish within that time: afterwards another run may " <>
+        "claim the email. Call 'done' with the lease when finished, or 'release' to give it up. This is not a " <>
+        "guarantee of doing something only once, so check what was already sent before repeating it.",
       %{
         "type" => "object",
         "properties" => %{
@@ -972,7 +974,10 @@ defmodule Pepe.Plugins.GmailClaim do
   defp release(id, lease) do
     with :ok <- owned(id, lease) do
       Pepe.Store.delete(:gmail_claim, id)
-      {:ok, "Released #{id}."}
+
+      if Pepe.Store.get(:gmail_claim, id) == lease,
+        do: {:error, "could not release #{id}; try again"},
+        else: {:ok, "Released #{id}."}
     end
   end
 
