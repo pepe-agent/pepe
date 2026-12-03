@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-03
+
 ### Added
 
 - The dashboard now fills the webhook URL with the address you opened it on, when it is a public one, instead of `YOUR_HOST`, and says what to do when it cannot.
@@ -1010,6 +1012,7 @@ stack. No database - configuration lives in a JSON file, working state in Mnesia
   (en, pt-BR, pt-PT, es) and validates required channel credentials before
   saving a connection.
 
+[0.23.0]: https://github.com/pepe-agent/pepe/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/pepe-agent/pepe/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/pepe-agent/pepe/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/pepe-agent/pepe/compare/v0.21.0...v0.21.1
