@@ -444,12 +444,29 @@ defmodule Pepe.Plugins.GmailRead do
     if String.length(text) > limit, do: String.slice(text, 0, limit) <> "\n[truncated]", else: text
   end
 
-  defp text(payload), do: find(payload, "text/plain") || html_text(find(payload, "text/html"))
+  # The parts of a mixed message are all part of what was written, so they are joined; the
+  # parts of an alternative are the same text twice, so one is picked, plain text first.
+  defp text(%{"filename" => name}) when is_binary(name) and name != "", do: nil
 
-  defp find(%{"filename" => name}, _mime) when is_binary(name) and name != "", do: nil
-  defp find(%{"mimeType" => mime, "body" => %{"data" => data}}, mime), do: decode(data)
-  defp find(%{"parts" => parts}, mime), do: Enum.find_value(parts, &find(&1, mime))
-  defp find(_, _), do: nil
+  defp text(%{"mimeType" => "multipart/alternative", "parts" => parts}) do
+    {plain, rest} = Enum.split_with(parts, &plain?/1)
+    Enum.find_value(plain ++ rest, &text/1)
+  end
+
+  defp text(%{"parts" => parts}) do
+    case parts |> Enum.map(&text/1) |> Enum.reject(&(&1 in [nil, ""])) do
+      [] -> nil
+      texts -> Enum.join(texts, "\n\n")
+    end
+  end
+
+  defp text(%{"mimeType" => "text/plain", "body" => %{"data" => data}}), do: decode(data)
+  defp text(%{"mimeType" => "text/html", "body" => %{"data" => data}}), do: data |> decode() |> html_text()
+  defp text(_), do: nil
+
+  defp plain?(%{"mimeType" => "text/plain"}), do: true
+  defp plain?(%{"parts" => parts}), do: Enum.any?(parts, &plain?/1)
+  defp plain?(_), do: false
 
   defp decode(data) do
     case Base.url_decode64(data, padding: false) do
@@ -553,10 +570,17 @@ defmodule Pepe.Plugins.GmailReply do
   @impl true
   def run(%{"message_id" => id, "body" => body}, _ctx) do
     API.with_token(fn token ->
-      with {:ok, %{"threadId" => thread_id}} <- Gmail.message(id, token, format: "minimal") do
-        # Two runs handling the same conversation take turns, so the second one sees the
-        # first one's reply instead of sending its own.
-        :global.trans({{:pepe_gmail_reply, thread_id}, self()}, fn -> reply(id, thread_id, body, token) end, [node()])
+      case Gmail.message(id, token, format: "minimal") do
+        {:ok, %{"threadId" => thread_id}} when is_binary(thread_id) ->
+          # Two runs handling the same conversation take turns, so the second one sees the
+          # first one's reply instead of sending its own.
+          :global.trans({{:pepe_gmail_reply, thread_id}, self()}, fn -> reply(id, thread_id, body, token) end, [node()])
+
+        {:ok, _} ->
+          {:error, "Gmail returned no conversation id for #{id}; nothing was sent"}
+
+        error ->
+          error
       end
     end)
   end
@@ -564,7 +588,7 @@ defmodule Pepe.Plugins.GmailReply do
   def run(_, _), do: {:error, "missing 'message_id' or 'body'"}
 
   defp reply(id, thread_id, body, token) do
-    params = [format: "metadata", metadataHeaders: ["From", "Reply-To", "Subject", "Message-ID", "References"]]
+    params = [format: "metadata", metadataHeaders: ["From", "Reply-To", "Subject", "Message-ID", "In-Reply-To", "References"]]
 
     case API.get(Gmail.url("/threads/#{thread_id}"), token, params) do
       {:ok, %{"messages" => messages}} ->
@@ -584,7 +608,7 @@ defmodule Pepe.Plugins.GmailReply do
       {_, [original | later]} ->
         cond do
           sent?(original) -> {:error, "message #{id} was sent by this account; reply to a received message"}
-          Enum.any?(later, &sent?/1) -> {:error, "already answered: this conversation has a reply after #{id}"}
+          answered?(original, later) -> {:error, "already answered: this conversation has a reply to #{id}"}
           true -> {:ok, original}
         end
 
@@ -595,29 +619,64 @@ defmodule Pepe.Plugins.GmailReply do
 
   defp sent?(message), do: "SENT" in (message["labelIds"] || [])
 
+  # A sent message answers the email its headers point at. One without those headers counts
+  # as answering the last email received before it.
+  defp answered?(original, later) do
+    message_id = message_id(original)
+
+    later
+    |> Enum.reduce_while(true, fn message, latest? ->
+      cond do
+        not sent?(message) -> {:cont, false}
+        answers?(message, message_id, latest?) -> {:halt, :answered}
+        true -> {:cont, latest?}
+      end
+    end)
+    |> Kernel.==(:answered)
+  end
+
+  defp answers?(sent, message_id, latest?) do
+    case parent(sent) do
+      nil -> latest?
+      parent -> message_id != nil and String.contains?(parent, message_id)
+    end
+  end
+
+  defp parent(message) do
+    Gmail.header(message, "In-Reply-To") ||
+      (Gmail.header(message, "References") || "") |> String.split() |> List.last()
+  end
+
+  defp message_id(message) do
+    case String.trim(Gmail.header(message, "Message-ID") || "") do
+      "" -> nil
+      id -> id
+    end
+  end
+
   defp deliver(original, thread_id, body, token) do
     to = Gmail.header(original, "Reply-To") || Gmail.header(original, "From")
     subject = Gmail.header(original, "Subject") || ""
     subject = if subject =~ ~r/\Are:/i, do: subject, else: "Re: " <> subject
 
-    extra =
-      case Gmail.header(original, "Message-ID") do
-        nil ->
-          []
+    message_id = message_id(original)
 
-        message_id ->
-          references = String.trim("#{Gmail.header(original, "References")} #{message_id}")
-          [{"In-Reply-To", message_id}, {"References", references}]
-      end
+    cond do
+      !to ->
+        {:error, "the original message has no sender to reply to"}
 
-    if to do
-      case Gmail.send_mail(token, to, subject, body, extra, thread_id) do
-        {:ok, %{"id" => sent}} -> {:ok, "Reply sent to #{to} (id #{sent})."}
-        {:ok, _} -> {:ok, "Reply sent to #{to}."}
-        error -> error
-      end
-    else
-      {:error, "the original message has no sender to reply to"}
+      !message_id ->
+        {:error, "the original message has no Message-ID, so a reply cannot stay in its conversation; use gmail_send"}
+
+      true ->
+        references = String.trim("#{Gmail.header(original, "References")} #{message_id}")
+        extra = [{"In-Reply-To", message_id}, {"References", references}]
+
+        case Gmail.send_mail(token, to, subject, body, extra, thread_id) do
+          {:ok, %{"id" => sent}} -> {:ok, "Reply sent to #{to} (id #{sent})."}
+          {:ok, _} -> {:ok, "Reply sent to #{to}."}
+          error -> error
+        end
     end
   end
 end
@@ -631,6 +690,8 @@ defmodule Pepe.Plugins.GmailOrganize do
   alias Pepe.Plugins.Google.Gmail
 
   @actions ~w(mark_read mark_unread archive unarchive add_label remove_label)
+  # What Gmail accepts in one batch change.
+  @max_ids 1000
 
   @impl true
   def name, do: "gmail_organize"
@@ -644,7 +705,12 @@ defmodule Pepe.Plugins.GmailOrganize do
       %{
         "type" => "object",
         "properties" => %{
-          "message_ids" => %{"type" => "array", "items" => %{"type" => "string"}, "description" => "Message ids."},
+          "message_ids" => %{
+            "type" => "array",
+            "items" => %{"type" => "string"},
+            "maxItems" => @max_ids,
+            "description" => "Message ids, at most #{@max_ids} per call."
+          },
           "action" => %{"type" => "string", "enum" => @actions},
           "label" => %{
             "type" => "string",
@@ -657,6 +723,9 @@ defmodule Pepe.Plugins.GmailOrganize do
   end
 
   @impl true
+  def run(%{"message_ids" => ids}, _ctx) when is_list(ids) and length(ids) > @max_ids,
+    do: {:error, "at most #{@max_ids} messages per call; split the list into smaller batches"}
+
   def run(%{"message_ids" => [_ | _] = ids, "action" => action} = args, _ctx) when action in @actions do
     with :ok <- check_ids(ids) do
       API.with_token(fn token ->
@@ -808,7 +877,7 @@ defmodule Pepe.Plugins.GmailTrash do
 end
 
 defmodule Pepe.Plugins.GmailClaim do
-  @moduledoc "Make sure one email is handled once: claim it, then mark it done or release it."
+  @moduledoc "Take a temporary lease on an email so two runs do not work on it at once."
   @behaviour Pepe.Tools.Tool
 
   import Pepe.Tools.Tool, only: [function: 3]
@@ -825,13 +894,16 @@ defmodule Pepe.Plugins.GmailClaim do
   def spec do
     function(
       "gmail_claim",
-      "Prevent handling an email twice. Call 'claim' before working on it and stop if refused; " <>
-        "call 'done' when finished, or 'release' to give it up.",
+      "Keep two runs from working on the same email. Call 'claim' before working on it and stop if refused; " <>
+        "it returns a lease that lasts 15 minutes. Call 'done' with that lease when finished, or 'release' " <>
+        "to give it up. This is not a guarantee of doing something only once: if a run stops after sending " <>
+        "but before 'done', the email can be claimed again, so check what was already sent before repeating it.",
       %{
         "type" => "object",
         "properties" => %{
           "message_id" => %{"type" => "string", "description" => "Message id."},
-          "action" => %{"type" => "string", "enum" => ["claim", "done", "release"]}
+          "action" => %{"type" => "string", "enum" => ["claim", "done", "release"]},
+          "lease" => %{"type" => "string", "description" => "The lease returned by claim. Required for done and release."}
         },
         "required" => ["message_id", "action"]
       }
@@ -839,32 +911,26 @@ defmodule Pepe.Plugins.GmailClaim do
   end
 
   @impl true
-  def run(%{"message_id" => id, "action" => action}, _ctx) when action in ["claim", "done", "release"] do
-    with :ok <- Gmail.check_id(id), do: act(action, id)
+  def run(%{"message_id" => id, "action" => "claim"}, _ctx) do
+    with :ok <- Gmail.check_id(id) do
+      API.with_token(fn token -> locked(id, fn -> claim(id, token) end) end)
+    end
   end
 
-  def run(_, _), do: {:error, "needs 'message_id' and 'action' (claim, done or release)"}
-
-  defp act("release", id) do
-    Pepe.Store.delete(:gmail_claim, id)
-    {:ok, "Released #{id}."}
+  def run(%{"message_id" => id, "action" => "done", "lease" => lease}, _ctx) when is_binary(lease) do
+    with :ok <- Gmail.check_id(id) do
+      API.with_token(fn token -> locked(id, fn -> done(id, lease, token) end) end)
+    end
   end
 
-  defp act("claim", id) do
-    API.with_token(fn token ->
-      :global.trans({{:pepe_gmail_claim, id}, self()}, fn -> claim(id, token) end, [node()])
-    end)
+  def run(%{"message_id" => id, "action" => "release", "lease" => lease}, _ctx) when is_binary(lease) do
+    with :ok <- Gmail.check_id(id), do: locked(id, fn -> release(id, lease) end)
   end
 
-  defp act("done", id) do
-    API.with_token(fn token ->
-      with {:ok, label_id} <- processed_id(token),
-           {:ok, _} <- Gmail.modify([id], token, [label_id], []) do
-        Pepe.Store.delete(:gmail_claim, id)
-        {:ok, "Marked #{id} as processed."}
-      end
-    end)
-  end
+  def run(_, _),
+    do: {:error, "needs 'message_id' and 'action' (claim, done or release); done and release also need the 'lease'"}
+
+  defp locked(id, fun), do: :global.trans({{:pepe_gmail_claim, id}, self()}, fun, [node()])
 
   defp claim(id, token) do
     with {:ok, message} <- Gmail.message(id, token, format: "minimal"),
@@ -879,10 +945,41 @@ defmodule Pepe.Plugins.GmailClaim do
           {:error, "#{id} is being handled by another run; skip it"}
 
         true ->
-          Pepe.Store.put(:gmail_claim, id, true, ttl: @ttl)
-          {:ok, "Claimed #{id}."}
+          record(id)
       end
     end
+  end
+
+  # The store drops a write it cannot make without saying so, so the lease is read back.
+  defp record(id) do
+    lease = 12 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+    Pepe.Store.put(:gmail_claim, id, lease, ttl: @ttl)
+
+    if Pepe.Store.get(:gmail_claim, id) == lease,
+      do: {:ok, "Claimed #{id}. Lease: #{lease}"},
+      else: {:error, "could not record the claim on #{id}; do not work on it now"}
+  end
+
+  defp done(id, lease, token) do
+    with :ok <- owned(id, lease),
+         {:ok, label_id} <- processed_id(token),
+         {:ok, _} <- Gmail.modify([id], token, [label_id], []) do
+      Pepe.Store.delete(:gmail_claim, id)
+      {:ok, "Marked #{id} as processed."}
+    end
+  end
+
+  defp release(id, lease) do
+    with :ok <- owned(id, lease) do
+      Pepe.Store.delete(:gmail_claim, id)
+      {:ok, "Released #{id}."}
+    end
+  end
+
+  defp owned(id, lease) do
+    if Pepe.Store.get(:gmail_claim, id) == lease,
+      do: :ok,
+      else: {:error, "that lease on #{id} expired or belongs to another run; claim it again before going on"}
   end
 
   defp processed_id(token) do

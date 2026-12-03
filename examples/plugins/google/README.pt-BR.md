@@ -15,7 +15,7 @@ Agenda e Gmail como ferramentas para o seu agente do Pepe: ele consulta e cria c
 | `gmail_organize` | Marca como lido ou não lido, arquiva, aplica ou remove os seus marcadores |
 | `gmail_spam` | Move para o spam (só como `malicious` ou `unrelated_advertising`) ou tira de lá |
 | `gmail_trash` | Manda para a lixeira ou restaura; não existe exclusão definitiva |
-| `gmail_claim` | Reserva um e-mail antes de trabalhar nele, para ser tratado uma vez só |
+| `gmail_claim` | Reserva um e-mail por um tempo, para duas execuções não trabalharem nele juntas |
 
 ## Como liberar com segurança
 
@@ -23,7 +23,9 @@ Cada ação é uma ferramenta separada, para você liberar uma a uma. Ler e-mail
 
 Uma resposta do tipo "não tenho interesse" ou "remova meu contato" não é spam. Em vez de `gmail_spam`, coloque a pessoa na sua lista de bloqueio (um marcador como `opt-out` resolve) e encerre com cordialidade.
 
-`gmail_claim` impede que o mesmo e-mail seja tratado duas vezes: use `claim` antes de começar, `done` ao terminar (aplica o marcador `pepe-processed`) e `release` para desistir. Se uma execução morrer no meio, a reserva vence em 15 minutos. Já o `gmail_reply` recusa por conta própria responder um e-mail que já teve resposta.
+`gmail_claim` evita que duas execuções trabalhem no mesmo e-mail: o `claim`, antes de começar, devolve uma reserva, e o `done` (aplica o marcador `pepe-processed`) e o `release` só funcionam com ela. Se uma execução morrer no meio, a reserva vence em 15 minutos.
+
+É uma reserva temporária, e não uma garantia de que algo será feito uma única vez. Se a execução parar depois de enviar e antes do `done`, o e-mail volta a poder ser reservado. Por isso, o que agir sobre ele precisa poder ser repetido sem dano, ou conferir antes o que já foi enviado. O `gmail_reply` faz essa conferência sozinho e recusa responder um e-mail que já teve resposta.
 
 ## Instalação
 
@@ -39,4 +41,6 @@ pepe agent add assistant --tools gcal_upcoming,gcal_create_event,gmail_search,gm
 3. Faça o consentimento uma vez com os escopos `https://www.googleapis.com/auth/calendar` e `https://www.googleapis.com/auth/gmail.modify`.
 4. No painel, em Plugins, clique em Configurar e preencha o ID do cliente, o segredo e o refresh token. Também dá para usar as variáveis `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REFRESH_TOKEN`.
 
-Quem já usava a versão 0.1.0 com o escopo `gmail.modify` não precisa autorizar de novo.
+Quem já tem um refresh token válido do mesmo cliente OAuth, com esses escopos, pode continuar usando. Quem usava só o token de acesso precisa fazer o consentimento para obter um refresh token.
+
+Enquanto o app OAuth for externo e estiver com o status de publicação "Testing", o Google vence o refresh token em 7 dias. Para uso sem acompanhamento, publique o app (ou deixe-o interno no seu Workspace). Se o token venceu, refaça o consentimento e troque o valor.

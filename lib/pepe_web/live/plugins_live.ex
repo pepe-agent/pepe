@@ -281,7 +281,7 @@ defmodule PepeWeb.PluginsLive do
 
   defp channel?(%{manifest: %{"provides" => provides}}) when is_list(provides) do
     Enum.any?(provides, fn
-      "channel:" <> name -> not Pepe.Webhooks.builtin?(name)
+      "channel:" <> name -> not Pepe.Webhooks.builtin?(name) and Pepe.Webhooks.provider(name) != nil
       _ -> false
     end)
   end

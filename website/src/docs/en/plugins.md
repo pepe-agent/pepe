@@ -462,7 +462,7 @@ Plugins live under `~/.pepe/plugins/` (follows `PEPE_HOME`). Pepe scans that
 folder recursively for `.exs` files, compiles each once, and recompiles a file
 only when it changes on disk. Drop a file in, it works with no restart; edit it,
 the change lands on the next tool call. One file can define several modules
-(the Google example below ships ten).
+(the Google example below ships ten tools that way).
 
 A plugin is one of two shapes: a bare `.exs` file, or a **package** (a
 directory with a `manifest.json` and one or more `.exs` files).
@@ -560,7 +560,7 @@ declares the settings it needs. From the bundled Google example:
 ```json
 {
   "name": "google",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
   "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],
@@ -607,7 +607,7 @@ variable (the Google example below does exactly this).
 | `gmail_organize` | Mark read or unread, archive, add or remove your labels |
 | `gmail_spam` | Move to spam (only as `malicious` or `unrelated_advertising`) or take back out |
 | `gmail_trash` | Move to trash or restore; there is no permanent delete |
-| `gmail_claim` | Claim an email before working on it, so it is handled once |
+| `gmail_claim` | Take a temporary lease on an email so two runs do not work on it at once |
 
 Each action is a separate tool so you can grant them one by one. Reading mail or the calendar brings in text somebody else wrote, so from then on that run asks before using a pre-approved tool. An agent that has to act alone on incoming mail needs `trust_untrusted_content`; leave `gmail_spam` and `gmail_trash` out of its `auto_approve` and those two still wait for a person.
 

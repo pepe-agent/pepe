@@ -17,7 +17,7 @@ change; grant an agent any of the tool names and it can use them.
 | `gmail_organize` | Mark read or unread, archive, add or remove your labels |
 | `gmail_spam` | Move to spam (only as `malicious` or `unrelated_advertising`) or take back out |
 | `gmail_trash` | Move to trash or restore; there is no permanent delete |
-| `gmail_claim` | Claim an email before working on it, so it is handled once |
+| `gmail_claim` | Take a temporary lease on an email so two runs do not work on it at once |
 
 ## Letting an agent use them safely
 
@@ -25,7 +25,9 @@ Each action is a separate tool so you can grant them one by one. Reading mail or
 
 A reply that says "not interested" or "remove me" is not spam. Keep it out of `gmail_spam`: put it on your block list (a label such as `opt-out` works) and close politely.
 
-`gmail_claim` keeps one email from being handled twice: `claim` before working on it, `done` when finished (adds the `pepe-processed` label), `release` to give it up. A claim left behind by a run that died expires after 15 minutes. `gmail_reply` refuses on its own to answer an email that already has a reply.
+`gmail_claim` keeps two runs from working on the same email: `claim` before starting returns a lease, and `done` (adds the `pepe-processed` label) or `release` need that lease. A lease left behind by a run that died expires after 15 minutes.
+
+It is a lease, not a guarantee of doing something only once. A run that stops after sending but before `done` leaves the email free to be claimed again, so whatever acts on it should be safe to repeat, or check what was already sent first. `gmail_reply` does that check on its own and refuses to answer an email that already has a reply.
 
 ## Install
 
@@ -58,6 +60,8 @@ the scopes you need:
 
 - `https://www.googleapis.com/auth/calendar`
 - `https://www.googleapis.com/auth/gmail.modify`
+
+While the OAuth app is external and its publishing status is "Testing", Google expires the refresh token after 7 days. For unattended use, publish the app (or make it internal to your Workspace). If the token has expired, run the consent flow again and replace it.
 
 The consent step returns the refresh token you export above. (A future
 `mix pepe oauth login google` can automate this by reusing `Pepe.OAuth`, which

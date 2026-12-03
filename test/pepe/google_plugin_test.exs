@@ -10,7 +10,7 @@ defmodule Pepe.GooglePluginTest do
 
     home = Path.join(System.tmp_dir!(), "pepe_google_#{System.unique_integer([:positive])}")
     File.mkdir_p!(Path.join(home, "plugins"))
-    prev = System.get_env("PEPE_HOME")
+    prev = Map.new(["PEPE_HOME" | @google_env], &{&1, System.get_env(&1)})
     System.put_env("PEPE_HOME", home)
 
     {:ok, "google", _} = Pepe.Plugins.install("examples/plugins/google")
@@ -21,8 +21,11 @@ defmodule Pepe.GooglePluginTest do
     System.put_env("GOOGLE_REFRESH_TOKEN", "refresh")
 
     on_exit(fn ->
-      if prev, do: System.put_env("PEPE_HOME", prev), else: System.delete_env("PEPE_HOME")
-      Enum.each(@google_env, &System.delete_env/1)
+      Enum.each(prev, fn
+        {key, nil} -> System.delete_env(key)
+        {key, value} -> System.put_env(key, value)
+      end)
+
       File.rm_rf(home)
     end)
 
@@ -135,6 +138,63 @@ defmodule Pepe.GooglePluginTest do
     refute_received {:post, "/messages/send", _}
   end
 
+  test "gmail_read keeps every inline part of a mixed message, one of each alternative" do
+    alternative = %{
+      "mimeType" => "multipart/alternative",
+      "parts" => [part("text/html", "<p>Order html</p>"), part("text/plain", "Order confirmed")]
+    }
+
+    payload = %{"mimeType" => "multipart/mixed", "parts" => [alternative, part("text/plain", "Delivery on Friday")]}
+    stub_gmail(%{"/messages/m1" => %{"id" => "m1", "payload" => payload}})
+
+    assert {:ok, out} = Pepe.Plugins.GmailRead.run(%{"message_id" => "m1"}, %{})
+    assert out =~ "Order confirmed\n\nDelivery on Friday"
+    refute out =~ "Order html"
+  end
+
+  test "gmail_reply still answers an email when the reply in the thread was to a later one" do
+    messages = [received("m1", "Hi"), received("m2", "Also"), sent("m3", "<m2@x.com>")]
+    stub_gmail(thread(messages))
+
+    assert {:ok, _} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Hello"}, %{})
+    assert_received {:post, "/messages/send", _}
+  end
+
+  test "gmail_reply sees its own reply by the headers, and by position when there are none" do
+    for messages <- [
+          [received("m1", "Hi"), received("m2", "Also"), sent("m3", "<m1@x.com>")],
+          [received("m1", "Hi"), sent("m3", nil)]
+        ] do
+      stub_gmail(thread(messages))
+
+      assert {:error, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Again"}, %{})
+      assert msg =~ "already answered"
+    end
+
+    refute_received {:post, "/messages/send", _}
+  end
+
+  test "gmail_reply sends nothing without a conversation id or a Message-ID" do
+    stub_gmail(%{"/messages/m1" => %{"id" => "m1"}})
+    assert {:error, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Hi"}, %{})
+    assert msg =~ "conversation id"
+
+    bare = put_in(received("m1", "Hi"), ["payload", "headers"], [%{"name" => "From", "value" => "ana@x.com"}])
+    stub_gmail(thread([bare]))
+    assert {:error, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Hi"}, %{})
+    assert msg =~ "Message-ID"
+    refute_received {:post, _, _}
+  end
+
+  test "gmail_organize refuses more messages than Gmail takes in one call" do
+    stub_gmail(%{})
+    args = %{"message_ids" => Enum.map(1..1001, &"m#{&1}"), "action" => "archive"}
+
+    assert {:error, msg} = Pepe.Plugins.GmailOrganize.run(args, %{})
+    assert msg =~ "1000"
+    refute_received {:post, _, _}
+  end
+
   test "gmail_organize archives, and creates a missing label before applying it" do
     stub_gmail(%{"/labels" => %{"labels" => []}})
 
@@ -181,24 +241,44 @@ defmodule Pepe.GooglePluginTest do
   end
 
   test "gmail_claim hands an email to one run only, and never again once done" do
-    id = "m#{System.unique_integer([:positive])}"
-    label = %{"id" => "L1", "name" => "pepe-processed", "type" => "user"}
-    claim = &Pepe.Plugins.GmailClaim.run(%{"message_id" => id, "action" => &1}, %{})
+    {id, claim} = claimable()
 
-    stub_gmail(%{"/messages/#{id}" => %{"id" => id, "labelIds" => []}, "/labels" => %{"labels" => [label]}})
-
-    assert {:ok, _} = claim.("claim")
-    assert {:error, busy} = claim.("claim")
+    lease = lease!(claim)
+    assert {:error, busy} = claim.("claim", nil)
     assert busy =~ "another run"
 
-    assert {:ok, _} = claim.("release")
-    assert {:ok, _} = claim.("claim")
-    assert {:ok, _} = claim.("done")
+    assert {:ok, _} = claim.("release", lease)
+    assert {:ok, _} = claim.("done", lease!(claim))
     assert_received {:post, "/messages/batchModify", %{"addLabelIds" => ["L1"]}}
 
-    stub_gmail(%{"/messages/#{id}" => %{"id" => id, "labelIds" => ["L1"]}, "/labels" => %{"labels" => [label]}})
-    assert {:error, done} = claim.("claim")
+    stub_gmail(%{"/messages/#{id}" => %{"id" => id, "labelIds" => ["L1"]}, "/labels" => labels()})
+    assert {:error, done} = claim.("claim", nil)
     assert done =~ "already processed"
+  end
+
+  test "gmail_claim lets only the holder of the current lease finish or release it" do
+    {id, claim} = claimable()
+    old = lease!(claim)
+    # The first run's lease runs out and another run takes the message.
+    Pepe.Store.delete(:gmail_claim, id)
+    current = lease!(claim)
+
+    for action <- ["done", "release"] do
+      assert {:error, msg} = claim.(action, old)
+      assert msg =~ "belongs to another run"
+      assert {:error, _} = claim.(action, nil)
+    end
+
+    refute_received {:post, _, _}
+    assert {:ok, _} = claim.("release", current)
+  end
+
+  test "gmail_claim does not report a claim the store failed to keep" do
+    {_id, claim} = claimable()
+    Mimic.stub(Pepe.Store, :put, fn _, _, _, _ -> :ok end)
+
+    assert {:error, msg} = claim.("claim", nil)
+    assert msg =~ "could not record"
   end
 
   test "gmail_send posts a base64url RFC822 message with the minted bearer token" do
@@ -325,6 +405,31 @@ defmodule Pepe.GooglePluginTest do
       "labelIds" => ["INBOX"],
       "payload" => %{"headers" => Enum.map(headers, fn {n, v} -> %{"name" => n, "value" => v} end)}
     }
+  end
+
+  defp sent(id, in_reply_to) do
+    headers = if in_reply_to, do: [%{"name" => "In-Reply-To", "value" => in_reply_to}], else: []
+    %{"id" => id, "threadId" => "t1", "labelIds" => ["SENT"], "payload" => %{"headers" => headers}}
+  end
+
+  defp labels, do: %{"labels" => [%{"id" => "L1", "name" => "pepe-processed", "type" => "user"}]}
+
+  defp claimable do
+    id = "m#{System.unique_integer([:positive])}"
+    stub_gmail(%{"/messages/#{id}" => %{"id" => id, "labelIds" => []}, "/labels" => labels()})
+
+    claim = fn action, lease ->
+      args = %{"message_id" => id, "action" => action}
+      Pepe.Plugins.GmailClaim.run(if(lease, do: Map.put(args, "lease", lease), else: args), %{})
+    end
+
+    {id, claim}
+  end
+
+  defp lease!(claim) do
+    assert {:ok, out} = claim.("claim", nil)
+    [_, lease] = String.split(out, "Lease: ")
+    lease
   end
 
   defp thread([first | _] = messages),

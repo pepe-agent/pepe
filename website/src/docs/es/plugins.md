@@ -343,7 +343,7 @@ Para conceder una herramienta a *otro* agente, la acción `add_tool` de `manage_
 
 ## Dónde viven los plugins y cómo se cargan
 
-Los plugins viven en `~/.pepe/plugins/` (respeta `PEPE_HOME`). Pepe recorre esa carpeta de forma recursiva buscando archivos `.exs`, compila cada uno una sola vez, y solo vuelve a compilarlo cuando cambia en disco. Sueltas un archivo ahí y funciona sin reiniciar nada; lo editas, y el cambio se aplica en la siguiente llamada a una herramienta. Un mismo archivo puede definir varios módulos (el ejemplo de Google de más abajo trae diez).
+Los plugins viven en `~/.pepe/plugins/` (respeta `PEPE_HOME`). Pepe recorre esa carpeta de forma recursiva buscando archivos `.exs`, compila cada uno una sola vez, y solo vuelve a compilarlo cuando cambia en disco. Sueltas un archivo ahí y funciona sin reiniciar nada; lo editas, y el cambio se aplica en la siguiente llamada a una herramienta. Un mismo archivo puede definir varios módulos (el ejemplo de Google de más abajo trae así diez herramientas).
 
 Un plugin toma una de dos formas: un archivo `.exs` suelto, o un **paquete** (un directorio con un `manifest.json` y uno o más archivos `.exs`).
 
@@ -403,7 +403,7 @@ El `manifest.json` de un paquete lo identifica, lo describe y, lo más útil de 
 ```json
 {
   "name": "google",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
   "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],
@@ -441,7 +441,7 @@ Un patrón habitual: preferir el valor guardado en el panel, y si no está, recu
 | `gmail_organize` | Marca como leído o no leído, archiva, pone o quita tus etiquetas |
 | `gmail_spam` | Mueve a spam (solo como `malicious` o `unrelated_advertising`) o lo saca de ahí |
 | `gmail_trash` | Manda a la papelera o restaura; no hay borrado definitivo |
-| `gmail_claim` | Reserva un correo antes de trabajarlo, para que se atienda una sola vez |
+| `gmail_claim` | Reserva un correo por un tiempo, para que dos ejecuciones no lo trabajen a la vez |
 
 Cada acción es una herramienta aparte, para que las habilites una por una. Leer correo o calendario trae texto escrito por otra persona, así que desde ese momento esa ejecución vuelve a pedir permiso para herramientas ya aprobadas. Un agente que tiene que actuar solo sobre el correo entrante necesita `trust_untrusted_content`; si dejas `gmail_spam` y `gmail_trash` fuera de `auto_approve`, esas dos siguen esperando a una persona.
 
