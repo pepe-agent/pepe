@@ -34,7 +34,7 @@ When the matter is settled and the customer says goodbye, end with [[CHATWOOT_RE
 Never promise to forward a case without the handoff directive.
 ````
 
-Repeating a handoff on a conversation that is already open does nothing. If Chatwoot refuses to open it, the error goes to the Pepe log, the customer is not told twice, and the next handoff tries again.
+Repeating a handoff on a conversation that is already open does nothing. If Chatwoot refuses to open it, the error goes to the Pepe log, the next handoff tries again, and within the following hour it does not tell the customer a second time.
 
 ## What it reads
 
@@ -47,11 +47,11 @@ Repeating a handoff on a conversation that is already open does nothing. If Chat
 
 | Setting | Use |
 |---|---|
-| Handoff message | Told to the customer when the directive has no `message` |
+| Handoff message | Told to the customer when the directive has no `message`, after the reply if there is one |
 | Handoff note | Starts the private note, before the reason |
 | Handoff team ID, Handoff agent ID | Where a handoff goes |
 
-The AgentBot's own API access token is enough for everything above. No administrator token is needed.
+The AgentBot's own API access token is enough for everything above on Chatwoot 4.19.1. No administrator token is needed. Older versions may not let a bot read a conversation or manage labels, and the Pepe log shows those refusals.
 
 ## Install
 

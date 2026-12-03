@@ -34,7 +34,7 @@ Quando o assunto estiver resolvido e o cliente se despedir, termine com [[CHATWO
 Nunca prometa encaminhar um caso sem a diretiva de transferência.
 ````
 
-Repetir a transferência em uma conversa que já está aberta não faz nada. Se o Chatwoot recusar a abertura, o erro vai para o log do Pepe, o cliente não é avisado duas vezes e a próxima transferência tenta de novo.
+Repetir a transferência em uma conversa que já está aberta não faz nada. Se o Chatwoot recusar a abertura, o erro vai para o log do Pepe, a próxima transferência tenta de novo e, durante a hora seguinte, não avisa o cliente uma segunda vez.
 
 ## O que ele lê
 
@@ -47,11 +47,11 @@ Repetir a transferência em uma conversa que já está aberta não faz nada. Se 
 
 | Configuração | Para que serve |
 |---|---|
-| Handoff message | Dita ao cliente quando a diretiva não traz `message` |
+| Handoff message | Dita ao cliente quando a diretiva não traz `message`, depois da resposta se houver |
 | Handoff note | Começo da nota privada, antes do motivo |
 | Handoff team ID, Handoff agent ID | Para onde vai a transferência |
 
-O token de acesso do próprio AgentBot basta para tudo acima. Não é preciso um token de administrador.
+No Chatwoot 4.19.1, o token de acesso do próprio AgentBot basta para tudo acima. Não é preciso um token de administrador. Versões mais antigas podem não deixar o robô ler a conversa nem gerenciar etiquetas, e o log do Pepe mostra essas recusas.
 
 ## Instalação
 

@@ -336,17 +336,14 @@ defmodule Pepe.Plugins.Chatwoot do
   # --- carrying them out ---------------------------------------------------------------
 
   # A handoff wins over a resolve in the same reply: a person is the safer outcome.
-  defp act(chat, reply, %{handoff: fields} = actions), do: handoff(chat, join(reply, fields["message"]), fields["reason"], actions)
+  defp act(chat, reply, %{handoff: fields} = actions), do: handoff(chat, notice(chat, reply, fields["message"]), fields["reason"], actions)
 
   defp act(chat, reply, %{resolve: fields} = actions) do
     sent = say(chat, join(reply, fields["message"]))
     extras(chat, actions, fields["reason"] && "Resolved by the assistant: " <> fields["reason"])
 
-    # A person who took the conversation meanwhile decides when it is over.
-    case status(chat) do
-      {:ok, "pending"} -> first_error([sent, set_status(chat, "resolved")])
-      _ -> sent
-    end
+    # A conversation is not closed on a customer who never got the goodbye.
+    if sent == :ok, do: resolve(chat), else: sent
   end
 
   defp act(chat, reply, actions) do
@@ -355,16 +352,36 @@ defmodule Pepe.Plugins.Chatwoot do
     sent
   end
 
+  # A person who took the conversation meanwhile decides when it is over.
+  defp resolve(chat) do
+    case status(chat) do
+      {:ok, "pending"} -> set_status(chat, "resolved")
+      {:ok, _} -> :ok
+      error -> error
+    end
+  end
+
+  # The directive's message, else the configured one, goes along with the reply. The built in
+  # sentence is only for a handoff that would otherwise say nothing.
+  defp notice(chat, reply, message) do
+    join(reply, present(message) || present(chat.config["handoff_message"])) || @default_handoff_message
+  end
+
   defp handoff(chat, notice, reason, actions) do
-    if status(chat) == {:ok, "open"} do
-      Pepe.Store.delete(:chatwoot_handoff, chat.url)
-      :ok
-    else
-      told = tell_once(chat, notice || present(chat.config["handoff_message"]) || @default_handoff_message, actions, reason)
-      assign(chat)
-      opened = set_status(chat, "open")
-      if opened == :ok, do: Pepe.Store.delete(:chatwoot_handoff, chat.url)
-      first_error([told, opened])
+    case status(chat) do
+      {:ok, "open"} ->
+        Pepe.Store.delete(:chatwoot_handoff, chat.url)
+        :ok
+
+      current ->
+        told = tell_once(chat, notice, actions, reason)
+
+        # Unable to tell whether a person already has it, their assignment is left alone.
+        if match?({:ok, _}, current), do: assign(chat)
+
+        opened = set_status(chat, "open")
+        if opened == :ok, do: Pepe.Store.delete(:chatwoot_handoff, chat.url)
+        first_error([told, opened])
     end
   end
 

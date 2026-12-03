@@ -30,13 +30,7 @@ defmodule Pepe.ChatwootPluginTest do
 
   # Answers the handful of endpoints the plugin calls, and remembers every write.
   defp fake_chatwoot(server) do
-    Mimic.stub(Req, :get, fn url, _opts ->
-      state = Agent.get(server, & &1)
-
-      if String.ends_with?(url, "/labels"),
-        do: {:ok, %{status: 200, body: %{"payload" => state.labels}}},
-        else: {:ok, %{status: 200, body: %{"status" => state.status}}}
-    end)
+    Mimic.stub(Req, :get, fn url, _opts -> read(Agent.get(server, & &1), String.ends_with?(url, "/labels")) end)
 
     Mimic.stub(Req, :post, fn url, opts ->
       path = url |> String.split("/conversations/") |> List.last() |> String.split("/", parts: 2) |> Enum.at(1)
@@ -44,6 +38,14 @@ defmodule Pepe.ChatwootPluginTest do
 
       Agent.get_and_update(server, &write(%{&1 | posts: &1.posts ++ [{path, body}]}, path, body))
     end)
+  end
+
+  defp read(state, true), do: {:ok, %{status: 200, body: %{"payload" => state.labels}}}
+
+  defp read(state, false) do
+    if "show" in state.fail,
+      do: {:ok, %{status: 401, body: %{}}},
+      else: {:ok, %{status: 200, body: %{"status" => state.status}}}
   end
 
   defp write(state, path, body) do
@@ -96,6 +98,20 @@ defmodule Pepe.ChatwootPluginTest do
 
       assert public(server) == ["Vou encaminhar."]
       assert notes(server) == ["Transferido pela Naty. Motivo: Comissão"]
+    end
+
+    test "the configured notice follows a reply that brought no message of its own", %{mod: mod, server: server, id: id} do
+      assert :ok = mod.deliver(config(%{"handoff_message" => "Vou encaminhar."}), id, "Um momento.\n[[CHATWOOT_HANDOFF]]")
+      assert public(server) == ["Um momento.\n\nVou encaminhar."]
+    end
+
+    test "not knowing the status, it opens without touching the assignment", %{mod: mod, server: server, id: id} do
+      set(server, :fail, ["show"])
+
+      assert :ok = mod.deliver(config(%{"handoff_team_id" => "3"}), id, @handoff)
+
+      assert status(server) == "open"
+      refute Enum.any?(posts(server), &match?({"assignments", _}, &1))
     end
 
     test "assigns the configured team and person", %{mod: mod, server: server, id: id} do
@@ -151,6 +167,18 @@ defmodule Pepe.ChatwootPluginTest do
       assert public(server) == ["Glad to help!"]
       assert notes(server) == ["Resolved by the assistant: Answered."]
       assert status(server) == "resolved"
+    end
+
+    test "nothing is resolved when the goodbye does not go out", %{mod: mod, server: server, id: id} do
+      set(server, :fail, ["messages"])
+      assert {:error, {:http, 422, _}} = mod.deliver(config(), id, "Bye!\n[[CHATWOOT_RESOLVE]]")
+      assert status(server) == "pending"
+    end
+
+    test "a resolve that cannot read the status says so", %{mod: mod, server: server, id: id} do
+      set(server, :fail, ["show"])
+      assert {:error, {:http, 401, _}} = mod.deliver(config(), id, "Bye!\n[[CHATWOOT_RESOLVE]]")
+      assert status(server) == "pending"
     end
 
     test "resolve leaves a conversation a person took over alone", %{mod: mod, server: server, id: id} do
