@@ -704,6 +704,16 @@ to answer only conversations marked `pending` (bot-owned); the moment a human
 agent takes over (`open`), Pepe goes quiet, and resumes when it's back to
 `pending`.
 
+**The agent can act on the conversation.** It ends its reply with a directive that the channel carries out and the customer never sees: `[[CHATWOOT_HANDOFF]]` tells the customer once, leaves a private note, optionally assigns a team or person, opens the conversation and confirms it is open. `[[CHATWOOT_RESOLVE]]`, `[[CHATWOOT_NOTE]]`, `[[CHATWOOT_LABELS]]` and `[[CHATWOOT_PRIORITY]]` close it, annotate it, tag it and rank it. A directive has no conversation ID to get wrong and needs no tool permission.
+
+```text
+[[CHATWOOT_HANDOFF]]
+message: I'm passing your case to a specialist.
+reason: Asks about commission.
+```
+
+**What it reads.** An email with an empty body is read by its subject, auto-replies and `no-reply` senders are not answered, attachments reach the agent (which can send files back), and Chatwoot shows it typing while it works. The plugin's `README.md` has the full list of fields and the instructions to paste into the agent.
+
 **Setup, in Chatwoot:** create an AgentBot, point its outgoing webhook at
 `https://YOUR_HOST/webhooks/<project>/chatwoot/<slug>`. The connection holds
 `base_url`, `account_id`, an `api_token` and a `webhook_secret` (the AgentBot's

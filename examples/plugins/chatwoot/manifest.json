@@ -1,7 +1,7 @@
 {
   "name": "chatwoot",
-  "version": "0.1.1",
-  "description": "Chatwoot channel: run Pepe behind a Chatwoot inbox, with native human handoff.",
+  "version": "0.2.0",
+  "description": "Chatwoot channel: run Pepe behind a Chatwoot inbox, with handoff to people, notes, labels, priority and attachments.",
   "provides": ["channel:chatwoot"],
   "files": ["chatwoot.exs"]
 }
