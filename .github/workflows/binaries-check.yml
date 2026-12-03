@@ -1,0 +1,164 @@
+name: binaries check
+
+on:
+  push:
+    branches: [fix/release-binaries]
+
+permissions:
+  contents: read
+
+jobs:
+  binaries:
+    name: binaries (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    # Windows, and only Windows, builds without Pepe.Insight's two upper algorithm tiers
+    # (mix.exs' gbm_deps/0 and neural_deps/0 drop :exgboost, :axon and :exla when these are
+    # exactly "1"). Both rest on a native artifact upstream publishes for Linux and macOS
+    # and not for native Windows, and either one failing fails the entire Windows release:
+    #
+    #   * EXLA: "no precompiled XLA archive available for this target: x86_64-windows-cpu".
+    #   * EXGBoost: no precompiled NIF for x86_64-windows-msvc (its releases stop at
+    #     apple-darwin/linux-gnu/riscv64), so it falls back to building XGBoost from source
+    #     and its Makefile cannot do that on this runner.
+    #
+    # Neither is a bug on our side and neither has anything upstream to wait for. What the
+    # Windows binary keeps is all four Insight task types - classification, regression,
+    # forecasting, clustering - on Scholar's logistic/linear regression and k-means; only
+    # the two larger families are absent, and the trainer knows not to pick them there.
+    # Two separate flags on purpose: if EXGBoost ever ships a Windows NIF, only one comes
+    # back. Set at the job level, not on one step: mix.exs' deps/0 is re-evaluated by every
+    # mix invocation, so `mix compile` and `mix release` have to agree with `mix deps.get`
+    # about which deps exist. Every other target gets "" here, which is not "1", so they
+    # build exactly as before.
+    env:
+      PEPE_SKIP_GBM: ${{ matrix.os == 'windows' && '1' || '' }}
+      PEPE_SKIP_NEURAL: ${{ matrix.os == 'windows' && '1' || '' }}
+      # See mix.exs's version/0: an edge build's version must differ from the plain
+      # numbered one, or Burrito's local extraction cache (keyed by version string) keeps
+      # running whatever it already had extracted under that same string forever, however
+      # many newer edge builds get published. Empty on a real tag - that keeps the version
+      # exactly the number it should ship as.
+      PEPE_EDGE_SHA: ""
+      # XGBoost's bundled dmlc-core asks for a CMake older than 3.5, which CMake 4 refuses
+      # to configure. This lets a runner that moved to CMake 4 build it anyway.
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos_arm
+            runner: macos-15
+            os: macos
+          # macos-13 (the last Intel macOS image GitHub hosts) queued for over an hour
+          # without ever starting on 2026-09-18 - not a slow queue, no real capacity behind
+          # it. Dropped until GitHub's own runner catalog has a working Intel macOS image
+          # again; mix.exs still declares macos_x86 as a valid Burrito target, so it stays
+          # buildable by hand on an actual Intel Mac, just not attempted here.
+          # Pinned to the same Ubuntu release as linux_arm: when `ubuntu-latest` moved on,
+          # this build broke without any change on our side.
+          - target: linux_x86
+            runner: ubuntu-24.04
+            os: linux
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v0.23.0
+
+      - name: Install Erlang/Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          # OTP 28 exactly, and it is pinned from both sides.
+          #
+          # Not lower: Pepe.TUI's arrow-key select/multiselect needs OTP 28's raw terminal
+          # mode (:shell.start_interactive({:noshell, :raw})) to actually suppress echo. On
+          # 27 the call still returns :ok, so the menu draws and then the arrow keys leak
+          # their escape sequences onto the screen instead of being captured.
+          #
+          # Not higher: OTP 29 is out, and Burrito 1.5.0 (the latest) cannot build against
+          # it. The Zig link step fails and no binary is produced at all. Checked by
+          # building all five targets in a Linux container on both: 28 gives five, 29 gives
+          # none. Bump this when Burrito supports 29, not before, and keep the jobs above
+          # and the Dockerfile in step when you do.
+          #
+          # Burrito bundles this exact OTP series' ERTS into every target, so the version
+          # here is what end users actually run, not merely what builds it.
+          otp-version: "28.5.0.3"
+          elixir-version: "1.20.2"
+
+      # The one action here still on Node 20. Upstream has no Node 24 release (v2.2.1 is
+      # the latest, and it still declares node20), so the runner forces it onto Node 24
+      # and warns about it. There is nothing to do on our side until they ship one, so
+      # this is not an oversight: don't "fix" it by inventing a version tag.
+      - name: Install Zig (Burrito cross-compiler)
+        uses: mlugg/setup-zig@v2
+        with:
+          version: "0.15.2"
+
+      - name: Install packagers Burrito shells out to (Linux)
+        if: matrix.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y xz-utils p7zip-full
+
+      # First real build attempt on macOS/Windows runners - brew/choco package names here
+      # are a best-effort guess, not yet confirmed against an actual CI run the way the
+      # Linux install above is.
+      - name: Install packagers Burrito shells out to (macOS)
+        if: matrix.os == 'macos'
+        run: brew install xz p7zip
+
+      - name: Install packagers Burrito shells out to (Windows)
+        if: matrix.os == 'windows'
+        run: choco install 7zip -y
+
+      - name: Fetch deps
+        run: mix deps.get --only prod
+        shell: bash
+        env:
+          MIX_ENV: prod
+
+      # exgboost's Makefile (as shipped on hex, every version through 0.5.1) has no target
+      # literally named `all` - elixir_make's own local-build path never asks for one (a
+      # bare `make` runs its first rule by default), but Burrito's NIF recompile step
+      # (Burrito.Steps.Patch.RecompileNIFs) always runs `make all` explicitly, so it fails
+      # immediately with "No rule to make target 'all'" before reaching the actual XGBoost
+      # build. An alias target is the minimal fix - it cannot be carried in this repo's own
+      # Makefile since `deps/` is regenerated by `mix deps.get` on every run; appending it
+      # here, once, right after deps are fetched, is the standard way to patch a vendored
+      # dependency's build file in CI. `shell: bash` explicitly: the Windows runner's
+      # default shell is PowerShell, which does not understand this syntax. The file-exists
+      # guard is for the Windows target, which has no deps/exgboost at all (PEPE_SKIP_GBM
+      # above) - without it the append would fail the step on a directory that isn't there.
+      - name: Give exgboost's Makefile the "all" target Burrito's recompile step expects
+        shell: bash
+        run: |
+          if [ -f deps/exgboost/Makefile ] && ! grep -q '^all:' deps/exgboost/Makefile; then
+            printf '\nall: $(EXGBOOST_SO)\n' >> deps/exgboost/Makefile
+          fi
+
+      - name: Build and digest the dashboard's static assets
+        run: mix assets.setup && mix compile && mix assets.deploy
+        shell: bash
+        env:
+          MIX_ENV: prod
+
+      # Every target's `nif_make_args` in mix.exs already carries XGBoost's own
+      # `-DUSE_OPENMP=OFF` switch (a plain macOS/Windows runner image isn't guaranteed to
+      # have an OpenMP runtime installed for whichever compiler Burrito's NIF step reaches
+      # for - Apple Clang notably does not bundle libomp by default), so nothing target-
+      # specific needs setting here: single-threaded GBM training everywhere, in exchange
+      # for one less variable while this native-runner move is still being proven out.
+      - name: Build the self-contained binary
+        run: BURRITO_TARGET=${{ matrix.target }} mix release --overwrite
+        shell: bash
+        env:
+          MIX_ENV: prod
+
+      - name: Upload this target's binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: pepe-${{ matrix.target }}
+          path: burrito_out/pepe_*
+          retention-days: 1
+          if-no-files-found: error
+
