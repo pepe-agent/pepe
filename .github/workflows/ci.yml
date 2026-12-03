@@ -271,12 +271,15 @@ jobs:
       # many newer edge builds get published. Empty on a real tag - that keeps the version
       # exactly the number it should ship as.
       PEPE_EDGE_SHA: ${{ !startsWith(github.ref, 'refs/tags/v') && github.sha || '' }}
+      # XGBoost's bundled dmlc-core asks for a CMake older than 3.5, which CMake 4 refuses
+      # to configure. This lets a runner that moved to CMake 4 build it anyway.
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: macos_arm
-            runner: macos-14
+            runner: macos-15
             os: macos
           # macos-13 (the last Intel macOS image GitHub hosts) queued for over an hour
           # without ever starting on 2026-09-18 - not a slow queue, no real capacity behind
@@ -286,8 +289,10 @@ jobs:
           - target: linux_arm
             runner: ubuntu-24.04-arm
             os: linux
+          # Pinned to the same Ubuntu release as linux_arm: when `ubuntu-latest` moved on,
+          # this build broke without any change on our side.
           - target: linux_x86
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
             os: linux
           - target: windows
             runner: windows-latest
