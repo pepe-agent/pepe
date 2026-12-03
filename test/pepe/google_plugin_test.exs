@@ -2,6 +2,9 @@ defmodule Pepe.GooglePluginTest do
   use ExUnit.Case, async: false
   use Mimic
 
+  @google_env ~w(GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_REFRESH_TOKEN)
+  @token_url "https://oauth2.googleapis.com/token"
+
   setup do
     {:ok, _} = Application.ensure_all_started(:pepe)
 
@@ -13,11 +16,13 @@ defmodule Pepe.GooglePluginTest do
     {:ok, "google", _} = Pepe.Plugins.install("examples/plugins/google")
     # Force the plugin loader to compile and load the tool modules so direct calls resolve.
     Pepe.Tools.all()
-    System.put_env("GOOGLE_ACCESS_TOKEN", "tok")
+    System.put_env("GOOGLE_CLIENT_ID", "id")
+    System.put_env("GOOGLE_CLIENT_SECRET", "secret")
+    System.put_env("GOOGLE_REFRESH_TOKEN", "refresh")
 
     on_exit(fn ->
       if prev, do: System.put_env("PEPE_HOME", prev), else: System.delete_env("PEPE_HOME")
-      System.delete_env("GOOGLE_ACCESS_TOKEN")
+      Enum.each(@google_env, &System.delete_env/1)
       File.rm_rf(home)
     end)
 
@@ -27,18 +32,177 @@ defmodule Pepe.GooglePluginTest do
   test "the Google tools register themselves through the plugin loader" do
     names = Pepe.Tools.all() |> Enum.map(& &1.name())
 
-    for tool <- ~w(gcal_upcoming gcal_create_event gmail_search gmail_send) do
+    for tool <- ~w(gcal_upcoming gcal_create_event gmail_search gmail_read gmail_send gmail_reply
+                   gmail_organize gmail_spam gmail_trash gmail_claim) do
       assert tool in names
     end
   end
 
-  test "gmail_send posts a base64url RFC822 message with the bearer token" do
-    parent = self()
+  test "tools that return text a stranger wrote say so" do
+    for tool <- ~w(gcal_upcoming gmail_search gmail_read) do
+      assert Pepe.Tools.outside_content?(tool)
+    end
 
-    Mimic.stub(Req, :post, fn url, opts ->
-      send(parent, {:req, url, opts})
-      {:ok, %{status: 200, body: %{"id" => "m1"}}}
-    end)
+    refute Pepe.Tools.outside_content?("gmail_reply")
+  end
+
+  test "gmail_read returns the body of a nested multipart message and names attachments" do
+    stub_gmail(%{
+      "/messages/m1" => %{
+        "id" => "m1",
+        "threadId" => "t1",
+        "payload" => %{
+          "mimeType" => "multipart/mixed",
+          "headers" => [%{"name" => "From", "value" => "ana@x.com"}],
+          "parts" => [
+            %{"mimeType" => "multipart/alternative", "parts" => [part("text/html", "<p>Hello&nbsp;<b>there</b></p>")]},
+            %{"mimeType" => "application/pdf", "filename" => "quote.pdf", "body" => %{"attachmentId" => "a"}}
+          ]
+        }
+      }
+    })
+
+    assert {:ok, out} = Pepe.Plugins.GmailRead.run(%{"message_id" => "m1"}, %{})
+    assert Pepe.Security.ExternalContent.marked?(out)
+    assert out =~ "From: ana@x.com"
+    assert out =~ "Hello there"
+    refute out =~ "<b>"
+    assert out =~ "quote.pdf"
+  end
+
+  # These two go through the real Req, with only the network swapped out, so the query
+  # string is actually encoded. Stubbing Req.get would hide an unencodable parameter.
+  test "gmail_search asks for each metadata header and lists id, thread, sender, subject and date" do
+    headers = [{"From", "ana@x.com"}, {"Subject", "Testando"}, {"Date", "Wed, 2 Dec 2026"}]
+
+    fake_network(%{
+      "/messages" => %{"messages" => [%{"id" => "m1"}]},
+      "/messages/m1" => %{
+        "id" => "m1",
+        "threadId" => "t1",
+        "payload" => %{"headers" => Enum.map(headers, fn {n, v} -> %{"name" => n, "value" => v} end)}
+      }
+    })
+
+    assert {:ok, out} = Pepe.Plugins.GmailSearch.run(%{"query" => "Testando"}, %{})
+    for text <- ["id=m1", "thread=t1", "ana@x.com", "Testando", "2 Dec 2026"], do: assert(out =~ text)
+
+    assert_received {:query, "/messages/m1", query}
+    assert query == "format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date"
+  end
+
+  test "gmail_reply can fetch the thread headers it needs" do
+    fake_network(thread([received("m1", "Hi")]))
+
+    assert {:ok, _} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Hello"}, %{})
+    assert_received {:query, "/threads/t1", query}
+    assert query =~ "metadataHeaders=From&metadataHeaders=Reply-To"
+  end
+
+  test "an id that is not a plain id never reaches the API" do
+    reject(&Req.get/2)
+    # Only the token request may go out.
+    Mimic.stub(Req, :post, fn @token_url, _opts -> token_response() end)
+
+    assert {:error, msg} = Pepe.Plugins.GmailRead.run(%{"message_id" => "../drafts"}, %{})
+    assert msg =~ "invalid message id"
+
+    assert {:error, _} = Pepe.Plugins.GmailTrash.run(%{"message_id" => "a/b", "action" => "trash"}, %{})
+
+    assert {:error, _} =
+             Pepe.Plugins.GmailOrganize.run(%{"message_ids" => ["ok", "n?o"], "action" => "archive"}, %{})
+  end
+
+  test "gmail_reply answers in the same thread with the reply headers" do
+    stub_gmail(thread([received("m1", "Orçamento\r\nBcc: evil@x.com")]))
+
+    assert {:ok, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Hi"}, %{})
+    assert msg =~ "ana@x.com"
+
+    assert_received {:post, "/messages/send", %{"threadId" => "t1", "raw" => raw}}
+    mail = Base.url_decode64!(raw, padding: false)
+    assert mail =~ "To: ana@x.com"
+    assert mail =~ "In-Reply-To: <m1@x.com>"
+    assert mail =~ "Subject: =?UTF-8?B?"
+    refute mail =~ "\nBcc:"
+  end
+
+  test "gmail_reply refuses to answer the same email twice" do
+    stub_gmail(thread([received("m1", "Hi"), %{"id" => "m2", "labelIds" => ["SENT"]}]))
+
+    assert {:error, msg} = Pepe.Plugins.GmailReply.run(%{"message_id" => "m1", "body" => "Again"}, %{})
+    assert msg =~ "already answered"
+    refute_received {:post, "/messages/send", _}
+  end
+
+  test "gmail_organize archives, and creates a missing label before applying it" do
+    stub_gmail(%{"/labels" => %{"labels" => []}})
+
+    assert {:ok, _} = Pepe.Plugins.GmailOrganize.run(%{"message_ids" => ["m1"], "action" => "archive"}, %{})
+    assert_received {:post, "/messages/batchModify", %{"removeLabelIds" => ["INBOX"]}}
+
+    args = %{"message_ids" => ["m1"], "action" => "add_label", "label" => "opt-out"}
+    assert {:ok, _} = Pepe.Plugins.GmailOrganize.run(args, %{})
+    assert_received {:post, "/labels", %{"name" => "opt-out"}}
+    assert_received {:post, "/messages/batchModify", %{"addLabelIds" => ["new"]}}
+  end
+
+  test "gmail_organize cannot reach spam or trash through a label" do
+    stub_gmail(%{"/labels" => %{"labels" => [%{"id" => "SPAM", "name" => "SPAM", "type" => "system"}]}})
+
+    for label <- ~w(SPAM spam TRASH) do
+      args = %{"message_ids" => ["m1"], "action" => "add_label", "label" => label}
+      assert {:error, _} = Pepe.Plugins.GmailOrganize.run(args, %{})
+    end
+
+    refute_received {:post, _, _}
+  end
+
+  test "gmail_spam only marks with one of the accepted reasons" do
+    stub_gmail(%{})
+
+    args = %{"message_id" => "m1", "action" => "mark"}
+    assert {:error, _} = Pepe.Plugins.GmailSpam.run(args, %{})
+    assert {:error, _} = Pepe.Plugins.GmailSpam.run(Map.put(args, "reason", "not_interested"), %{})
+    refute_received {:post, _, _}
+
+    assert {:ok, _} = Pepe.Plugins.GmailSpam.run(Map.put(args, "reason", "malicious"), %{})
+    assert_received {:post, "/messages/batchModify", %{"addLabelIds" => ["SPAM"]}}
+  end
+
+  test "gmail_trash moves to trash and restores, with no permanent delete" do
+    stub_gmail(%{})
+
+    assert {:ok, _} = Pepe.Plugins.GmailTrash.run(%{"message_id" => "m1", "action" => "trash"}, %{})
+    assert {:ok, _} = Pepe.Plugins.GmailTrash.run(%{"message_id" => "m1", "action" => "restore"}, %{})
+    assert_received {:post, "/messages/m1/trash", _}
+    assert_received {:post, "/messages/m1/untrash", _}
+    assert {:error, _} = Pepe.Plugins.GmailTrash.run(%{"message_id" => "m1", "action" => "delete"}, %{})
+  end
+
+  test "gmail_claim hands an email to one run only, and never again once done" do
+    id = "m#{System.unique_integer([:positive])}"
+    label = %{"id" => "L1", "name" => "pepe-processed", "type" => "user"}
+    claim = &Pepe.Plugins.GmailClaim.run(%{"message_id" => id, "action" => &1}, %{})
+
+    stub_gmail(%{"/messages/#{id}" => %{"id" => id, "labelIds" => []}, "/labels" => %{"labels" => [label]}})
+
+    assert {:ok, _} = claim.("claim")
+    assert {:error, busy} = claim.("claim")
+    assert busy =~ "another run"
+
+    assert {:ok, _} = claim.("release")
+    assert {:ok, _} = claim.("claim")
+    assert {:ok, _} = claim.("done")
+    assert_received {:post, "/messages/batchModify", %{"addLabelIds" => ["L1"]}}
+
+    stub_gmail(%{"/messages/#{id}" => %{"id" => id, "labelIds" => ["L1"]}, "/labels" => %{"labels" => [label]}})
+    assert {:error, done} = claim.("claim")
+    assert done =~ "already processed"
+  end
+
+  test "gmail_send posts a base64url RFC822 message with the minted bearer token" do
+    stub_send()
 
     assert {:ok, msg} =
              Pepe.Plugins.GmailSend.run(%{"to" => "a@b.com", "subject" => "Hi", "body" => "Yo"}, %{})
@@ -54,6 +218,8 @@ defmodule Pepe.GooglePluginTest do
   end
 
   test "gcal_upcoming formats events from the Calendar API" do
+    Mimic.stub(Req, :post, fn @token_url, _opts -> token_response() end)
+
     Mimic.stub(Req, :get, fn _url, _opts ->
       {:ok,
        %{
@@ -68,31 +234,99 @@ defmodule Pepe.GooglePluginTest do
   end
 
   test "a tool reports a clear error when Google is not configured" do
-    System.delete_env("GOOGLE_ACCESS_TOKEN")
+    Enum.each(@google_env, &System.delete_env/1)
 
     assert {:error, msg} = Pepe.Plugins.GmailSend.run(%{"to" => "a@b", "subject" => "s", "body" => "b"}, %{})
     assert msg =~ "not configured"
   end
 
-  test "the token comes from the dashboard plugin config, not only env" do
-    System.delete_env("GOOGLE_ACCESS_TOKEN")
-    Pepe.Config.put_plugin_config("google", %{"access_token" => "cfgtok"})
+  test "the credentials come from the dashboard plugin config, and an old access token there is ignored" do
+    Enum.each(@google_env, &System.delete_env/1)
 
-    parent = self()
+    Pepe.Config.put_plugin_config("google", %{
+      "access_token" => "stale",
+      "client_id" => "cfgid",
+      "client_secret" => "cfgsecret",
+      "refresh_token" => "cfgrefresh"
+    })
 
-    Mimic.stub(Req, :post, fn url, opts ->
-      send(parent, {:req, url, opts})
-      {:ok, %{status: 200, body: %{"id" => "m2"}}}
-    end)
+    stub_send()
 
     assert {:ok, _} = Pepe.Plugins.GmailSend.run(%{"to" => "a@b", "subject" => "s", "body" => "b"}, %{})
+    assert_received {:token, %{"client_id" => "cfgid", "refresh_token" => "cfgrefresh"}}
     assert_received {:req, _url, opts}
-    assert opts[:auth] == {:bearer, "cfgtok"}
+    assert opts[:auth] == {:bearer, "tok"}
   end
 
   test "the plugin exposes its config schema from the manifest" do
     keys = Pepe.Plugins.config_schema("google") |> Enum.map(& &1["key"])
-    assert "access_token" in keys
-    assert "refresh_token" in keys
+    assert keys == ~w(client_id client_secret refresh_token)
   end
+
+  defp token_response, do: {:ok, %{status: 200, body: %{"access_token" => "tok"}}}
+
+  defp stub_send do
+    parent = self()
+
+    Mimic.stub(Req, :post, fn
+      @token_url, opts ->
+        send(parent, {:token, opts[:form]})
+        token_response()
+
+      url, opts ->
+        send(parent, {:req, url, opts})
+        {:ok, %{status: 200, body: %{"id" => "m1"}}}
+    end)
+  end
+
+  @gmail "https://gmail.googleapis.com/gmail/v1/users/me"
+
+  # GETs answer from `responses` (path => body); POSTs are reported to the test.
+  defp stub_gmail(responses) do
+    parent = self()
+
+    Mimic.stub(Req, :get, fn @gmail <> path, _opts ->
+      {:ok, %{status: 200, body: Map.fetch!(responses, path)}}
+    end)
+
+    Mimic.stub(Req, :post, fn
+      @token_url, _opts ->
+        token_response()
+
+      @gmail <> path, opts ->
+        send(parent, {:post, path, opts[:json]})
+        {:ok, %{status: 200, body: %{"id" => "new"}}}
+    end)
+  end
+
+  defp fake_network(responses) do
+    stub_gmail(%{})
+    parent = self()
+
+    Mimic.stub(Req, :get, fn url, opts ->
+      adapter = fn request ->
+        "/gmail/v1/users/me" <> path = request.url.path
+        send(parent, {:query, path, request.url.query})
+        {request, Req.Response.new(status: 200, body: Map.fetch!(responses, path))}
+      end
+
+      Mimic.call_original(Req, :get, [url, Keyword.put(opts, :adapter, adapter)])
+    end)
+  end
+
+  defp part(mime, text), do: %{"mimeType" => mime, "body" => %{"data" => Base.url_encode64(text)}}
+
+  defp received(id, subject) do
+    headers = [{"From", "ana@x.com"}, {"Subject", subject}, {"Message-ID", "<#{id}@x.com>"}]
+
+    %{
+      "id" => id,
+      "threadId" => "t1",
+      "labelIds" => ["INBOX"],
+      "payload" => %{"headers" => Enum.map(headers, fn {n, v} -> %{"name" => n, "value" => v} end)}
+    }
+  end
+
+  defp thread([first | _] = messages),
+    do: %{"/messages/#{first["id"]}" => first, "/threads/t1" => %{"messages" => messages}}
 end

@@ -68,4 +68,30 @@ defmodule PepeWeb.IntegrationsLiveTest do
     assert html =~ "/webhooks/"
     assert html =~ "chatwoot/acme"
   end
+
+  test "the default for who can train says only what applies to the chosen mode" do
+    {:ok, view, _} = live(conn(), "/integrations")
+    html = view |> element("button[phx-value-name='chatwoot']") |> render_click()
+
+    assert html =~ "Default in Support mode: no one"
+    refute html =~ "Default in Admin mode"
+
+    html = view |> form("form[phx-submit=save]", %{"mode" => "admin"}) |> render_change()
+    assert html =~ "Default in Admin mode: everyone"
+  end
+
+  test "the webhook URL uses the address the dashboard was opened on, and says so when it cannot" do
+    Pepe.Config.put_webhook("cw", %{"provider" => "chatwoot", "agent" => "a", "mode" => "support", "config" => %{}})
+
+    # The dashboard only answers to a name it was told about.
+    Pepe.Config.save(Map.put(Pepe.Config.load(), "dashboard", %{"allowed_hosts" => ["pepe.example.com"]}))
+
+    {:ok, _view, html} = live(%{conn() | host: "pepe.example.com"}, "/integrations")
+    assert html =~ "http://pepe.example.com/webhooks/root/chatwoot/cw"
+    refute html =~ "replace YOUR_HOST"
+
+    {:ok, _view, html} = live(%{conn() | host: "localhost"}, "/integrations")
+    assert html =~ "https://YOUR_HOST/webhooks/root/chatwoot/cw"
+    assert html =~ "replace YOUR_HOST"
+  end
 end

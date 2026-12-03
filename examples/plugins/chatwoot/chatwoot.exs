@@ -15,13 +15,14 @@
 defmodule Pepe.Plugins.Chatwoot do
   @behaviour Pepe.Webhooks.Provider
 
-  require Logger
-
   alias Pepe.Config
 
   # Conversation statuses the bot owns and may answer. A human taking over flips the
   # conversation to "open", which falls outside this set, so the agent stops.
   @bot_statuses ["pending"]
+
+  # How far the signed timestamp may be from our clock, so a captured request cannot be replayed later.
+  @max_skew_seconds 300
 
   @impl true
   def name, do: "chatwoot"
@@ -32,9 +33,25 @@ defmodule Pepe.Plugins.Chatwoot do
   @impl true
   def config_schema do
     [
-      %{"key" => "base_url", "label" => "Chatwoot URL", "type" => "text", "hint" => "e.g. https://app.chatwoot.com or your self-hosted URL"},
+      %{
+        "key" => "base_url",
+        "label" => "Chatwoot URL",
+        "type" => "text",
+        "hint" => "e.g. https://app.chatwoot.com or your self-hosted URL"
+      },
       %{"key" => "account_id", "label" => "Account ID", "type" => "text", "hint" => "The numeric account id in your Chatwoot URL"},
-      %{"key" => "api_token", "label" => "API access token", "type" => "secret", "hint" => "An AgentBot or agent access token; store as ${ENV_VAR}"}
+      %{
+        "key" => "api_token",
+        "label" => "API access token",
+        "type" => "secret",
+        "hint" => "An AgentBot or agent access token; store as ${ENV_VAR}"
+      },
+      %{
+        "key" => "webhook_secret",
+        "label" => "Webhook secret (required)",
+        "type" => "secret",
+        "hint" => "The AgentBot's secret in Chatwoot; without it every incoming message is refused. Store as ${ENV_VAR}"
+      }
     ]
   end
 
@@ -42,18 +59,30 @@ defmodule Pepe.Plugins.Chatwoot do
   @impl true
   def verify(_config, _params), do: :error
 
-  # Chatwoot webhooks aren't HMAC-signed by default; accept and flag when no secret is
-  # configured, matching the WhatsApp provider's dev-friendly default.
+  # Chatwoot signs each delivery with the AgentBot's secret:
+  # X-Chatwoot-Signature is "sha256=" <> HMAC-SHA256(secret, "<X-Chatwoot-Timestamp>.<raw body>").
   @impl true
-  def authenticate(config, _raw_body, headers) do
+  def authenticate(config, raw_body, headers) do
     case Config.interpolate(provider_config(config)["webhook_secret"]) do
-      secret when is_binary(secret) and secret != "" ->
-        given = headers["x-chatwoot-signature"] || headers["x-webhook-signature"] || ""
-        if Plug.Crypto.secure_compare(secret, given), do: :ok, else: :error
+      secret when is_binary(secret) and secret != "" -> check_signature(secret, raw_body, headers)
+      _ -> Pepe.Webhooks.Provider.unsigned_inbound("chatwoot")
+    end
+  end
 
-      _ ->
-        Logger.warning("[chatwoot] no webhook_secret set; inbound is unverified")
-        :ok
+  defp check_signature(secret, raw_body, headers) do
+    timestamp = headers["x-chatwoot-timestamp"] || ""
+    mac = :crypto.mac(:hmac, :sha256, secret, [timestamp, ".", raw_body])
+    expected = "sha256=" <> Base.encode16(mac, case: :lower)
+
+    if fresh?(timestamp) and Plug.Crypto.secure_compare(expected, headers["x-chatwoot-signature"] || ""),
+      do: :ok,
+      else: :error
+  end
+
+  defp fresh?(timestamp) do
+    case Integer.parse(timestamp) do
+      {seconds, ""} -> abs(System.system_time(:second) - seconds) <= @max_skew_seconds
+      _ -> false
     end
   end
 

@@ -38,7 +38,7 @@ instância do Pepe atrás de um proxy reverso ou de um túnel. Se
 <code>PHX_HOST</code> já estiver definido (veja
 <a href="../deploy/">Publicando em um servidor</a>), as URLs de retorno já
 saem certas; defina <code>PEPE_PUBLIC_URL</code> para sobrescrever isso ou
-preencher quando não estiver. Para um túnel rápido enquanto testa, rode
+preencher quando não estiver. Sem nenhuma das duas, o painel usa o endereço em que você o abriu, desde que seja público. Para um túnel rápido enquanto testa, rode
 <code>pepe serve --tunnel</code>.</div>
 
 ## Slack, Discord, Microsoft Teams, Google Chat

@@ -16,7 +16,7 @@ msgstr ""
 #: lib/pepe_web/live/agents_live.ex:232
 #: lib/pepe_web/live/channels_live.ex:276
 #: lib/pepe_web/live/channels_live.ex:312
-#: lib/pepe_web/live/connections_component.ex:118
+#: lib/pepe_web/live/connections_component.ex:119
 #, elixir-autogen, elixir-format
 msgid "(default)"
 msgstr ""
@@ -610,7 +610,7 @@ msgstr ""
 #: lib/pepe_web/live/channels_live.ex:527
 #: lib/pepe_web/live/channels_live.ex:559
 #: lib/pepe_web/live/chat_live.ex:228
-#: lib/pepe_web/live/connections_component.ex:312
+#: lib/pepe_web/live/connections_component.ex:316
 #: lib/pepe_web/live/dash_ui.ex:687
 #: lib/pepe_web/live/dash_ui.ex:688
 #: lib/pepe_web/live/db_connections_live.ex:205
@@ -619,7 +619,7 @@ msgstr ""
 #: lib/pepe_web/live/models_live.ex:330
 #: lib/pepe_web/live/models_live.ex:443
 #: lib/pepe_web/live/models_live.ex:499
-#: lib/pepe_web/live/plugins_live.ex:135
+#: lib/pepe_web/live/plugins_live.ex:139
 #: lib/pepe_web/live/projects_live.ex:194
 #: lib/pepe_web/live/scheduled_live.ex:200
 #: lib/pepe_web/live/tokens_live.ex:159
@@ -694,7 +694,7 @@ msgstr ""
 
 #: lib/pepe_web/live/agents_live.ex:242
 #: lib/pepe_web/live/channels_live.ex:270
-#: lib/pepe_web/live/connections_component.ex:106
+#: lib/pepe_web/live/connections_component.ex:107
 #: lib/pepe_web/live/db_connections_live.ex:132
 #: lib/pepe_web/live/models_live.ex:349
 #: lib/pepe_web/live/projects_live.ex:93
@@ -826,13 +826,13 @@ msgstr ""
 #: lib/pepe_web/live/chat_live.ex:225
 #: lib/pepe_web/live/config_live.ex:119
 #: lib/pepe_web/live/config_live.ex:171
-#: lib/pepe_web/live/connections_component.ex:96
+#: lib/pepe_web/live/connections_component.ex:97
 #: lib/pepe_web/live/db_connections_live.ex:204
 #: lib/pepe_web/live/hooks_live.ex:114
 #: lib/pepe_web/live/learning_live.ex:95
 #: lib/pepe_web/live/models_live.ex:442
 #: lib/pepe_web/live/models_live.ex:498
-#: lib/pepe_web/live/plugins_live.ex:134
+#: lib/pepe_web/live/plugins_live.ex:138
 #: lib/pepe_web/live/projects_live.ex:193
 #: lib/pepe_web/live/scheduled_live.ex:199
 #: lib/pepe_web/live/seen_channels_component.ex:90
@@ -1083,7 +1083,7 @@ msgstr ""
 
 #: lib/pepe_web/live/channels_live.ex:352
 #: lib/pepe_web/live/channels_live.ex:389
-#: lib/pepe_web/live/connections_component.ex:180
+#: lib/pepe_web/live/connections_component.ex:184
 #: lib/pepe_web/live/projects_live.ex:161
 #: lib/pepe_web/live/projects_live.ex:167
 #: lib/pepe_web/live/projects_live.ex:176
@@ -1441,7 +1441,7 @@ msgstr ""
 msgid "Refreshing..."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:194
+#: lib/pepe_web/live/connections_component.ex:198
 #, elixir-autogen, elixir-format
 msgid "Mode"
 msgstr ""
@@ -1516,7 +1516,7 @@ msgid "Analyzer URL"
 msgstr ""
 
 #: lib/pepe_web/live/channels_live.ex:262
-#: lib/pepe_web/live/connections_component.ex:98
+#: lib/pepe_web/live/connections_component.ex:99
 #: lib/pepe_web/live/hooks_live.ex:91
 #: lib/pepe_web/live/seen_channels_component.ex:92
 #: lib/pepe_web/live/traces_live.ex:345
@@ -1536,7 +1536,7 @@ msgid "Cleared %{h}."
 msgstr ""
 
 #: lib/pepe_web/live/hooks_live.ex:84
-#: lib/pepe_web/live/plugins_live.ex:106
+#: lib/pepe_web/live/plugins_live.ex:110
 #, elixir-autogen, elixir-format
 msgid "Configure"
 msgstr ""
@@ -1727,8 +1727,8 @@ msgstr ""
 
 #: lib/pepe_web/live/agents_live.ex:254
 #: lib/pepe_web/live/channels_live.ex:540
-#: lib/pepe_web/live/connections_component.ex:168
-#: lib/pepe_web/live/connections_component.ex:418
+#: lib/pepe_web/live/connections_component.ex:172
+#: lib/pepe_web/live/connections_component.ex:422
 #: lib/pepe_web/live/db_connections_live.ex:162
 #: lib/pepe_web/live/projects_live.ex:143
 #: lib/pepe_web/live/scheduled_live.ex:123
@@ -1763,7 +1763,7 @@ msgstr ""
 msgid "Invalid name. Use letters, digits, - and _."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:173
+#: lib/pepe_web/live/connections_component.ex:177
 #, elixir-autogen, elixir-format
 msgid "Slug (URL id)"
 msgstr ""
@@ -2050,12 +2050,12 @@ msgstr ""
 msgid "See log"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:427
+#: lib/pepe_web/live/connections_component.ex:431
 #, elixir-autogen, elixir-format
 msgid "Choose an agent."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:163
+#: lib/pepe_web/live/connections_component.ex:167
 #, elixir-autogen, elixir-format
 msgid "Edit %{p} connection"
 msgstr ""
@@ -2066,32 +2066,32 @@ msgstr ""
 msgid "Integrations"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:164
+#: lib/pepe_web/live/connections_component.ex:168
 #, elixir-autogen, elixir-format
 msgid "New %{p} connection"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:111
+#: lib/pepe_web/live/connections_component.ex:112
 #, elixir-autogen, elixir-format
 msgid "Remove connection %{slug}?"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:311
+#: lib/pepe_web/live/connections_component.ex:315
 #, elixir-autogen, elixir-format
 msgid "Save connection"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:457
+#: lib/pepe_web/live/connections_component.ex:461
 #, elixir-autogen, elixir-format
 msgid "Saved connection %{s}."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:122
+#: lib/pepe_web/live/connections_component.ex:123
 #, elixir-autogen, elixir-format
 msgid "Webhook URL"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:250
+#: lib/pepe_web/live/plugins_live.ex:254
 #, elixir-autogen, elixir-format
 msgid "Could not scan that source."
 msgstr ""
@@ -2117,12 +2117,12 @@ msgstr ""
 msgid "Install anyway (I have reviewed it)"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:270
+#: lib/pepe_web/live/plugins_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Install crashed."
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:267
+#: lib/pepe_web/live/plugins_live.ex:271
 #, elixir-autogen, elixir-format
 msgid "Install failed: %{r}"
 msgstr ""
@@ -2132,7 +2132,7 @@ msgstr ""
 msgid "Installed"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:256
+#: lib/pepe_web/live/plugins_live.ex:260
 #, elixir-autogen, elixir-format
 msgid "Installed %{name}."
 msgstr ""
@@ -2142,7 +2142,7 @@ msgstr ""
 msgid "No plugins installed yet."
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:155
+#: lib/pepe_web/live/plugins_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "Nothing flagged."
 msgstr ""
@@ -2153,7 +2153,7 @@ msgstr ""
 msgid "Plugins"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:263
+#: lib/pepe_web/live/plugins_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Refused: the security scan flagged this plugin as dangerous."
 msgstr ""
@@ -2162,17 +2162,17 @@ msgstr ""
 #: lib/pepe_web/live/agents_live.ex:752
 #: lib/pepe_web/live/chat_live.ex:344
 #: lib/pepe_web/live/models_live.ex:420
-#: lib/pepe_web/live/plugins_live.ex:109
+#: lib/pepe_web/live/plugins_live.ex:113
 #, elixir-autogen, elixir-format
 msgid "Remove"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:108
+#: lib/pepe_web/live/plugins_live.ex:112
 #, elixir-autogen, elixir-format
 msgid "Remove plugin %{name}?"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:200
+#: lib/pepe_web/live/plugins_live.ex:204
 #, elixir-autogen, elixir-format
 msgid "Removed %{name}."
 msgstr ""
@@ -2182,28 +2182,28 @@ msgstr ""
 msgid "Scan"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:298
+#: lib/pepe_web/live/plugins_live.ex:311
 #, elixir-autogen, elixir-format
 msgid "caution"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:299
+#: lib/pepe_web/live/plugins_live.ex:312
 #, elixir-autogen, elixir-format
 msgid "clean"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:297
+#: lib/pepe_web/live/plugins_live.ex:310
 #, elixir-autogen, elixir-format
 msgid "danger"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:153
+#: lib/pepe_web/live/plugins_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Security scan"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:189
-#: lib/pepe_web/live/plugins_live.ex:195
+#: lib/pepe_web/live/plugins_live.ex:193
+#: lib/pepe_web/live/plugins_live.ex:199
 #, elixir-autogen, elixir-format
 msgid "Confirm you trust the source before installing."
 msgstr ""
@@ -2236,7 +2236,7 @@ msgid "Agents (Principal)"
 msgstr ""
 
 #: lib/pepe_web/live/board_live.ex:99
-#: lib/pepe_web/live/connections_component.ex:189
+#: lib/pepe_web/live/connections_component.ex:193
 #: lib/pepe_web/live/dash_ui.ex:680
 #: lib/pepe_web/live/projects_live.ex:88
 #: lib/pepe_web/live/tokens_live.ex:82
@@ -2245,13 +2245,13 @@ msgstr ""
 msgid "Principal"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:210
+#: lib/pepe_web/live/connections_component.ex:214
 #, elixir-autogen, elixir-format
 msgid "Choose an agent"
 msgstr ""
 
 #: lib/pepe_web/live/channels_live.ex:200
-#: lib/pepe_web/live/connections_component.ex:143
+#: lib/pepe_web/live/connections_component.ex:147
 #, elixir-autogen, elixir-format
 msgid "Add a channel"
 msgstr ""
@@ -2271,7 +2271,7 @@ msgstr ""
 msgid "That token is already used by another bot."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:197
+#: lib/pepe_web/live/connections_component.ex:201
 #, elixir-autogen, elixir-format
 msgid "Admin (yours)"
 msgstr ""
@@ -2307,17 +2307,17 @@ msgstr ""
 msgid "Until"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:119
+#: lib/pepe_web/live/plugins_live.ex:123
 #, elixir-autogen, elixir-format
 msgid "Configure %{name}"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:227
+#: lib/pepe_web/live/plugins_live.ex:231
 #, elixir-autogen, elixir-format
 msgid "Saved settings for %{name}."
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:130
+#: lib/pepe_web/live/plugins_live.ex:134
 #, elixir-autogen, elixir-format
 msgid "Secret: write ${ENV_VAR} to keep it out of the config file."
 msgstr ""
@@ -2404,7 +2404,7 @@ msgstr "Id %{id}"
 
 #: lib/pepe_web/live/channels_live.ex:352
 #: lib/pepe_web/live/channels_live.ex:389
-#: lib/pepe_web/live/connections_component.ex:180
+#: lib/pepe_web/live/connections_component.ex:184
 #: lib/pepe_web/live/tokens_live.ex:75
 #, elixir-autogen, elixir-format
 msgid "Label"
@@ -2721,7 +2721,7 @@ msgstr ""
 msgid "Capabilities"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:171
+#: lib/pepe_web/live/connections_component.ex:175
 #: lib/pepe_web/live/db_connections_live.ex:165
 #: lib/pepe_web/live/models_live.ex:371
 #: lib/pepe_web/live/models_live.ex:462
@@ -2958,7 +2958,7 @@ msgid "Sign in with a subscription"
 msgstr ""
 
 #: lib/pepe_web/live/models_live.ex:727
-#: lib/pepe_web/live/models_live.ex:853
+#: lib/pepe_web/live/models_live.ex:856
 #: lib/pepe_web/live/tool_servers_live.ex:360
 #: lib/pepe_web/live/tool_servers_live.ex:441
 #, elixir-autogen, elixir-format
@@ -3278,7 +3278,7 @@ msgid "Pick a project to see and configure only its agents, models and automatio
 msgstr ""
 
 #: lib/pepe_web/live/board_live.ex:142
-#: lib/pepe_web/live/connections_component.ex:187
+#: lib/pepe_web/live/connections_component.ex:191
 #: lib/pepe_web/live/dash_ui.ex:671
 #: lib/pepe_web/live/dash_ui.ex:676
 #: lib/pepe_web/live/skills_live.ex:189
@@ -4184,12 +4184,12 @@ msgstr ""
 msgid "A Telegram chat by id"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:289
+#: lib/pepe_web/live/plugins_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "A folder with a manifest.json describing the plugin, plus its code."
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:290
+#: lib/pepe_web/live/plugins_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "A single .exs script with no manifest."
 msgstr ""
@@ -4200,7 +4200,7 @@ msgstr ""
 msgid "Activity (tokens, last 14 days)"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:477
+#: lib/pepe_web/live/connections_component.ex:481
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -4391,7 +4391,7 @@ msgstr ""
 msgid "Next check %{at}"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:516
+#: lib/pepe_web/live/connections_component.ex:520
 #, elixir-autogen, elixir-format
 msgid "No"
 msgstr ""
@@ -4476,7 +4476,7 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:478
+#: lib/pepe_web/live/connections_component.ex:482
 #, elixir-autogen, elixir-format
 msgid "Support"
 msgstr ""
@@ -4578,7 +4578,7 @@ msgstr ""
 msgid "Which service answers the agent's searches on the web."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:515
+#: lib/pepe_web/live/connections_component.ex:519
 #, elixir-autogen, elixir-format
 msgid "Yes"
 msgstr ""
@@ -4680,7 +4680,7 @@ msgstr ""
 msgid "invoice for [SSN_1]"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:281
+#: lib/pepe_web/live/plugins_live.ex:294
 #, elixir-autogen, elixir-format
 msgid "line %{n}"
 msgstr ""
@@ -4720,7 +4720,7 @@ msgstr ""
 msgid "outbound"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:285
+#: lib/pepe_web/live/plugins_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "package"
 msgstr ""
@@ -4741,7 +4741,7 @@ msgstr ""
 msgid "shell check"
 msgstr ""
 
-#: lib/pepe_web/live/plugins_live.ex:286
+#: lib/pepe_web/live/plugins_live.ex:299
 #, elixir-autogen, elixir-format
 msgid "single file"
 msgstr ""
@@ -4953,7 +4953,7 @@ msgstr ""
 
 #: lib/pepe_web/live/channels_live.ex:251
 #: lib/pepe_web/live/chat_live.ex:238
-#: lib/pepe_web/live/connections_component.ex:87
+#: lib/pepe_web/live/connections_component.ex:88
 #: lib/pepe_web/live/seen_channels_component.ex:81
 #: lib/pepe_web/live/trainers_picker.ex:185
 #, elixir-autogen, elixir-format
@@ -6041,7 +6041,7 @@ msgstr ""
 msgid "A public chat widget token must be tied to one agent. Pick one above."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:176
+#: lib/pepe_web/live/connections_component.ex:180
 #, elixir-autogen, elixir-format
 msgid "A short unique name that becomes part of the webhook URL."
 msgstr ""
@@ -6086,7 +6086,7 @@ msgstr ""
 msgid "Address of your Presidio Anonymizer service, which hides what the analyzer found. E.g. http://localhost:5001."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:522
+#: lib/pepe_web/live/connections_component.ex:530
 #, elixir-autogen, elixir-format
 msgid "Admin: a channel only you and your team use. Chats are remembered, commands like /new work, and what you talk about can be saved to memory."
 msgstr ""
@@ -6286,7 +6286,7 @@ msgstr ""
 msgid "Connected. The login details work."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:364
+#: lib/pepe_web/live/connections_component.ex:368
 #, elixir-autogen, elixir-format
 msgid "Connection %{s} removed."
 msgstr ""
@@ -6352,7 +6352,7 @@ msgstr ""
 msgid "Edit look"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:425
+#: lib/pepe_web/live/connections_component.ex:429
 #, elixir-autogen, elixir-format
 msgid "Enter a short name for the URL."
 msgstr ""
@@ -6752,7 +6752,7 @@ msgstr ""
 msgid "Normally approval comes back after the agent reads a file or web page, since it could hide harmful instructions. Turn on only for agents you trust."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:292
+#: lib/pepe_web/live/connections_component.ex:296
 #, elixir-autogen, elixir-format
 msgid "Not set (use provider's default)"
 msgstr ""
@@ -6873,7 +6873,7 @@ msgstr ""
 msgid "Paste the code here"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:124
+#: lib/pepe_web/live/connections_component.ex:125
 #, elixir-autogen, elixir-format
 msgid "Paste this into the provider as the address it sends messages to."
 msgstr ""
@@ -6913,7 +6913,7 @@ msgstr ""
 msgid "Price per 1 million tokens, in %{currency}. Blank uses the known price."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:285
+#: lib/pepe_web/live/connections_component.ex:289
 #, elixir-autogen, elixir-format
 msgid "Provider access details"
 msgstr ""
@@ -7132,12 +7132,12 @@ msgstr ""
 msgid "Summarizes only the oldest messages each time, not everything at once. This can raise cost slightly."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:196
+#: lib/pepe_web/live/connections_component.ex:200
 #, elixir-autogen, elixir-format
 msgid "Support (for customers)"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:528
+#: lib/pepe_web/live/connections_component.ex:536
 #, elixir-autogen, elixir-format
 msgid "Support: a channel for customers. Each chat starts from scratch, nothing is remembered between chats or saved to memory, and commands like /new are read as plain text."
 msgstr ""
@@ -7202,7 +7202,7 @@ msgstr ""
 msgid "The program to start, such as npx, uvx or python."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:329
+#: lib/pepe_web/live/connections_component.ex:333
 #, elixir-autogen, elixir-format
 msgid "The provider for this connection is not installed."
 msgstr ""
@@ -7237,7 +7237,7 @@ msgstr ""
 msgid "This key is already used by another bot"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:426
+#: lib/pepe_web/live/connections_component.ex:430
 #, elixir-autogen, elixir-format
 msgid "This short name is already in use."
 msgstr ""
@@ -7408,7 +7408,7 @@ msgstr ""
 msgid "Write everything the assignee needs. It does not see any chat, so this is all it knows."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:305
+#: lib/pepe_web/live/connections_component.ex:309
 #: lib/pepe_web/live/models_live.ex:389
 #, elixir-autogen, elixir-format
 msgid "Write it as ${ENV_VAR} to keep the secret out of the settings file."
@@ -7630,7 +7630,7 @@ msgstr ""
 msgid "Use the connection's"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:218
+#: lib/pepe_web/live/connections_component.ex:222
 #, elixir-autogen, elixir-format
 msgid "Who can train this connection"
 msgstr ""
@@ -7698,7 +7698,7 @@ msgstr ""
 msgid "no message yet"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:272
+#: lib/pepe_web/live/connections_component.ex:276
 #, elixir-autogen, elixir-format
 msgid "Answer without being mentioned"
 msgstr ""
@@ -7713,12 +7713,12 @@ msgstr ""
 msgid "Mention"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:121
+#: lib/pepe_web/live/connections_component.ex:122
 #, elixir-autogen, elixir-format
 msgid "Mention:"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:482
+#: lib/pepe_web/live/connections_component.ex:486
 #, elixir-autogen, elixir-format
 msgid "No, a mention is required"
 msgstr ""
@@ -7748,7 +7748,7 @@ msgstr ""
 msgid "The connection's: the default agent"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:278
+#: lib/pepe_web/live/connections_component.ex:282
 #, elixir-autogen, elixir-format
 msgid "The default for every channel of this connection. A channel can have its own setting, from the chat with /mention off always or /mention on always, or in its row below; that one wins for that channel. A direct message always answers."
 msgstr ""
@@ -7763,7 +7763,7 @@ msgstr ""
 msgid "Use the connection's: %{value}"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:481
+#: lib/pepe_web/live/connections_component.ex:485
 #, elixir-autogen, elixir-format
 msgid "Yes, in every channel"
 msgstr ""
@@ -7798,11 +7798,6 @@ msgstr ""
 msgid "Add an id that has not written yet, or several separated by commas"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:224
-#, elixir-autogen, elixir-format
-msgid "Default: everyone in an Admin connection, no one in a Support one"
-msgstr ""
-
 #: lib/pepe_web/live/trainers_picker.ex:163
 #, elixir-autogen, elixir-format
 msgid "Everyone here"
@@ -7823,12 +7818,12 @@ msgstr ""
 msgid "in %{channels}"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:268
+#: lib/pepe_web/live/connections_component.ex:272
 #, elixir-autogen, elixir-format
 msgid "A message from anyone not on the list is ignored. Pick from the people who have written here, or add an id."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:262
+#: lib/pepe_web/live/connections_component.ex:266
 #, elixir-autogen, elixir-format
 msgid "Anyone"
 msgstr ""
@@ -7848,7 +7843,7 @@ msgstr ""
 msgid "How this bot is shown in the dashboard. Its name stays the id."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:182
+#: lib/pepe_web/live/connections_component.ex:186
 #, elixir-autogen, elixir-format
 msgid "How this connection is shown in the dashboard. The slug above stays the id."
 msgstr ""
@@ -7863,7 +7858,7 @@ msgstr ""
 msgid "Sales bot"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:181
+#: lib/pepe_web/live/connections_component.ex:185
 #, elixir-autogen, elixir-format
 msgid "Support team Slack"
 msgstr ""
@@ -7873,7 +7868,7 @@ msgstr ""
 msgid "Who can train this bot"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:256
+#: lib/pepe_web/live/connections_component.ex:260
 #, elixir-autogen, elixir-format
 msgid "Who may message this connection"
 msgstr ""
@@ -7883,22 +7878,22 @@ msgstr ""
 msgid "Who the bot learns from, and who may run its operator commands. Pick from the people who have written to it, or add a Telegram user id."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:214
+#: lib/pepe_web/live/connections_component.ex:218
 #, elixir-autogen, elixir-format
 msgid "Answers the channels of this connection that have no agent of their own."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:208
+#: lib/pepe_web/live/connections_component.ex:212
 #, elixir-autogen, elixir-format
 msgid "Default agent"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:117
+#: lib/pepe_web/live/connections_component.ex:118
 #, elixir-autogen, elixir-format
 msgid "Default agent:"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:119
+#: lib/pepe_web/live/connections_component.ex:120
 #, elixir-autogen, elixir-format
 msgid "answers the channels that have no agent of their own"
 msgstr ""
@@ -7953,22 +7948,22 @@ msgstr ""
 msgid "interrupted"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:230
+#: lib/pepe_web/live/connections_component.ex:234
 #, elixir-autogen, elixir-format
 msgid "Pick from the people who have written on any channel of this connection. A channel can have its own list, in its row below or in the chat with /trainers; that one wins for that channel."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:243
+#: lib/pepe_web/live/connections_component.ex:247
 #, elixir-autogen, elixir-format
 msgid "Default: the same people who can train"
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:249
+#: lib/pepe_web/live/connections_component.ex:253
 #, elixir-autogen, elixir-format
 msgid "They settle a risky action by replying in the chat, on Slack, Teams, WhatsApp and the like. Pick specific people: choosing everyone lets anyone in the conversation approve a command. With nobody picked, nobody can be asked and the action waits for an operator."
 msgstr ""
 
-#: lib/pepe_web/live/connections_component.ex:237
+#: lib/pepe_web/live/connections_component.ex:241
 #, elixir-autogen, elixir-format
 msgid "Who can approve risky actions"
 msgstr ""
@@ -8031,4 +8026,24 @@ msgstr ""
 #: lib/pepe_web/live/models_live.ex:146
 #, elixir-autogen, elixir-format
 msgid "Signed in. The token renews on its own."
+msgstr ""
+
+#: lib/pepe_web/live/plugins_live.ex:108
+#, elixir-autogen, elixir-format
+msgid "Configure in Integrations"
+msgstr ""
+
+#: lib/pepe_web/live/connections_component.ex:525
+#, elixir-autogen, elixir-format
+msgid "Default in Admin mode: everyone"
+msgstr ""
+
+#: lib/pepe_web/live/connections_component.ex:526
+#, elixir-autogen, elixir-format
+msgid "Default in Support mode: no one"
+msgstr ""
+
+#: lib/pepe_web/live/connections_component.ex:127
+#, elixir-autogen, elixir-format
+msgid "Pepe does not know its public address, so replace YOUR_HOST with it. To have it filled in, set PEPE_PUBLIC_URL."
 msgstr ""

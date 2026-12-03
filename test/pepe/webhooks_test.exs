@@ -293,6 +293,17 @@ defmodule Pepe.WebhooksTest do
       assert Webhooks.public_host() == "https://custom.example.org:8443"
     end
 
+    test "with nothing set, a public address the dashboard was opened on is used" do
+      assert Webhooks.public_host(URI.parse("https://pepe.example.com/integrations")) == "https://pepe.example.com"
+      assert Webhooks.public_host(URI.parse("http://pepe.example.com:4000/x")) == "http://pepe.example.com:4000"
+    end
+
+    test "an address only reachable from inside is never offered to a provider" do
+      for url <- ~w(http://localhost:4000 http://127.0.0.1:4000 http://192.168.0.10 http://[::1]:4000 http://pepe.local http://pepe) do
+        assert Webhooks.public_host(URI.parse(url)) == "https://YOUR_HOST", url
+      end
+    end
+
     test "callback_url/3 defaults a nil project to the root segment" do
       System.put_env("PHX_HOST", "agents.example.com")
       assert Webhooks.callback_url(nil, "slack", "support") == "https://agents.example.com/webhooks/root/slack/support"

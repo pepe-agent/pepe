@@ -19,7 +19,7 @@ Um `GET` a esse URL responde ao aperto de mão de verificação do fornecedor (o
 
 Há uma única rota genérica: adicionar um novo fornecedor nunca implica um novo ponto de acesso.
 
-<div class="note"><strong>Precisa de um host público.</strong> Os canais por webhook exigem um URL que a plataforma consiga alcançar. Expõe a tua instância do Pepe atrás de um proxy inverso ou de um túnel. Se o <code>PHX_HOST</code> já estiver definido (vê <a href="../deploy/">Publicar num servidor</a>), os URLs de retorno já saem certos; define <code>PEPE_PUBLIC_URL</code> para sobrepor isso ou preenchê-lo quando não estiver. Para um túnel rápido enquanto testas, corre <code>pepe serve --tunnel</code>.</div>
+<div class="note"><strong>Precisa de um host público.</strong> Os canais por webhook exigem um URL que a plataforma consiga alcançar. Expõe a tua instância do Pepe atrás de um proxy inverso ou de um túnel. Se o <code>PHX_HOST</code> já estiver definido (vê <a href="../deploy/">Publicar num servidor</a>), os URLs de retorno já saem certos; define <code>PEPE_PUBLIC_URL</code> para sobrepor isso ou preenchê-lo quando não estiver. Sem nenhuma das duas, o painel usa o endereço em que o abriste, desde que seja público. Para um túnel rápido enquanto testas, corre <code>pepe serve --tunnel</code>.</div>
 
 ## Slack, Discord, Microsoft Teams, Google Chat
 
