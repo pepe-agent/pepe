@@ -41,6 +41,8 @@ defmodule Pepe.Gateways.DiscordWatchdogTest do
         :sys.get_state(watchdog)
       end)
 
-    refute log =~ "[discord]"
+    # Only the watchdog's own lines: other tests running now log under the same prefix.
+    refute log =~ "the gateway supervisor is down"
+    refute log =~ "to watch at startup"
   end
 end

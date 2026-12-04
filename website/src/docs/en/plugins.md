@@ -515,6 +515,22 @@ your behalf: `scan` a source first to see what it does, then `install`,
 the agent will tell you to review the code and run `--force` yourself at a
 terminal if you still want it.
 
+## Setting a plugin up from the terminal
+
+A plugin declares its fields once and gets both the dashboard form and the commands, with no code of its own. A channel (the fields of `config_schema/0`) is set up per connection with `pepe gateway CHANNEL add|list|set-agent|remove`, which is how the built in WhatsApp channel works too. A plugin with settings of its own (the `config` of its manifest) uses `pepe plugin config NAME`.
+
+```bash
+pepe gateway chatwoot add naty --agent naty --base-url https://chat.example --account-id 1 \
+  --api-token '${CHATWOOT_TOKEN}' --webhook-secret '${CHATWOOT_SECRET}'
+pepe gateway chatwoot list
+pepe gateway chatwoot help
+
+pepe plugin config google --client-id '${GOOGLE_CLIENT_ID}'
+pepe plugin config google
+```
+
+Each field becomes a flag, with underscores written as dashes. Give secrets as `${ENV_VAR}`, in single quotes. In `config_schema/0`, a field may add `"required" => true`, or a `"default"` in which `{slug}` and `{SLUG}` stand for the connection's name.
+
 ## The security scan
 
 A plugin is ordinary Elixir with full access to the running app; installing

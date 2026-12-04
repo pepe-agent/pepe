@@ -30,7 +30,10 @@ defmodule Pepe.DrainTest do
     }
 
     File.write!(Path.join(home, "config.json"), Jason.encode!(config))
-    Drain.reset()
+
+    # A fresh gate for each test: work another test file left running is counted by the old one.
+    :ok = Supervisor.terminate_child(Pepe.Supervisor, Drain)
+    {:ok, _} = Supervisor.restart_child(Pepe.Supervisor, Drain)
 
     on_exit(fn ->
       Drain.reset()
