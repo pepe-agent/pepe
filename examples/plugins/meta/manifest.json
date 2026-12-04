@@ -1,0 +1,7 @@
+{
+  "name": "meta",
+  "version": "0.1.0",
+  "description": "Instagram and Facebook Messenger channels: direct messages and comments, with handoff to a person.",
+  "provides": ["channel:instagram", "channel:messenger"],
+  "files": ["meta.exs"]
+}

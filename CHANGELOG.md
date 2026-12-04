@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- **New Meta plugin (0.1.0): Instagram and Facebook Messenger.** An agent answers direct messages and, when turned on, comments, publicly or privately. It can hand a customer to a person, and stays quiet when a person answers from the Instagram or Page inbox.
 - **The Chatwoot plugin (0.2.1) can act on the conversation it answers.** The agent can hand it to a person (one notice to the customer, a private note, optional team or agent, the conversation opened and checked), resolve it, leave private notes, add labels and set the priority. Email with an empty body is read by its subject, automatic email is no longer answered, attachments reach the agent and files can be sent back, and Chatwoot shows it typing.
 
 ### Fixed
