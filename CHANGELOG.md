@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-04
+
 ### Changed
 
 - **WhatsApp is now a plugin.** If you use it, install the `meta` plugin after updating: `pepe plugin install @jhonathas/meta`. Until then WhatsApp messages are not answered. Your connections, their settings and Callback URLs stay as they are. The package (0.2.0) holds WhatsApp, Instagram and Messenger, translated into the languages Pepe speaks.
@@ -1032,6 +1034,7 @@ stack. No database - configuration lives in a JSON file, working state in Mnesia
   (en, pt-BR, pt-PT, es) and validates required channel credentials before
   saving a connection.
 
+[0.24.0]: https://github.com/pepe-agent/pepe/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/pepe-agent/pepe/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/pepe-agent/pepe/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/pepe-agent/pepe/compare/v0.21.1...v0.21.2
