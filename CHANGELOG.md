@@ -9,9 +9,11 @@ All notable changes to this project are documented here. Format follows
 
 - **New Meta plugin (0.1.0): Instagram and Facebook Messenger.** An agent answers direct messages and, when turned on, comments, publicly or privately. It can hand a customer to a person, and stays quiet when a person answers from the Instagram or Page inbox.
 - **The Chatwoot plugin (0.2.1) can act on the conversation it answers.** The agent can hand it to a person (one notice to the customer, a private note, optional team or agent, the conversation opened and checked), resolve it, leave private notes, add labels and set the priority. Email with an empty body is read by its subject, automatic email is no longer answered, attachments reach the agent and files can be sent back, and Chatwoot shows it typing.
+- **A plugin can keep what it found out by itself.** `Pepe.Plugins.put_config/2` saves a value next to a plugin's settings (the token a sign-in in the browser just returned, for instance), merged into what is already there. This is what lets a plugin offer a "connect your account" link instead of asking for a pasted token.
 
 ### Fixed
 
+- Saving a plugin's Configure form no longer erases values the plugin saved under keys the form does not show. Only the fields the form shows are rewritten.
 - The self-contained binaries for Linux x86 and macOS ARM build again. They were missing from the 0.22.0 and 0.23.0 releases after the build machines changed underneath them. The Docker images were not affected.
 
 ## [0.23.0] - 2026-12-03

@@ -428,6 +428,14 @@ region = Pepe.Plugins.config("myplugin", "region", "us-east-1")
 
 Um padrão comum é preferir o valor vindo do painel e só recuar para uma variável de ambiente se ele não existir, de forma a que o plugin funcione tanto se o operador preencher o formulário como se preferir exportar uma variável (é exatamente o que faz o exemplo do Google, a seguir).
 
+O plugin também pode guardar um valor que ele próprio obteve, como o token que acabou de receber no regresso de um início de sessão, com `Pepe.Plugins.put_config/2`. O valor junta-se ao que já estava guardado, e um `nil` apaga a chave:
+
+```elixir
+Pepe.Plugins.put_config("myplugin", %{"access_token" => token, "pending_state" => nil})
+```
+
+A janela Configurar só reescreve os campos que o manifesto declara. O que o plugin guardou numa chave sua continua lá depois de o operador guardar o formulário.
+
 ## Exemplo: o plugin de ferramentas do Google Workspace
 
 O `examples/plugins/google/google.exs` traz dez ferramentas dentro de um único ficheiro:

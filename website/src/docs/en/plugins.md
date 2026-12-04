@@ -592,6 +592,18 @@ A common pattern: prefer the dashboard value, fall back to an environment
 variable, so the plugin works whether the operator fills the form or exports a
 variable (the Google example below does exactly this).
 
+A plugin can also save a value it worked out by itself, such as the token its
+sign-in callback just received, with `Pepe.Plugins.put_config/2`. It merges into
+what is already saved, and a `nil` removes a key:
+
+```elixir
+Pepe.Plugins.put_config("myplugin", %{"access_token" => token, "pending_state" => nil})
+```
+
+The Configure dialog only rewrites the fields the manifest declares, so a value
+saved under a key of the plugin's own is still there after the operator saves
+the form.
+
 ## Example: the Google Workspace tool plugin
 
 `examples/plugins/google/google.exs` ships ten tools in one file:
