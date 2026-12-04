@@ -228,6 +228,16 @@ defmodule Pepe.WebhookChannelsTest do
   end
 
   test "every built-in provider, and the plugin's WhatsApp, satisfies the Provider contract" do
+    home = Path.join(System.tmp_dir!(), "pepe_contract_#{System.unique_integer([:positive])}")
+    File.mkdir_p!(home)
+    prev = System.get_env("PEPE_HOME")
+    System.put_env("PEPE_HOME", home)
+
+    on_exit(fn ->
+      if prev, do: System.put_env("PEPE_HOME", prev), else: System.delete_env("PEPE_HOME")
+      File.rm_rf(home)
+    end)
+
     Pepe.Test.MetaPlugin.install!()
 
     for name <- ~w(slack discord msteams googlechat whatsapp) do
