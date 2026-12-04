@@ -24,6 +24,26 @@ defmodule Pepe.ChatwootPluginTest do
     %{mod: Pepe.Webhooks.provider("chatwoot"), server: server, id: Integer.to_string(System.unique_integer([:positive]))}
   end
 
+  test "the channel's form follows Pepe's language, with every field translated", %{mod: mod} do
+    previous = Pepe.Config.locale()
+    on_exit(fn -> Pepe.Config.set_locale(previous) end)
+
+    Pepe.Config.set_locale("en")
+    english = mod.config_schema()
+    assert %{"label" => "Chatwoot URL"} = hd(english)
+
+    for {locale, label} <- [{"pt_BR", "URL do Chatwoot"}, {"pt_PT", "URL do Chatwoot"}, {"es", "URL de Chatwoot"}] do
+      Pepe.Config.set_locale(locale)
+      fields = mod.config_schema()
+      assert %{"key" => "base_url", "label" => ^label} = hd(fields)
+      assert Enum.map(fields, & &1["key"]) == Enum.map(english, & &1["key"])
+
+      for {field, original} <- Enum.zip(fields, english) do
+        assert field["hint"] != original["hint"], "#{locale} #{field["key"]}"
+      end
+    end
+  end
+
   defp config(extra \\ %{}) do
     %{"config" => Map.merge(%{"base_url" => "https://cw.example", "account_id" => "1", "api_token" => "tok"}, extra)}
   end

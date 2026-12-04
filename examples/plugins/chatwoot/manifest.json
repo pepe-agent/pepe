@@ -1,7 +1,72 @@
 {
   "name": "chatwoot",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Chatwoot channel: run Pepe behind a Chatwoot inbox, with handoff to people, notes, labels, priority and attachments.",
   "provides": ["channel:chatwoot"],
-  "files": ["chatwoot.exs"]
+  "files": ["chatwoot.exs"],
+  "i18n": {
+    "pt-BR": {
+      "description": "Canal do Chatwoot: coloque o Pepe atrás de uma caixa de entrada do Chatwoot, com transferência para pessoas, notas, etiquetas, prioridade e anexos.",
+      "text": {
+        "base_url_label": "URL do Chatwoot",
+        "base_url_hint": "ex.: https://app.chatwoot.com ou o endereço da sua instalação própria",
+        "account_id_label": "ID da conta",
+        "account_id_hint": "O número da conta que aparece na URL do seu Chatwoot",
+        "api_token_label": "Token de acesso da API",
+        "api_token_hint": "O token de um AgentBot ou de um agente; guarde como ${ENV_VAR}",
+        "webhook_secret_label": "Segredo do webhook (obrigatório)",
+        "webhook_secret_hint": "O segredo do AgentBot no Chatwoot; sem ele toda mensagem recebida é recusada. Guarde como ${ENV_VAR}",
+        "handoff_message_label": "Mensagem de transferência",
+        "handoff_message_hint": "Dita ao cliente numa transferência quando o agente não escreve uma mensagem própria",
+        "handoff_note_prefix_label": "Nota de transferência",
+        "handoff_note_prefix_hint": "Abre a nota privada deixada para a equipe, antes do motivo dado pelo agente",
+        "handoff_team_id_label": "ID da equipe de transferência",
+        "handoff_team_id_hint": "Opcional: a equipe que recebe a transferência",
+        "handoff_assignee_id_label": "ID do agente de transferência",
+        "handoff_assignee_id_hint": "Opcional: a pessoa a quem a transferência é atribuída"
+      }
+    },
+    "pt-PT": {
+      "description": "Canal do Chatwoot: põe o Pepe atrás de uma caixa de entrada do Chatwoot, com transferência para pessoas, notas, etiquetas, prioridade e anexos.",
+      "text": {
+        "base_url_label": "URL do Chatwoot",
+        "base_url_hint": "ex.: https://app.chatwoot.com ou o endereço da tua instalação própria",
+        "account_id_label": "ID da conta",
+        "account_id_hint": "O número da conta que aparece no URL do teu Chatwoot",
+        "api_token_label": "Token de acesso da API",
+        "api_token_hint": "O token de um AgentBot ou de um agente; guarda como ${ENV_VAR}",
+        "webhook_secret_label": "Segredo do webhook (obrigatório)",
+        "webhook_secret_hint": "O segredo do AgentBot no Chatwoot; sem ele todas as mensagens recebidas são recusadas. Guarda como ${ENV_VAR}",
+        "handoff_message_label": "Mensagem de transferência",
+        "handoff_message_hint": "Dita ao cliente numa transferência quando o agente não escreve uma mensagem sua",
+        "handoff_note_prefix_label": "Nota de transferência",
+        "handoff_note_prefix_hint": "Abre a nota privada deixada à equipa, antes do motivo dado pelo agente",
+        "handoff_team_id_label": "ID da equipa de transferência",
+        "handoff_team_id_hint": "Opcional: a equipa que recebe a transferência",
+        "handoff_assignee_id_label": "ID do agente de transferência",
+        "handoff_assignee_id_hint": "Opcional: a pessoa a quem a transferência é atribuída"
+      }
+    },
+    "es": {
+      "description": "Canal de Chatwoot: pon a Pepe detrás de una bandeja de entrada de Chatwoot, con traspaso a personas, notas, etiquetas, prioridad y archivos adjuntos.",
+      "text": {
+        "base_url_label": "URL de Chatwoot",
+        "base_url_hint": "p. ej. https://app.chatwoot.com o la dirección de tu instalación propia",
+        "account_id_label": "ID de la cuenta",
+        "account_id_hint": "El número de cuenta que aparece en la URL de tu Chatwoot",
+        "api_token_label": "Token de acceso de la API",
+        "api_token_hint": "El token de un AgentBot o de un agente; guárdalo como ${ENV_VAR}",
+        "webhook_secret_label": "Secreto del webhook (obligatorio)",
+        "webhook_secret_hint": "El secreto del AgentBot en Chatwoot; sin él se rechaza cada mensaje entrante. Guárdalo como ${ENV_VAR}",
+        "handoff_message_label": "Mensaje de traspaso",
+        "handoff_message_hint": "Se le dice al cliente en un traspaso cuando el agente no escribe un mensaje propio",
+        "handoff_note_prefix_label": "Nota de traspaso",
+        "handoff_note_prefix_hint": "Abre la nota privada que se deja al equipo, antes del motivo que da el agente",
+        "handoff_team_id_label": "ID del equipo de traspaso",
+        "handoff_team_id_hint": "Opcional: el equipo que recibe el traspaso",
+        "handoff_assignee_id_label": "ID del agente de traspaso",
+        "handoff_assignee_id_hint": "Opcional: la persona a la que se asigna el traspaso"
+      }
+    }
+  }
 }
