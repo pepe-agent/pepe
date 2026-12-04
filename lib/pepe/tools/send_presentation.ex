@@ -13,7 +13,6 @@ defmodule Pepe.Tools.SendPresentation do
 
   import Pepe.Tools.Tool, only: [function: 3]
 
-  alias Pepe.Config
   alias Pepe.Webhooks
 
   @impl true
@@ -92,9 +91,9 @@ defmodule Pepe.Tools.SendPresentation do
 
   defp deliver(session, blocks) do
     case String.split(session, ":", parts: 3) do
-      [provider, agent, from] ->
+      [provider, owner, from] ->
         with mod when not is_nil(mod) <- Webhooks.provider(provider),
-             {:ok, entry} <- connection_for(provider, agent) do
+             {:ok, entry} <- Webhooks.connection_for(provider, owner) do
           normalize(Webhooks.deliver_blocks(mod, entry, from, blocks))
         else
           nil -> {:error, "unknown channel provider #{provider}"}
@@ -103,15 +102,6 @@ defmodule Pepe.Tools.SendPresentation do
 
       _ ->
         {:error, "this conversation isn't on a channel that can receive messages this way"}
-    end
-  end
-
-  defp connection_for(provider, agent) do
-    Config.webhooks()
-    |> Enum.find(fn {_slug, e} -> e["provider"] == provider and to_string(e["agent"]) == agent end)
-    |> case do
-      {_slug, entry} -> {:ok, entry}
-      _ -> {:error, "no #{provider} connection is bound to agent #{agent}"}
     end
   end
 

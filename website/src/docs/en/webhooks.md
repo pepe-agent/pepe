@@ -123,6 +123,8 @@ Names come with the message on Microsoft Teams, Google Chat, WhatsApp (the conta
 
 A Telegram bot's card lists its groups, forum topics and private chats the same way, with the agent binding only: on Telegram, mentions and trainers are set per bot.
 
+Two connections of the same channel may share one agent: each keeps its own conversations, even when both number them the same way. Adding the second one starts that channel's open conversations afresh once, and an agent chosen for a single channel has to be chosen again.
+
 ## Binding a channel to an agent
 
 `/agent NAME` durably binds THIS conversation to an agent - a group can route its

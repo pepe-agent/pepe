@@ -329,8 +329,8 @@ defmodule PepeWeb.SeenChannelsComponent do
   defp session_key(%{controls: :telegram, connection: bot}, channel),
     do: Pepe.Gateways.Telegram.channel_session_key(bot, channel)
 
-  defp session_key(%{provider: provider, agent: agent}, channel),
-    do: Pepe.Webhooks.session_key(%{"provider" => provider, "agent" => agent}, channel)
+  defp session_key(%{provider: provider, agent: agent, connection: slug}, channel),
+    do: Pepe.Webhooks.session_key(%{"provider" => provider, "agent" => agent, "slug" => slug}, channel)
 
   defp mention_key(connection, channel), do: Pepe.Webhooks.mention_key(%{"slug" => connection}, channel)
 

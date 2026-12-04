@@ -13,7 +13,6 @@ defmodule Pepe.Tools.SendFile do
   import Pepe.Tools.Tool, only: [function: 3]
 
   alias Pepe.Agent.Workspace
-  alias Pepe.Config
   alias Pepe.Webhooks
 
   @impl true
@@ -74,10 +73,10 @@ defmodule Pepe.Tools.SendFile do
 
   defp deliver(session, path, caption) do
     case String.split(session, ":", parts: 3) do
-      [provider, agent, from] ->
+      [provider, owner, from] ->
         with mod when not is_nil(mod) <- Webhooks.provider(provider),
              true <- Code.ensure_loaded?(mod) and function_exported?(mod, :deliver_file, 4),
-             {:ok, entry} <- connection_for(provider, agent) do
+             {:ok, entry} <- Webhooks.connection_for(provider, owner) do
           normalize(mod.deliver_file(entry, from, path, caption))
         else
           false -> {:error, "the #{provider} channel can't receive files yet"}
@@ -87,16 +86,6 @@ defmodule Pepe.Tools.SendFile do
 
       _ ->
         {:error, "this conversation isn't on a channel that can receive files"}
-    end
-  end
-
-  # Find the webhook connection this session belongs to (by provider + bound agent).
-  defp connection_for(provider, agent) do
-    Config.webhooks()
-    |> Enum.find(fn {_slug, e} -> e["provider"] == provider and to_string(e["agent"]) == agent end)
-    |> case do
-      {_slug, entry} -> {:ok, entry}
-      _ -> {:error, "no #{provider} connection is bound to agent #{agent}"}
     end
   end
 

@@ -449,8 +449,44 @@ defmodule Pepe.Webhooks do
   @doc false
   def mention_key(entry, from), do: "#{entry["slug"]}:#{from}"
 
+  # "provider:agent:from". Two connections of one channel bound to the same agent number their
+  # conversations independently, so then each also names itself: "provider:agent@connection:from".
+  # Give the entry its "slug", as resolve/3 does.
   @doc false
-  def session_key(entry, from), do: "#{entry["provider"]}:#{entry["agent"]}:#{from}"
+  def session_key(entry, from), do: "#{entry["provider"]}:#{conversation_owner(entry)}:#{from}"
+
+  defp conversation_owner(%{"provider" => provider, "agent" => agent, "slug" => slug}) do
+    case bound_to(provider, to_string(agent)) do
+      [_, _ | _] -> "#{agent}@#{slug}"
+      _ -> to_string(agent)
+    end
+  end
+
+  defp conversation_owner(entry), do: to_string(entry["agent"])
+
+  defp bound_to(provider, agent) do
+    Enum.filter(Config.webhooks(), fn {_slug, e} -> e["provider"] == provider and to_string(e["agent"]) == agent end)
+  end
+
+  @doc """
+  The connection a conversation belongs to, from the first two parts of its session key. An
+  owner that names no connection is only accepted while a single one fits: sending through a
+  guess could reach the wrong account.
+  """
+  @spec connection_for(String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  def connection_for(provider, owner) do
+    {agent, slug} =
+      case String.split(owner, "@", parts: 2) do
+        [agent, slug] -> {agent, slug}
+        [agent] -> {agent, nil}
+      end
+
+    case Enum.filter(bound_to(provider, agent), fn {name, _entry} -> slug in [nil, name] end) do
+      [{name, entry}] -> {:ok, Map.put(entry, "slug", name)}
+      [] -> {:error, "no #{provider} connection is bound to agent #{agent}"}
+      _ -> {:error, "more than one #{provider} connection is bound to agent #{agent}; send a new message in the conversation first"}
+    end
+  end
 
   # Run one inbound message through the bound agent, off the request process.
   #
