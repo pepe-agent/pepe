@@ -1,6 +1,6 @@
 {
   "name": "google",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
   "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],
@@ -8,5 +8,52 @@
     {"key": "client_id", "label": "OAuth client ID", "type": "text", "hint": "...apps.googleusercontent.com"},
     {"key": "client_secret", "label": "OAuth client secret", "type": "secret"},
     {"key": "refresh_token", "label": "Refresh token", "type": "secret", "hint": "minted once from the consent flow"}
-  ]
+  ],
+  "i18n": {
+    "pt-BR": {
+      "description": "Ferramentas do Google Workspace: ler e criar eventos na Agenda e buscar, ler, responder e organizar o Gmail, como ferramentas do agente.",
+      "config": {
+        "client_id": {
+          "label": "ID do cliente OAuth"
+        },
+        "client_secret": {
+          "label": "Chave secreta do cliente OAuth"
+        },
+        "refresh_token": {
+          "label": "Token de atualização",
+          "hint": "gerado uma única vez no fluxo de consentimento"
+        }
+      }
+    },
+    "pt-PT": {
+      "description": "Ferramentas do Google Workspace: ler e criar eventos no Calendário e pesquisar, ler, responder e organizar o Gmail, como ferramentas do agente.",
+      "config": {
+        "client_id": {
+          "label": "ID de cliente OAuth"
+        },
+        "client_secret": {
+          "label": "Segredo do cliente OAuth"
+        },
+        "refresh_token": {
+          "label": "Token de atualização",
+          "hint": "gerado uma única vez no fluxo de consentimento"
+        }
+      }
+    },
+    "es": {
+      "description": "Herramientas de Google Workspace: leer y crear eventos de Calendar y buscar, leer, responder y organizar Gmail, como herramientas del agente.",
+      "config": {
+        "client_id": {
+          "label": "ID de cliente OAuth"
+        },
+        "client_secret": {
+          "label": "Secreto del cliente OAuth"
+        },
+        "refresh_token": {
+          "label": "Token de actualización",
+          "hint": "se genera una sola vez en el flujo de consentimiento"
+        }
+      }
+    }
+  }
 }

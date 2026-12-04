@@ -403,7 +403,7 @@ El `manifest.json` de un paquete lo identifica, lo describe y, lo más útil de 
 ```json
 {
   "name": "google",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
   "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],

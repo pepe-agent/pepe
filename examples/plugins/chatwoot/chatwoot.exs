@@ -99,6 +99,19 @@ defmodule Pepe.Plugins.Chatwoot do
         "hint" => "Optional: the person a handoff is assigned to"
       }
     ]
+    |> Enum.map(&translated/1)
+  end
+
+  # The form follows Pepe's language (the manifest's "i18n" texts, "<key>_label" and
+  # "<key>_hint"). A Pepe that cannot translate a plugin yet shows the English above.
+  defp translated(%{"key" => key} = field) do
+    if function_exported?(Pepe.Plugins, :text, 3) do
+      field
+      |> Map.put("label", Pepe.Plugins.text("chatwoot", key <> "_label", field["label"]))
+      |> Map.put("hint", Pepe.Plugins.text("chatwoot", key <> "_hint", field["hint"]))
+    else
+      field
+    end
   end
 
   # Chatwoot doesn't do a GET verification handshake.
