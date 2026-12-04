@@ -371,6 +371,22 @@ pepe plugin remove google
 
 **Pela conversa, com `manage_plugin`:** um agente que tenha essa ferramenta pode instalar em seu nome: primeiro faz `scan` de uma fonte para ver o que ela faz, depois `install`, `list`, `remove`. Passa pela mesma varredura de segurança da CLI, mas sem a válvula de escape `--force`: um veredito perigoso é sempre recusado quando vem da conversa, e o agente vai te orientar a revisar o código e rodar `--force` você mesmo, direto do terminal, se ainda assim quiser seguir em frente.
 
+## Configurando um plugin pelo terminal
+
+O plugin declara os campos uma vez e ganha o formulário na tela e os comandos, sem escrever código para isso. Um canal (os campos de `config_schema/0`) é configurado por conexão com `pepe gateway CANAL add|list|set-agent|remove`, do mesmo jeito que o WhatsApp nativo. Um plugin com configurações próprias (o `config` do manifest) usa `pepe plugin config NOME`.
+
+```bash
+pepe gateway chatwoot add naty --agent naty --base-url https://chat.example --account-id 1 \
+  --api-token '${CHATWOOT_TOKEN}' --webhook-secret '${CHATWOOT_SECRET}'
+pepe gateway chatwoot list
+pepe gateway chatwoot help
+
+pepe plugin config google --client-id '${GOOGLE_CLIENT_ID}'
+pepe plugin config google
+```
+
+Cada campo vira uma opção, com o sublinhado escrito como hífen. Informe segredos como `${VARIAVEL}`, entre aspas simples. Em `config_schema/0`, um campo pode acrescentar `"required" => true` ou um `"default"` em que `{slug}` e `{SLUG}` representam o nome da conexão.
+
 ## A varredura de segurança
 
 Um plugin é Elixir comum, com acesso total ao aplicativo em execução; instalar um é uma decisão de confiança, igual à de instalar qualquer outro software na sua máquina. Instale só de uma fonte em que você confia, e sempre que possível fixe uma versão ou um commit específico.

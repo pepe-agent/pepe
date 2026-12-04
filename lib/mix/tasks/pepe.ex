@@ -405,11 +405,6 @@ defmodule Mix.Tasks.Pepe do
   def dispatch(["gateway", "telegram", sub | rest]) when sub in ["add", "remove", "list"],
     do: with_config(fn -> gateway_cmd(["telegram", sub | rest]) end)
 
-  # WhatsApp connections are webhook-based - served by `mix pepe serve`, so the
-  # CLI just edits config (no running poller).
-  def dispatch(["gateway", "whatsapp" | rest]),
-    do: with_config(fn -> gateway_cmd(["whatsapp" | rest]) end)
-
   # Discord connections too: the CLI edits config. `Pepe.Gateways.DiscordSupervisor.reload/0`
   # does reconcile live sockets against config on every write, but it runs in whichever OS
   # process calls `Config.put_webhook/2` - the CLI's own, here, where there is no gateway
@@ -418,6 +413,11 @@ defmodule Mix.Tasks.Pepe do
   # as most other config changes made this way while it's running.
   def dispatch(["gateway", "discord" | rest]),
     do: with_config(fn -> gateway_cmd(["discord" | rest]) end)
+
+  # Every other webhook channel, built in or from a plugin, is set up the same way, from the
+  # fields its provider declares. They are served by `mix pepe serve`, so this only edits config.
+  def dispatch(["gateway", name | rest]) when name not in ~w(telegram trainers approvers mention help),
+    do: with_config(fn -> channel_cmd(name, rest) end)
 
   def dispatch(["gateway" | rest]), do: with_app([gateways: true], fn -> gateway_cmd(rest) end)
 
@@ -2038,9 +2038,54 @@ defmodule Mix.Tasks.Pepe do
   end
 
   defp plugin_cmd(["route" | rest]), do: plugin_route_cmd(rest)
+  defp plugin_cmd(["config", name | rest]), do: plugin_config_cmd(name, rest)
 
   defp plugin_cmd(_),
-    do: error("usage: mix pepe plugin list|install SRC [--force]|scan SRC|remove NAME|route list|enable NAME|disable NAME")
+    do: error("usage: mix pepe plugin list|install SRC [--force]|scan SRC|remove NAME|config NAME|route list|enable NAME|disable NAME")
+
+  # The settings a plugin declares in its manifest, the same ones the dashboard's Configure
+  # dialog edits. A channel is set up per connection instead (`gateway CHANNEL add`).
+  defp plugin_config_cmd(name, args) do
+    case Pepe.Plugins.config_schema(name) do
+      [] ->
+        error("#{name} has no settings of its own (or is not installed)")
+        info(dim("a channel is set up per connection: mix pepe gateway CHANNEL add NAME"))
+
+      fields ->
+        # The names come from the installed plugin's own manifest, never from what was typed.
+        switches = Enum.map(fields, &{String.to_atom(&1["key"]), :string})
+        plugin_config_change(name, fields, OptionParser.parse(args, strict: switches))
+    end
+  end
+
+  defp plugin_config_change(name, fields, {[], [], []}), do: show_plugin_config(name, fields)
+
+  defp plugin_config_change(name, fields, {opts, [], []}),
+    do: save_plugin_config(name, fields, Map.new(opts, fn {key, value} -> {Atom.to_string(key), value} end))
+
+  defp plugin_config_change(_name, fields, {_opts, extra, invalid}) do
+    error("not understood: #{Enum.join(Enum.map(invalid, &elem(&1, 0)) ++ extra, " ")}")
+    info("settings: #{Enum.map_join(fields, " ", &("--" <> Pepe.Webhooks.Setup.flag(&1)))}")
+  end
+
+  defp show_plugin_config(name, fields) do
+    saved = Config.plugin_config(name)
+    Enum.each(fields, &show_setting(&1, saved[&1["key"]]))
+  end
+
+  defp show_setting(field, value) do
+    current = if value in [nil, ""], do: dim("(not set)"), else: shown(field, value)
+    info("  --#{Pepe.Webhooks.Setup.flag(field)}  #{current}")
+    info(dim("      #{field["label"]}"))
+  end
+
+  # An empty value removes the setting.
+  defp save_plugin_config(name, fields, changes) do
+    warn_about_plaintext(fields, Map.reject(changes, fn {_key, value} -> value == "" end))
+    config = name |> Config.plugin_config() |> Map.merge(changes) |> Map.reject(fn {_key, value} -> value == "" end)
+    Config.put_plugin_config(name, config)
+    ok("#{name} settings saved")
+  end
 
   defp plugin_route_cmd([]), do: plugin_route_list()
   defp plugin_route_cmd(["list"]), do: plugin_route_list()
@@ -2202,6 +2247,9 @@ defmodule Mix.Tasks.Pepe do
                                   dangerous verdict is refused unless --force.
       plugin scan SRC             security-scan a plugin without installing it
       plugin remove NAME          delete an installed plugin
+      plugin config NAME          show a plugin's settings
+      plugin config NAME --key V  change them (an empty value removes one). A channel plugin
+                                  is set up per connection: gateway CHANNEL add NAME
       plugin route list           list plugins claiming their own HTTP route, and whether
                                   each is enabled
       plugin route enable NAME    expose a plugin's own route at
@@ -5120,92 +5168,6 @@ defmodule Mix.Tasks.Pepe do
     end
   end
 
-  defp gateway_cmd(["whatsapp", "list" | _]) do
-    case Config.webhooks() |> Enum.filter(fn {_s, e} -> e["provider"] == "whatsapp" end) do
-      [] ->
-        info("no WhatsApp connections. Add one:\n  mix pepe gateway whatsapp add support --agent <handle>")
-
-      conns ->
-        Enum.each(conns, &print_whatsapp_conn_line/1)
-    end
-  end
-
-  defp gateway_cmd(["whatsapp", "add", slug | rest]) do
-    {opts, _, _} =
-      OptionParser.parse(rest,
-        strict: [
-          agent: :string,
-          project: :string,
-          mode: :string,
-          phone_number_id: :string,
-          access_token: :string,
-          app_secret: :string,
-          verify_token: :string,
-          max_attachment_mb: :integer,
-          trainers: :string,
-          approvers: :string,
-          ttl_min: :integer,
-          ephemeral: :boolean,
-          commands: :boolean,
-          agent_switch_locked: :boolean
-        ]
-      )
-
-    mode = if opts[:mode] == "admin", do: "admin", else: "support"
-
-    cond do
-      Config.webhook_exists?(slug) ->
-        error("a webhook connection named #{slug} already exists")
-
-      is_nil(opts[:agent]) ->
-        error("whatsapp add needs --agent HANDLE (who answers)")
-
-      is_nil(opts[:phone_number_id]) ->
-        error("whatsapp add needs --phone-number-id (from the Meta app)")
-
-      true ->
-        save_whatsapp_connection(slug, mode, opts)
-    end
-  end
-
-  # support defaults: never learn + ephemeral; admin: learns + persisted.
-  defp gateway_cmd(["whatsapp", "set-agent", slug, agent | _]) do
-    case Config.get_webhook(slug) do
-      nil ->
-        error("unknown whatsapp connection: #{slug}")
-
-      e ->
-        Config.put_webhook(slug, Map.put(e, "agent", agent))
-        ok("#{green(slug)} -> agent #{agent}")
-    end
-  end
-
-  defp gateway_cmd(["whatsapp", "remove", slug | _]) do
-    if Config.webhook_exists?(slug) do
-      Config.delete_webhook(slug)
-      ok("#{green(slug)} removed")
-    else
-      error("unknown whatsapp connection: #{slug}")
-    end
-  end
-
-  defp gateway_cmd(["whatsapp" | _]) do
-    info("""
-    mix pepe gateway whatsapp - WhatsApp Cloud API connections (webhook-based)
-
-      add SLUG --agent HANDLE --phone-number-id ID [--project CO] [--mode support|admin]
-               [--access-token ${ENV}] [--app-secret ${ENV}] [--verify-token X]
-               [--max-attachment-mb N]
-               [--trainers none|*|id1,id2] [--ttl-min N] [--ephemeral] [--commands]
-               [--agent-switch-locked]
-      list                     list connections + their Callback URLs
-      set-agent SLUG HANDLE     rebind a connection to another agent
-      remove SLUG               delete a connection
-
-    Served by `mix pepe serve`. Register the printed Callback URL in your Meta app.
-    """)
-  end
-
   defp gateway_cmd(["discord", "list" | _]) do
     case Config.webhooks() |> Enum.filter(fn {_s, e} -> e["provider"] == "discord" end) do
       [] ->
@@ -5381,6 +5343,10 @@ defmodule Mix.Tasks.Pepe do
     info("""
     mix pepe gateway - messaging gateways
 
+      CHANNEL add|list|set-agent|remove
+                                  any webhook channel, built in or from a plugin
+                                  (gateway CHANNEL help lists its fields)
+
       telegram setup              configure the DEFAULT bot (token, allowlists, agent)
       telegram add NAME --token T [--agent A] [--trainers id1,id2]
                           [--heartbeat-minutes N] [--heartbeat-hours 8-22]
@@ -5464,43 +5430,151 @@ defmodule Mix.Tasks.Pepe do
     end
   end
 
-  defp print_whatsapp_conn_line({slug, e}) do
-    puts("#{bold(slug)} [#{e["mode"] || "support"}] -> #{e["agent"] || "(default)"}")
-    puts(dim("   #{Pepe.Webhooks.callback_url(e["project"], "whatsapp", slug)}"))
+  @channel_switches [
+    agent: :string,
+    project: :string,
+    mode: :string,
+    trainers: :string,
+    approvers: :string,
+    ttl_min: :integer,
+    ephemeral: :boolean,
+    commands: :boolean,
+    agent_switch_locked: :boolean
+  ]
+
+  defp channel_cmd(name, args) do
+    if Pepe.Webhooks.provider(name) do
+      channel_sub(name, args)
+    else
+      error("no channel named #{name}. Available: #{Enum.join(Pepe.Webhooks.providers(), ", ")}")
+      info(dim("a channel from a plugin appears once it is installed (mix pepe plugin install SRC)"))
+    end
   end
 
-  defp save_whatsapp_connection(slug, mode, opts) do
-    support? = mode == "support"
+  defp channel_sub(name, ["list" | _]) do
+    case Enum.filter(Config.webhooks(), fn {_slug, e} -> e["provider"] == name end) do
+      [] -> info("no #{name} connections. Add one:
+  mix pepe gateway #{name} add NAME --agent HANDLE")
+      connections -> Enum.each(connections, &print_channel_line(name, &1))
+    end
+  end
 
-    entry =
-      %{
-        "provider" => "whatsapp",
-        "project" => blank_default(opts[:project], nil),
-        "agent" => opts[:agent],
-        "mode" => mode,
-        "commands" => Keyword.get(opts, :commands, mode == "admin"),
-        "trainers" => parse_trainers(opts[:trainers]) || if(support?, do: [], else: nil),
-        "approvers" => Pepe.Webhooks.parse_trainers(opts[:approvers]),
-        "ephemeral" => Keyword.get(opts, :ephemeral, support?),
-        "agent_switch_locked" => Keyword.get(opts, :agent_switch_locked, false),
-        "session_ttl_min" => opts[:ttl_min],
-        "config" =>
-          %{
-            "phone_number_id" => opts[:phone_number_id],
-            "access_token" => opts[:access_token] || "${WA_TOKEN_#{String.upcase(slug)}}",
-            "app_secret" => opts[:app_secret] || "${WA_APP_SECRET_#{String.upcase(slug)}}",
-            "verify_token" => opts[:verify_token] || slug,
-            "max_attachment_mb" => opts[:max_attachment_mb] && Integer.to_string(opts[:max_attachment_mb])
-          }
-          |> reject_nil_values()
-      }
-      |> reject_nil_values()
+  defp channel_sub(name, ["add", slug | rest]) do
+    fields = Pepe.Webhooks.provider(name).config_schema()
+    # The names come from the installed provider's own schema, never from what was typed.
+    switches = @channel_switches ++ Enum.map(fields, &{String.to_atom(&1["key"]), :string})
+    {opts, args, invalid} = OptionParser.parse(rest, strict: switches)
 
-    Config.put_webhook(slug, entry)
-    ok("whatsapp #{green(slug)} [#{mode}] -> agent #{opts[:agent]}")
-    info("register this Callback URL in the Meta app:")
-    info(bold("   #{Pepe.Webhooks.callback_url(entry["project"], "whatsapp", slug)}"))
-    info(dim("   verify token: #{entry["config"]["verify_token"]}"))
+    cond do
+      invalid != [] or args != [] ->
+        error("not understood: #{Enum.join(Enum.map(invalid, &elem(&1, 0)) ++ args, " ")}")
+        channel_sub(name, ["help"])
+
+      Config.webhook_exists?(slug) ->
+        error("a webhook connection named #{slug} already exists")
+
+      is_nil(opts[:agent]) ->
+        error("#{name} add needs --agent HANDLE (who answers)")
+
+      true ->
+        add_channel(name, slug, opts, Map.new(fields, &{&1["key"], opts[String.to_existing_atom(&1["key"])]}))
+    end
+  end
+
+  defp channel_sub(name, ["set-agent", slug, agent | _]) do
+    with_connection(name, slug, fn entry ->
+      Config.put_webhook(slug, Map.put(entry, "agent", agent))
+      ok("#{green(slug)} -> agent #{agent}")
+    end)
+  end
+
+  defp channel_sub(name, ["remove", slug | _]) do
+    with_connection(name, slug, fn _entry ->
+      Config.delete_webhook(slug)
+      ok("#{green(slug)} removed")
+    end)
+  end
+
+  defp channel_sub(name, _) do
+    provider = Pepe.Webhooks.provider(name)
+
+    info("""
+    mix pepe gateway #{name} - #{provider.label()} connections (webhook-based)
+
+      add NAME --agent HANDLE [--project P] [--mode support|admin] [--trainers none|*|id1,id2]
+               [--approvers ...] [--ttl-min N] [--ephemeral] [--commands] [--agent-switch-locked]
+    #{Enum.map_join(provider.config_schema(), "
+", &field_help/1)}
+      list                     list connections and their Callback URLs
+      set-agent NAME HANDLE    rebind a connection to another agent
+      remove NAME              delete a connection
+
+    Served by `mix pepe serve`. Register the printed Callback URL on the platform.
+    Give secrets as ${ENV_VAR}, in single quotes so your shell leaves them alone.
+    """)
+  end
+
+  defp field_help(field) do
+    required = if field["required"], do: " (required)", else: ""
+    default = if field["default"], do: " [default: #{field["default"]}]", else: ""
+    "           --#{Pepe.Webhooks.Setup.flag(field)} VALUE#{required}#{default}
+               #{field["label"]}"
+  end
+
+  defp add_channel(name, slug, opts, values) do
+    schema = Pepe.Webhooks.provider(name).config_schema()
+
+    case Pepe.Webhooks.Setup.build(name, slug, opts, values) do
+      {:ok, entry} ->
+        warn_about_plaintext(schema, values)
+        Config.put_webhook(slug, entry)
+        ok("#{name} #{green(slug)} [#{entry["mode"]}] -> agent #{entry["agent"]}")
+        info("register this Callback URL on the platform:")
+        info(bold("   #{Pepe.Webhooks.callback_url(entry["project"], name, slug)}"))
+        print_settings(schema, entry["config"])
+
+      {:error, {:missing, field}} ->
+        error("#{name} add needs --#{Pepe.Webhooks.Setup.flag(field)} (#{field["label"]})")
+    end
+  end
+
+  defp with_connection(name, slug, fun) do
+    case Config.get_webhook(slug) do
+      %{"provider" => ^name} = entry -> fun.(entry)
+      _ -> error("unknown #{name} connection: #{slug}")
+    end
+  end
+
+  defp print_channel_line(name, {slug, e}) do
+    puts("#{bold(slug)} [#{e["mode"] || "support"}] -> #{e["agent"] || "(default)"}")
+    puts(dim("   #{Pepe.Webhooks.callback_url(e["project"], name, slug)}"))
+  end
+
+  # What was saved, so the environment variables to set and the verify token are in sight.
+  defp print_settings(fields, config) do
+    for field <- fields, value = config[field["key"]] do
+      info(dim("   #{field["key"]}: #{shown(field, value)}"))
+    end
+  end
+
+  # A secret typed literally is never echoed back.
+  defp shown(%{"type" => "secret"}, value), do: if(reference?(value), do: value, else: "(set)")
+  defp shown(_field, value), do: to_string(value)
+
+  defp warn_about_plaintext(fields, values) do
+    for %{"type" => "secret", "key" => key} = field <- fields, value = values[key], not reference?(value) do
+      info(
+        dim(
+          "warning: --#{Pepe.Webhooks.Setup.flag(field)} is not a ${ENV_VAR} reference or a vault ref " <>
+            "(exec:/file:), so it is stored as given in config.json."
+        )
+      )
+    end
+  end
+
+  defp reference?(value) do
+    value = to_string(value)
+    (String.starts_with?(value, "${") and String.ends_with?(value, "}")) or Pepe.Secrets.Vault.ref?(value)
   end
 
   defp print_discord_conn_line({slug, e}) do

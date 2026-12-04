@@ -44,24 +44,28 @@ defmodule Pepe.Webhooks.WhatsApp do
     [
       %{
         "key" => "phone_number_id",
+        "required" => true,
         "label" => dgettext("webhooks", "Phone number ID"),
         "type" => "text",
         "hint" => dgettext("webhooks", "The ID Meta gives your WhatsApp number for sending messages")
       },
       %{
         "key" => "access_token",
+        "default" => "${WA_TOKEN_{SLUG}}",
         "label" => dgettext("webhooks", "Access token"),
         "type" => "secret",
         "hint" => dgettext("webhooks", "Meta's access token for sending messages. Write it as ${ENV_VAR}.")
       },
       %{
         "key" => "app_secret",
+        "default" => "${WA_APP_SECRET_{SLUG}}",
         "label" => dgettext("webhooks", "App secret"),
         "type" => "secret",
         "hint" => dgettext("webhooks", "Used to confirm messages really come from Meta (X-Hub-Signature-256). Write it as ${ENV_VAR}.")
       },
       %{
         "key" => "verify_token",
+        "default" => "{slug}",
         "label" => dgettext("webhooks", "Verify token"),
         "type" => "text",
         "hint" => dgettext("webhooks", "Any text you choose. Meta asks for it back when you connect the webhook.")
