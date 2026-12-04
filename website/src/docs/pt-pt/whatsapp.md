@@ -5,6 +5,14 @@ description: Coloca um agente do Pepe atrás do teu número de WhatsApp, atravé
 
 ## WhatsApp
 
+O WhatsApp vem do plugin `meta`. Instala-o antes de criar uma ligação:
+
+```bash
+pepe plugin install @jhonathas/meta
+```
+
+Se já tinhas uma ligação de WhatsApp, basta instalar o plugin: a ligação, as definições e o URL de retorno mantêm-se.
+
 O WhatsApp assenta na Cloud API da Meta. Ao contrário do Telegram, onde é o próprio Pepe que vai buscar as mensagens, no WhatsApp é a plataforma que **entrega** cada mensagem recebida a um endereço no teu servidor, por isso o Pepe precisa mesmo de estar acessível pela internet. Cada ligação ganha o seu próprio URL na rota de entrada do Pepe:
 
 ```
@@ -15,7 +23,7 @@ O segmento `:project` é `default` quando não usas outros projetos. O próprio 
 
 Podes correr quantas ligações quiseres, cada uma associada ao seu próprio agente, tal como acontece com vários bots do Telegram.
 
-O WhatsApp tem uma linha de comandos própria por ser, de longe, o canal por webhook mais usado. Para adicionar uma ligação:
+Com o plugin instalado, adiciona uma ligação pelo terminal:
 
 ```bash
 pepe gateway whatsapp add support \
@@ -48,7 +56,7 @@ pepe gateway whatsapp set-agent support billing
 pepe gateway whatsapp remove support
 ```
 
-O `whatsapp list` imprime cada ligação com o respetivo URL de retorno. As restantes opções do `whatsapp add`, `--project`, `--trainers`, `--ttl-min`, `--ephemeral` e `--commands`, correspondem aos campos por ligação descritos acima, e o painel adiciona e edita ligações do WhatsApp na mesma secção Channels.
+O `whatsapp list` imprime cada ligação com o respetivo URL de retorno. As restantes opções do `whatsapp add`, `--project`, `--trainers`, `--ttl-min`, `--ephemeral` e `--commands`, correspondem aos campos por ligação descritos acima, e o painel adiciona e edita ligações do WhatsApp em Integrações, onde ficam os canais que vêm de plugins.
 
 ### Do lado da Meta
 

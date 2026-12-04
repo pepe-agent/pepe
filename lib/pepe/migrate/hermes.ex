@@ -238,10 +238,17 @@ defmodule Pepe.Migrate.Hermes do
         }
       }
 
-      [%{kind: :webhook, slug: "whatsapp", entry: entry}]
+      [%{kind: :webhook, slug: "whatsapp", entry: entry} | missing_whatsapp_plugin()]
     else
       []
     end
+  end
+
+  # The connection is kept, but nothing answers on it until the plugin that provides it is in.
+  defp missing_whatsapp_plugin do
+    if Pepe.Webhooks.provider("whatsapp"),
+      do: [],
+      else: [%{kind: :skip, what: "the WhatsApp channel itself", reason: "install it: mix pepe plugin install @jhonathas/meta"}]
   end
 
   defp other_platforms(platforms) do

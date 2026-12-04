@@ -5,6 +5,14 @@ description: Pon un agente de Pepe detrás de tu número de WhatsApp, usando la 
 
 ## WhatsApp
 
+WhatsApp viene del plugin `meta`. Instálalo antes de crear una conexión:
+
+```bash
+pepe plugin install @jhonathas/meta
+```
+
+Si ya tenías una conexión de WhatsApp, basta con instalar el plugin: la conexión, sus ajustes y su URL de retorno siguen igual.
+
 WhatsApp funciona con la Cloud API de Meta. A diferencia de Telegram, donde es Pepe el que va a buscar los mensajes, en WhatsApp cada mensaje entrante **llega solo** a una dirección de tu propio servidor, así que Pepe necesita ser accesible desde internet. Cada conexión recibe su propia URL dentro de la ruta de entrada de Pepe:
 
 ```
@@ -15,7 +23,7 @@ El segmento `:project` es `default` si no estás usando proyectos adicionales. P
 
 Puedes tener tantas conexiones como quieras, cada una atada a su propio agente. Es exactamente la misma lógica que correr varios bots de Telegram.
 
-WhatsApp cuenta con su propia línea de comandos porque es, de lejos, el canal por webhook más usado. Para agregar una conexión:
+Con el plugin instalado, agrega una conexión desde la terminal:
 
 ```bash
 pepe gateway whatsapp add support \
@@ -48,7 +56,7 @@ pepe gateway whatsapp set-agent support billing
 pepe gateway whatsapp remove support
 ```
 
-`whatsapp list` imprime cada conexión junto con su URL de retorno. Las demás opciones de `whatsapp add` son `--project`, `--trainers`, `--ttl-min`, `--ephemeral` y `--commands`, que corresponden a los campos por conexión descritos arriba. El panel también permite agregar y editar conexiones de WhatsApp, desde esa misma sección Channels.
+`whatsapp list` imprime cada conexión junto con su URL de retorno. Las demás opciones de `whatsapp add` son `--project`, `--trainers`, `--ttl-min`, `--ephemeral` y `--commands`, que corresponden a los campos por conexión descritos arriba. El panel también permite agregar y editar conexiones de WhatsApp, desde Integraciones, donde están los canales que vienen de plugins.
 
 ### Del lado de Meta
 

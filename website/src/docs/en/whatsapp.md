@@ -5,6 +5,14 @@ description: Put a Pepe agent behind your WhatsApp number, using Meta's Cloud AP
 
 ## WhatsApp
 
+WhatsApp comes from the `meta` plugin. Install it before adding a connection:
+
+```bash
+pepe plugin install @jhonathas/meta
+```
+
+If you already had a WhatsApp connection, installing the plugin is all it takes: the connection, its settings and its Callback URL stay as they are.
+
 WhatsApp uses Meta's Cloud API. Unlike Telegram, where Pepe fetches messages
 itself, WhatsApp **delivers** each inbound message to an address on your
 server, so Pepe must be reachable from the internet. Every connection gets its
@@ -24,8 +32,7 @@ so there is no extra process to run.
 You can run as many connections as you like, each bound to its own agent. It is
 the same idea as running several Telegram bots.
 
-WhatsApp has a dedicated CLI because it is the most common webhook channel. Add a
-connection:
+With the plugin installed, add a connection from the terminal:
 
 ```bash
 pepe gateway whatsapp add support \
@@ -68,7 +75,7 @@ pepe gateway whatsapp remove support
 `whatsapp list` prints every connection with its callback URL. The other flags on
 `whatsapp add` are `--project`, `--trainers`, `--ttl-min`, `--ephemeral`, and
 `--commands`, mapping to the per-connection fields described above. The dashboard
-adds and edits WhatsApp connections through the same Channels section.
+adds and edits WhatsApp connections under Integrations, where plugin channels live.
 
 ### On the Meta side
 

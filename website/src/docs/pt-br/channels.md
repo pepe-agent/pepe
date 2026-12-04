@@ -63,7 +63,7 @@ precisa:
 
 | Canal | Como se conecta | Configuração necessária |
 |---|---|---|
-| **WhatsApp** | Webhook da Meta Cloud API | `phone_number_id`, `access_token`, `app_secret`, `verify_token` |
+| **WhatsApp** (plugin `meta`) | Webhook da Meta Cloud API | `phone_number_id`, `access_token`, `app_secret`, `verify_token` |
 | **Slack** | Webhook da Events API | `bot_token` (`xoxb-`), `signing_secret` |
 | **Discord** | Endpoint de Interactions (comandos de barra), mais uma conexão de gateway opcional para mensagens comuns | `public_key`, `application_id`, ou `bot_token` para o gateway |
 | **Microsoft Teams** | Webhook do Bot Framework | `app_id`, `app_password`, `tenant_id` |

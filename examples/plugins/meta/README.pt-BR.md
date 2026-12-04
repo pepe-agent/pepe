@@ -1,12 +1,23 @@
-# Canais Instagram e Messenger (plugin de exemplo)
+# Canais WhatsApp, Instagram e Messenger (plugin de exemplo)
 
-Coloca um agente do Pepe na sua conta profissional do Instagram e na sua Página do Facebook: mensagens diretas e comentários. Um pacote, dois canais: `instagram` e `messenger`. O WhatsApp já vem no Pepe.
+Coloca um agente do Pepe na sua conta profissional do Instagram e na sua Página do Facebook: mensagens diretas e comentários, e no seu número de WhatsApp. Um pacote, três canais: `whatsapp`, `instagram` e `messenger`.
 
 ## Instalação
 
 ```bash
 pepe plugin install @jhonathas/meta
 ```
+
+## WhatsApp
+
+O WhatsApp antes vinha dentro do Pepe. As conexões que já existiam voltam a funcionar assim que este plugin é instalado, com as mesmas configurações e a mesma URL de retorno. Para criar uma nova:
+
+```bash
+pepe gateway whatsapp add support --agent helpdesk --phone-number-id 123456789012345 \
+  --access-token '${WA_TOKEN}' --app-secret '${WA_APP_SECRET}' --verify-token minha-palavra
+```
+
+O guia completo está em https://pepe-agent.com/pt-br/docs/whatsapp/. As seções abaixo valem só para Instagram e Messenger: transferência, horas em silêncio e diretivas não se aplicam ao WhatsApp.
 
 ## Configuração na Meta
 

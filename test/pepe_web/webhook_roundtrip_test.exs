@@ -23,6 +23,7 @@ defmodule PepeWeb.WebhookRoundtripTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
     Pepe.RepoSetup.start!()
 
     config = %{
@@ -44,7 +45,7 @@ defmodule PepeWeb.WebhookRoundtripTest do
           "project" => "acme",
           "agent" => "acme/support",
           "mode" => "support",
-          "config" => %{"verify_token" => "vt", "app_secret" => "s3cr3t"}
+          "config" => %{"verify_token" => "vt", "app_secret" => "s3cr3t", "access_token" => "tok", "phone_number_id" => "1"}
         }
       }
     }
@@ -63,9 +64,14 @@ defmodule PepeWeb.WebhookRoundtripTest do
   test "a signed inbound message runs the agent and delivers its reply" do
     test = self()
 
-    stub(Pepe.Webhooks.WhatsApp, :deliver, fn _cfg, to, text ->
-      send(test, {:delivered, to, text})
-      :ok
+    # Only the send to Meta is caught; the model is a real server on this machine.
+    stub(Req, :post, fn url, opts ->
+      if is_binary(url) and url =~ "graph.facebook.com" do
+        send(test, {:delivered, opts[:json]["to"], opts[:json]["text"]["body"]})
+        {:ok, %{status: 200, body: %{}}}
+      else
+        call_original(Req, :post, [url, opts])
+      end
     end)
 
     body =

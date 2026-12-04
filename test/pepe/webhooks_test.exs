@@ -4,7 +4,7 @@ defmodule Pepe.WebhooksTest do
 
   alias Pepe.Config
   alias Pepe.Webhooks
-  alias Pepe.Webhooks.WhatsApp
+  alias Pepe.Plugins.WhatsApp
 
   # A minimal chat-completions mock, for round-tripping a real Session.chat/2 call:
   # the actual model request happens deep inside the session's own
@@ -32,6 +32,7 @@ defmodule Pepe.WebhooksTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
     Pepe.RepoSetup.start!()
 
     on_exit(fn ->

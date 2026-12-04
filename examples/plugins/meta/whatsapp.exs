@@ -1,4 +1,4 @@
-defmodule Pepe.Webhooks.WhatsApp do
+defmodule Pepe.Plugins.WhatsApp do
   @moduledoc """
   WhatsApp Cloud API (Meta) provider. Inbound arrives as webhook `POST`s; outbound
   goes to the Graph API. A connection's `"config"` holds:
@@ -19,9 +19,9 @@ defmodule Pepe.Webhooks.WhatsApp do
   `Pepe.Webhooks.Media`.
   """
   @behaviour Pepe.Webhooks.Provider
-  use Gettext, backend: Pepe.Gettext
 
   alias Pepe.Config
+  alias Pepe.Plugins.Meta
 
   @graph "https://graph.facebook.com/v21.0"
 
@@ -41,47 +41,46 @@ defmodule Pepe.Webhooks.WhatsApp do
 
   @impl true
   def config_schema do
-    [
-      %{
-        "key" => "phone_number_id",
-        "required" => true,
-        "label" => dgettext("webhooks", "Phone number ID"),
-        "type" => "text",
-        "hint" => dgettext("webhooks", "The ID Meta gives your WhatsApp number for sending messages")
-      },
-      %{
-        "key" => "access_token",
-        "default" => "${WA_TOKEN_{SLUG}}",
-        "label" => dgettext("webhooks", "Access token"),
-        "type" => "secret",
-        "hint" => dgettext("webhooks", "Meta's access token for sending messages. Write it as ${ENV_VAR}.")
-      },
-      %{
-        "key" => "app_secret",
-        "default" => "${WA_APP_SECRET_{SLUG}}",
-        "label" => dgettext("webhooks", "App secret"),
-        "type" => "secret",
-        "hint" => dgettext("webhooks", "Used to confirm messages really come from Meta (X-Hub-Signature-256). Write it as ${ENV_VAR}.")
-      },
-      %{
-        "key" => "verify_token",
-        "default" => "{slug}",
-        "label" => dgettext("webhooks", "Verify token"),
-        "type" => "text",
-        "hint" => dgettext("webhooks", "Any text you choose. Meta asks for it back when you connect the webhook.")
-      },
-      %{
-        "key" => "max_attachment_mb",
-        "label" => dgettext("webhooks", "Largest attachment (MB)"),
-        "type" => "text",
-        "required" => false,
-        "hint" =>
-          dgettext(
-            "webhooks",
-            "Biggest file it will accept, in MB (default: 20)."
-          )
-      }
-    ]
+    Meta.translated(
+      [
+        %{
+          "key" => "phone_number_id",
+          "required" => true,
+          "label" => "Phone number ID",
+          "type" => "text",
+          "hint" => "The ID Meta gives your WhatsApp number for sending messages"
+        },
+        %{
+          "key" => "access_token",
+          "default" => "${WA_TOKEN_{SLUG}}",
+          "label" => "Access token",
+          "type" => "secret",
+          "hint" => "Meta's access token for sending messages. Write it as ${ENV_VAR}."
+        },
+        %{
+          "key" => "app_secret",
+          "default" => "${WA_APP_SECRET_{SLUG}}",
+          "label" => "App secret",
+          "type" => "secret",
+          "hint" => "Used to confirm messages really come from Meta (X-Hub-Signature-256). Write it as ${ENV_VAR}."
+        },
+        %{
+          "key" => "verify_token",
+          "default" => "{slug}",
+          "label" => "Verify token",
+          "type" => "text",
+          "hint" => "Any text you choose. Meta asks for it back when you connect the webhook."
+        },
+        %{
+          "key" => "max_attachment_mb",
+          "required" => false,
+          "label" => "Largest attachment (MB)",
+          "type" => "text",
+          "hint" => "Biggest file it will accept, in MB (default: 20)."
+        }
+      ],
+      "wa_"
+    )
   end
 
   @impl true

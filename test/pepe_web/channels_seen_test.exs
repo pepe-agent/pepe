@@ -26,6 +26,7 @@ defmodule PepeWeb.ChannelsSeenTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
     Pepe.RepoSetup.start!()
 
     Config.put_agent(%Agent{name: "assistant"})
@@ -182,7 +183,7 @@ defmodule PepeWeb.ChannelsSeenTest do
 
       SeenChannels.touch("wa", "whatsapp", "5511999", kind: "dm", now: @t0)
 
-      {:ok, view, _html} = live(conn(), "/bots")
+      {:ok, view, _html} = live(conn(), "/integrations")
       view |> element("#seen-wa button[phx-click=toggle]") |> render_click()
       refute has_element?(view, "#seen-wa-mention-0")
       assert has_element?(view, "#seen-wa-agent-0")
@@ -356,6 +357,7 @@ defmodule PepeWeb.ChannelsSeenTest do
 
     assert Config.get_webhook("ops")["mention_optional"] == true
 
+    {:ok, view, _html} = live(conn(), "/integrations")
     view |> element("button[phx-value-name='whatsapp']") |> render_click()
     refute render(view) =~ "Answer without being mentioned"
   end

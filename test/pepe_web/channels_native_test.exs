@@ -15,6 +15,7 @@ defmodule PepeWeb.ChannelsNativeTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     Config.put_agent(%Config.Agent{name: "assistant", system_prompt: "hi"})
 
@@ -28,16 +29,31 @@ defmodule PepeWeb.ChannelsNativeTest do
 
   defp conn, do: %{build_conn() | host: "localhost"}
 
-  test "the Channels page lists every native webhook channel, WhatsApp included" do
+  test "the Channels page lists every native webhook channel" do
     {:ok, _view, html} = live(conn(), "/bots")
 
-    for label <- ["WhatsApp", "Slack", "Discord", "Microsoft Teams", "Google Chat"] do
+    for label <- ["Slack", "Discord", "Microsoft Teams", "Google Chat"] do
       assert html =~ label
     end
   end
 
-  test "connecting WhatsApp goes through the same unified form" do
+  test "a WhatsApp connection without its plugin says what to install" do
+    Config.put_webhook("old", %{"provider" => "whatsapp", "agent" => "default/assistant"})
+    File.rm_rf!(Path.join(Pepe.Plugins.dir(), "meta"))
+
     {:ok, view, _html} = live(conn(), "/bots")
+
+    assert has_element?(view, "#whatsapp-moved", "pepe plugin install @jhonathas/meta")
+    assert Config.get_webhook("old")
+  end
+
+  test "the optional attachment limit is not demanded of a WhatsApp connection" do
+    field = Enum.find(Pepe.Webhooks.provider("whatsapp").config_schema(), &(&1["key"] == "max_attachment_mb"))
+    assert field["required"] == false
+  end
+
+  test "connecting WhatsApp, from its plugin, goes through the same unified form" do
+    {:ok, view, _html} = live(conn(), "/integrations")
 
     view |> element("button[phx-value-name='whatsapp']") |> render_click()
 

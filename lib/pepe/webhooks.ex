@@ -36,7 +36,6 @@ defmodule Pepe.Webhooks do
   alias Pepe.ModelSwitch
 
   @builtin_providers %{
-    "whatsapp" => Pepe.Webhooks.WhatsApp,
     "slack" => Pepe.Webhooks.Slack,
     "discord" => Pepe.Webhooks.Discord,
     "msteams" => Pepe.Webhooks.MsTeams,

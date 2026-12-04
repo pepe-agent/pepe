@@ -12,7 +12,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: lib/pepe/webhooks/googlechat.ex:39
-#: lib/pepe/webhooks/whatsapp.ex:53
 #, elixir-autogen, elixir-format
 msgid "Access token"
 msgstr "Token de acceso"
@@ -27,11 +26,6 @@ msgstr "ID de la app"
 msgid "App password"
 msgstr "Contraseña de la app"
 
-#: lib/pepe/webhooks/whatsapp.ex:59
-#, elixir-autogen, elixir-format
-msgid "App secret"
-msgstr "Secreto de la app"
-
 #: lib/pepe/webhooks/discord.ex:76
 #, elixir-autogen, elixir-format
 msgid "Application ID"
@@ -42,11 +36,6 @@ msgstr "ID de la aplicación"
 #, elixir-autogen, elixir-format
 msgid "Bot token"
 msgstr "Token del bot"
-
-#: lib/pepe/webhooks/whatsapp.ex:47
-#, elixir-autogen, elixir-format
-msgid "Phone number ID"
-msgstr "ID del número de teléfono"
 
 #: lib/pepe/webhooks/googlechat.ex:45
 #, elixir-autogen, elixir-format
@@ -68,11 +57,6 @@ msgstr "Secreto de firma"
 msgid "Tenant id"
 msgstr "ID del tenant"
 
-#: lib/pepe/webhooks/whatsapp.ex:65
-#, elixir-autogen, elixir-format
-msgid "Verify token"
-msgstr "Token de verificación"
-
 #: lib/pepe/webhooks/media.ex:418
 #, elixir-autogen, elixir-format
 msgid "I can't pick up attachments on this channel yet. Could you send it as text?"
@@ -90,7 +74,7 @@ msgstr "No pude descargar ese archivo. ¿Puedes enviarlo otra vez?"
 msgid "I couldn't make out any speech in that."
 msgstr "No pude distinguir ninguna voz en eso."
 
-#: lib/pepe/webhooks.ex:481
+#: lib/pepe/webhooks.ex:518
 #, elixir-autogen, elixir-format
 msgid "I'm a bit behind on messages here. Could you send that again in a moment?"
 msgstr ""
@@ -98,7 +82,6 @@ msgstr ""
 "momento?"
 
 #: lib/pepe/webhooks/discord.ex:106
-#: lib/pepe/webhooks/whatsapp.ex:71
 #, elixir-autogen, elixir-format
 msgid "Largest attachment (MB)"
 msgstr "Adjunto máximo (MB)"
@@ -110,117 +93,117 @@ msgstr ""
 "Ese archivo es demasiado grande para recibirlo aquí. ¿Puedes enviar una "
 "versión más pequeña o compartirlo de otra forma?"
 
-#: lib/pepe/webhooks.ex:596
+#: lib/pepe/webhooks.ex:633
 #, elixir-autogen, elixir-format
 msgid "(unset)"
 msgstr "(sin definir)"
 
-#: lib/pepe/webhooks.ex:1096
+#: lib/pepe/webhooks.ex:1133
 #, elixir-autogen, elixir-format
 msgid "Available models:"
 msgstr "Modelos disponibles:"
 
-#: lib/pepe/webhooks.ex:1117
+#: lib/pepe/webhooks.ex:1154
 #, elixir-autogen, elixir-format
 msgid "Change %{name} for this conversation only, or for everyone? Reply /model %{name} session or /model %{name} global."
 msgstr ""
 "¿Cambiar a %{name} solo en esta conversación o para todos? Responde /model "
 "%{name} session o /model %{name} global."
 
-#: lib/pepe/webhooks.ex:597
+#: lib/pepe/webhooks.ex:634
 #, elixir-autogen, elixir-format
 msgid "Current model: %{model}"
 msgstr "Modelo actual: %{model}"
 
-#: lib/pepe/webhooks.ex:1128
+#: lib/pepe/webhooks.ex:1165
 #, elixir-autogen, elixir-format
 msgid "Model set to %{name} (%{scope})."
 msgstr "Modelo cambiado a %{name} (%{scope})."
 
-#: lib/pepe/webhooks.ex:1130
+#: lib/pepe/webhooks.ex:1167
 #, elixir-autogen, elixir-format
 msgid "No agent to set the model on."
 msgstr "No hay agente sobre el que fijar el modelo."
 
-#: lib/pepe/webhooks.ex:1093
+#: lib/pepe/webhooks.ex:1130
 #, elixir-autogen, elixir-format
 msgid "No models are configured for this project."
 msgstr "Este proyecto no tiene modelos configurados."
 
-#: lib/pepe/webhooks.ex:1099
+#: lib/pepe/webhooks.ex:1136
 #, elixir-autogen, elixir-format
 msgid "Unknown model: %{name}"
 msgstr "Modelo desconocido: %{name}"
 
-#: lib/pepe/webhooks.ex:1098
+#: lib/pepe/webhooks.ex:1135
 #, elixir-autogen, elixir-format
 msgid "Usage: /model NAME [session|global]"
 msgstr "Uso: /model NOMBRE [session|global]"
 
-#: lib/pepe/webhooks.ex:1108
+#: lib/pepe/webhooks.ex:1145
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change the model here."
 msgstr "No tienes permiso para cambiar el modelo aquí."
 
-#: lib/pepe/webhooks.ex:1029
+#: lib/pepe/webhooks.ex:1066
 #, elixir-autogen, elixir-format
 msgid "📣 @mention required again in this chat."
 msgstr "📣 Vuelve a hacer falta @mención en este chat."
 
-#: lib/pepe/webhooks.ex:859
+#: lib/pepe/webhooks.ex:896
 #, elixir-autogen, elixir-format
 msgid "🧹 New conversation."
 msgstr "🧹 Nueva conversación."
 
-#: lib/pepe/webhooks.ex:718
+#: lib/pepe/webhooks.ex:755
 #, elixir-autogen, elixir-format
 msgid "This channel is bound to agent %{name}.\nUse /agent NAME to change it, or /agent none to clear."
 msgstr ""
 "Este canal está vinculado al agente %{name}.\n"
 "Usa /agent NOMBRE para cambiarlo o /agent none para quitarlo."
 
-#: lib/pepe/webhooks.ex:660
+#: lib/pepe/webhooks.ex:697
 #, elixir-autogen, elixir-format
 msgid "This channel is no longer bound to a specific agent - back to %{agent}."
 msgstr "Este canal ya no tiene un agente fijo. Vuelve a %{agent}."
 
-#: lib/pepe/webhooks.ex:703
+#: lib/pepe/webhooks.ex:740
 #, elixir-autogen, elixir-format
 msgid "This channel is now bound to agent %{name} (kept across /new and restarts)."
 msgstr ""
 "Este canal ahora está vinculado al agente %{name} (se mantiene con /new y al"
 " reiniciar)."
 
-#: lib/pepe/webhooks.ex:711
+#: lib/pepe/webhooks.ex:748
 #, elixir-autogen, elixir-format
 msgid "This channel isn't bound to a specific agent - it uses %{agent} (this connection's default).\nUse /agent NAME to bind it."
 msgstr ""
 "Este canal no tiene un agente fijo: usa %{agent} (el predeterminado de esta conexión).\n"
 "Usa /agent NOMBRE para vincularlo."
 
-#: lib/pepe/webhooks.ex:731
+#: lib/pepe/webhooks.ex:768
 #, elixir-autogen, elixir-format
 msgid "Unknown agent: %{name}"
 msgstr "Agente desconocido: %{name}"
 
-#: lib/pepe/webhooks.ex:653
+#: lib/pepe/webhooks.ex:690
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this channel's agent."
 msgstr "No tienes permiso para cambiar el agente de este canal."
 
-#: lib/pepe/webhooks.ex:741
+#: lib/pepe/webhooks.ex:778
 #, elixir-autogen, elixir-format
 msgid "Agent switching is locked on this channel."
 msgstr "En este canal no se puede cambiar de agente."
 
-#: lib/pepe/webhooks.ex:729
+#: lib/pepe/webhooks.ex:766
 #, elixir-autogen, elixir-format
 msgid "This channel is bound to agent %{name}. Agent switching is locked here."
 msgstr ""
 "Este canal está vinculado al agente %{name}. Aquí no se puede cambiar de "
 "agente."
 
-#: lib/pepe/webhooks.ex:722
+#: lib/pepe/webhooks.ex:759
 #, elixir-autogen, elixir-format
 msgid "This channel isn't bound to a specific agent - it uses %{agent} (this connection's default). Agent switching is locked here."
 msgstr ""
@@ -250,15 +233,7 @@ msgid "An OAuth access token for the Chat API. Write it as ${ENV_VAR}."
 msgstr ""
 "Un token de acceso OAuth para la API de Chat. Escríbelo como ${ENV_VAR}."
 
-#: lib/pepe/webhooks/whatsapp.ex:67
-#, elixir-autogen, elixir-format
-msgid "Any text you choose. Meta asks for it back when you connect the webhook."
-msgstr ""
-"Cualquier texto que elijas. Meta te lo pide de vuelta al conectar el "
-"webhook."
-
 #: lib/pepe/webhooks/discord.ex:110
-#: lib/pepe/webhooks/whatsapp.ex:75
 #, elixir-autogen, elixir-format
 msgid "Biggest file it will accept, in MB (default: 20)."
 msgstr "Archivo más grande que acepta, en MB (por defecto: 20)."
@@ -277,12 +252,6 @@ msgstr ""
 "Lo encuentras en la página Bot de la app. Hace falta para leer mensajes de "
 "canales."
 
-#: lib/pepe/webhooks/whatsapp.ex:55
-#, elixir-autogen, elixir-format
-msgid "Meta's access token for sending messages. Write it as ${ENV_VAR}."
-msgstr ""
-"El token de acceso de Meta para enviar mensajes. Escríbelo como ${ENV_VAR}."
-
 #: lib/pepe/webhooks/discord.ex:82
 #, elixir-autogen, elixir-format
 msgid "Read channel messages"
@@ -300,11 +269,6 @@ msgstr ""
 "El número de proyecto de Google Cloud. En los ajustes de la app, pon "
 "Authentication Audience en \"Project Number\"."
 
-#: lib/pepe/webhooks/whatsapp.ex:49
-#, elixir-autogen, elixir-format
-msgid "The ID Meta gives your WhatsApp number for sending messages"
-msgstr "El ID que Meta da a tu número de WhatsApp para enviar mensajes"
-
 #: lib/pepe/webhooks/discord.ex:72
 #, elixir-autogen, elixir-format
 msgid "The app's Public Key (hex). Used to confirm messages really come from Discord."
@@ -317,19 +281,12 @@ msgstr ""
 msgid "The client secret. Write it as ${ENV_VAR}."
 msgstr "El client secret. Escríbelo como ${ENV_VAR}."
 
-#: lib/pepe/webhooks/whatsapp.ex:61
-#, elixir-autogen, elixir-format
-msgid "Used to confirm messages really come from Meta (X-Hub-Signature-256). Write it as ${ENV_VAR}."
-msgstr ""
-"Sirve para confirmar que los mensajes vienen de Meta (X-Hub-Signature-256). "
-"Escríbelo como ${ENV_VAR}."
-
 #: lib/pepe/webhooks/discord.ex:78
 #, elixir-autogen, elixir-format
 msgid "Used to send the reply"
 msgstr "Se usa para enviar la respuesta"
 
-#: lib/pepe/webhooks.ex:735
+#: lib/pepe/webhooks.ex:772
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change whether this channel needs an @mention. Ask one of this channel's trainers."
 msgstr "No tienes permiso para cambiar si este canal necesita una @mención. Pídeselo a uno de los trainers del canal."
@@ -359,27 +316,27 @@ msgstr "Responder a estos bots y apps"
 msgid "Messages from other apps are ignored by default. To answer one (a help desk posting each new ticket, say), list its bot or app id, separated by commas. Ignored ones are logged with their ids."
 msgstr "Los mensajes de otras apps se ignoran por defecto. Para responder a una (un help desk que publica cada ticket nuevo, por ejemplo), indica el id del bot o de la app, separados por comas. Las ignoradas quedan en el log con sus ids."
 
-#: lib/pepe/webhooks.ex:892
+#: lib/pepe/webhooks.ex:929
 #, elixir-autogen, elixir-format
 msgid "Usage: /mention on|off [always]"
 msgstr "Uso: /mention on|off [always]"
 
-#: lib/pepe/webhooks.ex:1007
+#: lib/pepe/webhooks.ex:1044
 #, elixir-autogen, elixir-format
 msgid "👂 I'll reply here without being @mentioned, even after /new, until you send /mention on always."
 msgstr "👂 Voy a responder aquí sin necesidad de @mención, incluso después de /new, hasta que envíes /mention on always."
 
-#: lib/pepe/webhooks.ex:1003
+#: lib/pepe/webhooks.ex:1040
 #, elixir-autogen, elixir-format
 msgid "👂 I'll reply here without being @mentioned, until /new."
 msgstr "👂 Voy a responder aquí sin necesidad de @mención, hasta el próximo /new."
 
-#: lib/pepe/webhooks.ex:1038
+#: lib/pepe/webhooks.ex:1075
 #, elixir-autogen, elixir-format
 msgid "📣 @mention required again in this channel, for good."
 msgstr "📣 @mención exigida de nuevo en este canal, para siempre."
 
-#: lib/pepe/webhooks.ex:1016
+#: lib/pepe/webhooks.ex:1053
 #, elixir-autogen, elixir-format
 msgid "📣 @mention required again until /new. This channel is still set to answer without one, so that comes back after /new."
 msgstr "📣 @mención exigida de nuevo hasta /new. Este canal sigue configurado para responder sin ella, así que eso vuelve después de /new."
@@ -399,113 +356,113 @@ msgstr "Solo en los mensajes del propio bot"
 msgid "A 👍 or ❤️ on one of the bot's own messages is told to the agent as feedback. Choose Ignore reactions to turn that off."
 msgstr "Un 👍 o ❤️ en un mensaje del propio bot le llega al agente como feedback. Elige Ignorar reacciones para desactivarlo."
 
-#: lib/pepe/webhooks.ex:954
+#: lib/pepe/webhooks.ex:991
 #, elixir-autogen, elixir-format
 msgid "Usage: /trainers [* | none | default | @person ...]"
 msgstr "Uso: /trainers [* | none | default | @persona ...]"
 
-#: lib/pepe/webhooks.ex:990
+#: lib/pepe/webhooks.ex:1027
 #, elixir-autogen, elixir-format
 msgid "Who can train this channel: %{who} (set for this channel). /trainers default goes back to the connection's setting."
 msgstr "Quién puede entrenar este canal: %{who} (definido para este canal). /trainers default vuelve a la configuración de la conexión."
 
-#: lib/pepe/webhooks.ex:982
+#: lib/pepe/webhooks.ex:1019
 #, elixir-autogen, elixir-format
 msgid "Who can train this channel: %{who} (the connection's setting). Use /trainers to see or change it for this channel only."
 msgstr "Quién puede entrenar este canal: %{who} (configuración de la conexión). Usa /trainers para verlo o cambiarlo solo en este canal."
 
-#: lib/pepe/webhooks.ex:932
+#: lib/pepe/webhooks.ex:969
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change who can train this channel. Ask one of its trainers."
 msgstr "No tienes permiso para cambiar quién puede entrenar este canal. Pídeselo a uno de sus entrenadores."
 
-#: lib/pepe/webhooks.ex:966
-#: lib/pepe/webhooks.ex:969
+#: lib/pepe/webhooks.ex:1003
+#: lib/pepe/webhooks.ex:1006
 #, elixir-autogen, elixir-format
 msgid "everyone here"
 msgstr "todos aquí"
 
-#: lib/pepe/webhooks.ex:967
+#: lib/pepe/webhooks.ex:1004
 #, elixir-autogen, elixir-format
 msgid "no one"
 msgstr "nadie"
 
-#: lib/pepe/webhooks.ex:1000
+#: lib/pepe/webhooks.ex:1037
 #, elixir-autogen, elixir-format
 msgid "🎓 Now %{who} can train this channel."
 msgstr "🎓 Ahora %{who} puede entrenar este canal."
 
-#: lib/pepe/webhooks.ex:997
+#: lib/pepe/webhooks.ex:1034
 #, elixir-autogen, elixir-format
 msgid "🎓 This channel follows the connection again: %{who} can train."
 msgstr "🎓 Este canal vuelve a seguir la conexión: %{who} puede entrenar."
 
-#: lib/pepe/webhooks.ex:1054
+#: lib/pepe/webhooks.ex:1091
 #, elixir-autogen, elixir-format
 msgid "Right now I need an @mention here, for this conversation until /new. After /new: %{after}.\nUse /mention on or /mention off; add always to set it for this channel."
 msgstr "Ahora mismo necesito una @mención aquí, solo en esta conversación, hasta /new. Después de /new: %{after}.\nUsa /mention on o /mention off; añade always para fijarlo en el canal."
 
-#: lib/pepe/webhooks.ex:1046
+#: lib/pepe/webhooks.ex:1083
 #, elixir-autogen, elixir-format
 msgid "Right now I reply here without being @mentioned, for this conversation until /new. After /new: %{after}.\nUse /mention on or /mention off; add always to set it for this channel."
 msgstr "Ahora mismo respondo aquí sin que me @mencionen, solo en esta conversación, hasta /new. Después de /new: %{after}.\nUsa /mention on o /mention off; añade always para fijarlo en el canal."
 
-#: lib/pepe/webhooks.ex:1062
+#: lib/pepe/webhooks.ex:1099
 #, elixir-autogen, elixir-format
 msgid "This channel answers without an @mention, set for this channel and kept after /new.\nUse /mention on always to require one again."
 msgstr "Este canal responde sin @mención, fijado para este canal y mantenido tras /new.\nUsa /mention on always para volver a exigirla."
 
-#: lib/pepe/webhooks.ex:1076
+#: lib/pepe/webhooks.ex:1113
 #, elixir-autogen, elixir-format
 msgid "This channel answers without an @mention, the connection's default for every channel.\nUse /mention on always to require one in this channel only."
 msgstr "Este canal responde sin @mención, el valor por defecto de la conexión para todos los canales.\nUsa /mention on always para exigirla solo en este canal."
 
-#: lib/pepe/webhooks.ex:1083
+#: lib/pepe/webhooks.ex:1120
 #, elixir-autogen, elixir-format
 msgid "This channel needs an @mention (the default).\nUse /mention off for this conversation, or /mention off always to keep it for this channel."
 msgstr "Este canal necesita @mención (el valor por defecto).\nUsa /mention off para esta conversación, o /mention off always para mantenerlo en el canal."
 
-#: lib/pepe/webhooks.ex:1069
+#: lib/pepe/webhooks.ex:1106
 #, elixir-autogen, elixir-format
 msgid "This channel requires an @mention, set for this channel and kept after /new.\nUse /mention off always to open it up again."
 msgstr "Este canal exige @mención, fijado para este canal y mantenido tras /new.\nUsa /mention off always para abrirlo de nuevo."
 
-#: lib/pepe/webhooks.ex:1091
+#: lib/pepe/webhooks.ex:1128
 #, elixir-autogen, elixir-format
 msgid "a mention is required, the default"
 msgstr "mención obligatoria, el valor por defecto"
 
-#: lib/pepe/webhooks.ex:1090
+#: lib/pepe/webhooks.ex:1127
 #, elixir-autogen, elixir-format
 msgid "the connection answers without one in every channel"
 msgstr "la conexión responde sin mención en todos los canales"
 
-#: lib/pepe/webhooks.ex:1088
+#: lib/pepe/webhooks.ex:1125
 #, elixir-autogen, elixir-format
 msgid "this channel is set to answer without one"
 msgstr "este canal está fijado para responder sin mención"
 
-#: lib/pepe/webhooks.ex:1089
+#: lib/pepe/webhooks.ex:1126
 #, elixir-autogen, elixir-format
 msgid "this channel is set to require one"
 msgstr "este canal está fijado para exigir mención"
 
-#: lib/pepe/webhooks.ex:1033
+#: lib/pepe/webhooks.ex:1070
 #, elixir-autogen, elixir-format
 msgid "📣 @mention required again in this channel, for good, while the connection's other channels keep answering without one."
 msgstr "📣 @mención obligatoria de nuevo en este canal, para siempre, mientras los demás canales de la conexión siguen respondiendo sin ella."
 
-#: lib/pepe/webhooks.ex:1023
+#: lib/pepe/webhooks.ex:1060
 #, elixir-autogen, elixir-format
 msgid "📣 @mention required again until /new. This connection answers without one in every channel, so that comes back after /new."
 msgstr "📣 @mención obligatoria de nuevo hasta /new. Esta conexión responde sin mención en todos los canales, así que eso vuelve después de /new."
 
-#: lib/pepe/webhooks.ex:816
+#: lib/pepe/webhooks.ex:853
 #, elixir-autogen, elixir-format
 msgid "I finished, but I have nothing to show for it. Ask me again if you were expecting an answer."
 msgstr "Terminé, pero no tengo nada que mostrar. Vuelve a preguntarme si esperabas una respuesta."
 
-#: lib/pepe/webhooks.ex:804
+#: lib/pepe/webhooks.ex:841
 #, elixir-autogen, elixir-format
 msgid "Something went wrong on my end and I could not finish that. Try again in a moment, and if it keeps happening, ask whoever manages Pepe to look at the traces."
 msgstr "Algo salió mal de mi lado y no pude terminar eso. Inténtalo de nuevo en un momento y, si sigue pasando, pide a quien gestiona Pepe que revise los traces."

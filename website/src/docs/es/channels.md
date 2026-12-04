@@ -64,7 +64,7 @@ pide cada uno:
 
 | Canal | Cómo se conecta | Configuración que necesita |
 |---|---|---|
-| **WhatsApp** | Webhook de la Meta Cloud API | `phone_number_id`, `access_token`, `app_secret`, `verify_token` |
+| **WhatsApp** (plugin `meta`) | Webhook de la Meta Cloud API | `phone_number_id`, `access_token`, `app_secret`, `verify_token` |
 | **Slack** | Webhook de la Events API | `bot_token` (`xoxb-`), `signing_secret` |
 | **Discord** | Endpoint de Interactions (comandos de barra), más una conexión de pasarela opcional para mensajes normales | `public_key`, `application_id`, o `bot_token` para la pasarela |
 | **Microsoft Teams** | Webhook del Bot Framework | `app_id`, `app_password`, `tenant_id` |

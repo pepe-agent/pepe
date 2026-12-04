@@ -29,7 +29,7 @@ defmodule PepeWeb.DashData do
   # function_exported?/3 is false for a not-yet-loaded module; load it first.
   defp exports?(mod, fun, arity), do: Code.ensure_loaded?(mod) and function_exported?(mod, fun, arity)
 
-  @doc "The native channels: built-in webhook providers (WhatsApp, Slack, Discord, Teams, Google Chat)."
+  @doc "The native channels: built-in webhook providers (Slack, Discord, Teams, Google Chat)."
   def native_channel_cards do
     Webhooks.providers()
     |> Enum.filter(&Webhooks.builtin?/1)

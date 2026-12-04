@@ -24,6 +24,7 @@ defmodule PepeWeb.ChatLiveAttachmentTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     Config.put_model(%Model{name: "model-a", base_url: "https://x", model: "gpt-a"})
     Config.put_agent(%Agent{name: "assistant", model: "model-a"})
