@@ -726,6 +726,14 @@ unsigned, wrongly signed or stale requests are refused outside development.
 > Chatwoot with Pepe behind it (this plugin). Never connect the same number to
 > both.
 
+## Example: the Instagram and Messenger channels
+
+`examples/plugins/meta/` is one package with two channels, `instagram` and `messenger`, covering direct messages and comments. Install it with `pepe plugin install @jhonathas/meta` and create one connection per channel under Integrations.
+
+Comments are off until you set them to `public` (answered under the comment) or `private` (answered in a direct message). The agent hands a customer to a person with `[[META_HANDOFF]]`, sends something privately from a comment with `[[META_PRIVATE]]` and ignores spam with `[[META_SKIP]]`. When a person answers from the Instagram or Page inbox, the agent stays quiet with that customer for 12 hours, or as long as you set.
+
+Meta only allows answering someone who wrote first, within 24 hours, and one private message per comment. The plugin's `README.md` walks through the Meta app, the webhook fields and the permissions.
+
 ## Delivering a file, not just text
 
 A tool's `run/2` only ever returns text. To hand the person in the

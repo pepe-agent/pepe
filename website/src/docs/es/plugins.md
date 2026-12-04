@@ -542,6 +542,14 @@ La conexión se crea en el panel, en Integraciones (la página de Plugins tiene 
 
 > Esta es una de dos formas mutuamente excluyentes de usar WhatsApp: **o bien** WhatsApp directo dentro de Pepe (el proveedor `whatsapp` integrado), **o bien** WhatsApp sobre Chatwoot con Pepe detrás (este plugin). Nunca conectes el mismo número a las dos a la vez.
 
+## Ejemplo: los canales Instagram y Messenger
+
+`examples/plugins/meta/` es un paquete con dos canales, `instagram` y `messenger`, que atienden mensajes directos y comentarios. Instálalo con `pepe plugin install @jhonathas/meta` y crea una conexión por canal en Integraciones.
+
+Los comentarios están desactivados hasta que elijas `public` (respuesta debajo del comentario) o `private` (respuesta por mensaje directo). El agente pasa al cliente a una persona con `[[META_HANDOFF]]`, envía algo en privado desde un comentario con `[[META_PRIVATE]]` e ignora el spam con `[[META_SKIP]]`. Cuando una persona responde desde la bandeja de Instagram o de la Página, el agente guarda silencio con ese cliente durante 12 horas, o el tiempo que definas.
+
+Meta solo permite responder a quien escribió primero, dentro de 24 horas, y un mensaje privado por comentario. El `README.md` del plugin explica la app de Meta, los campos del webhook y los permisos.
+
 ## Entregar un archivo, no solo texto
 
 El `run/2` de una herramienta solo puede devolver texto. Para entregarle a la persona de la conversación un archivo de verdad (una hoja de cálculo, un PDF), no reinventes la entrega: invoca la herramienta integrada `send_file` con una ruta, y Pepe resuelve el canal a partir de la sesión y lo entrega ahí mismo. Concédele `send_file` a un agente y ya funciona desde el chat, en cualquier canal cuyo proveedor implemente `deliver_file/4`.
