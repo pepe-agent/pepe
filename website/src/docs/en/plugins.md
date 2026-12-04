@@ -604,6 +604,37 @@ The Configure dialog only rewrites the fields the manifest declares, so a value
 saved under a key of the plugin's own is still there after the operator saves
 the form.
 
+### Translating a plugin
+
+A plugin written in English can speak Pepe's language to the operator. Add an
+`"i18n"` block to the manifest, one entry per language, every part optional:
+
+```json
+"i18n": {
+  "pt-BR": {
+    "description": "Ferramentas da Acme.",
+    "config": {"client_id": {"label": "ID do cliente", "hint": "Na aba Auth do app."}},
+    "text": {"connected": "Conta conectada"}
+  }
+}
+```
+
+`description` and each field's `label` and `hint` then show in the dashboard in
+the language Pepe is set to. `text` holds the plugin's own words, the ones a
+person reads (the page a sign-in lands on, a message a channel sends), fetched
+with the English as the default:
+
+```elixir
+Pepe.Plugins.text("myplugin", "connected", "Account connected")
+```
+
+Whatever is not translated shows in English: a missing language, a missing key
+or an empty text is never an error. Portuguese from Portugal borrows from
+Brazilian Portuguese before falling back to English. Leave what the model reads
+(a tool's description, its error messages) in English; it costs fewer tokens and
+the agent answers in the conversation's language anyway. `Pepe.Plugins.locale/0`
+gives the language itself, for a plugin that wants to decide on its own.
+
 ## Example: the Google Workspace tool plugin
 
 `examples/plugins/google/google.exs` ships ten tools in one file:

@@ -276,7 +276,7 @@ defmodule PepeWeb.PluginsLive do
   def handle_async(:plugin_install, _other, socket),
     do: {:noreply, socket |> assign(working: false) |> put_flash(:error, gettext("Install crashed."))}
 
-  defp manifest_desc(%{manifest: %{"description" => d}}) when is_binary(d), do: d
+  defp manifest_desc(%{manifest: manifest}), do: Plugins.description(manifest)
   defp manifest_desc(_), do: nil
 
   defp configurable?(%{manifest: %{"config" => fields}}) when is_list(fields), do: fields != []

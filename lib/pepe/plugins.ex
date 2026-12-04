@@ -103,13 +103,102 @@ defmodule Pepe.Plugins do
   A plugin's declared settings schema: the `"config"` array from its `manifest.json`
   (a list of `%{"key", "label", "type", "hint"}` fields), or `[]` if it declares none.
   Lets a plugin surface its own credentials/options form on the dashboard.
+
+  `label` and `hint` come back in Pepe's language when the manifest translates them
+  (see `text/3` for the `"i18n"` block), and as written otherwise.
   """
   def config_schema(name) do
     case Enum.find(packages(), &(&1.name == name)) do
-      %{manifest: %{"config" => fields}} when is_list(fields) -> fields
+      %{manifest: %{"config" => fields} = manifest} when is_list(fields) -> Enum.map(fields, &translate_field(manifest, &1))
       _ -> []
     end
   end
+
+  defp translate_field(manifest, %{"key" => key} = field) when is_binary(key) do
+    Enum.reduce(["label", "hint"], field, fn part, acc ->
+      case translation(manifest, ["config", key, part]) do
+        nil -> acc
+        text -> Map.put(acc, part, text)
+      end
+    end)
+  end
+
+  defp translate_field(_manifest, field), do: field
+
+  @doc """
+  The language Pepe speaks to its operator (`"en"`, `"pt_BR"`, `"pt_PT"`, `"es"`), for a
+  plugin that wants to choose its own words by it. Most plugins never need this: `text/3`
+  and `config_schema/1` already answer in this language.
+  """
+  @spec locale() :: String.t()
+  def locale, do: Pepe.Config.locale()
+
+  @doc """
+  A package's description in Pepe's language, or as the manifest writes it when it has no
+  translation. `nil` when the manifest has none.
+  """
+  @spec description(map() | nil) :: String.t() | nil
+  def description(%{"description" => description} = manifest) when is_binary(description),
+    do: translation(manifest, ["description"]) || description
+
+  def description(_manifest), do: nil
+
+  @doc """
+  One of a plugin's own texts in Pepe's language, or `default` (the English, written in the
+  plugin's code) when the manifest does not translate it. For what a person reads: the page
+  a sign-in lands on, a message a channel shows. What the model reads (a tool's description,
+  its errors) is better left in English.
+
+  Translations live in the manifest, one block per language, and every part is optional:
+
+      "i18n": {
+        "pt-BR": {
+          "description": "Ferramentas do LinkedIn...",
+          "config": {"client_id": {"label": "ID do cliente", "hint": "Na aba Auth do app."}},
+          "text": {"connected": "LinkedIn conectado"}
+        }
+      }
+
+  A language tag is read in any case and with `-` or `_`. Portuguese from Portugal falls
+  back to Brazilian Portuguese before English, the same order the dashboard's own texts are
+  kept in. A missing language, block or key is never an error: the English shows.
+  """
+  @spec text(String.t(), String.t(), String.t()) :: String.t()
+  def text(name, key, default) when is_binary(name) and is_binary(key) and is_binary(default) do
+    case Enum.find(packages(), &(&1.name == name)) do
+      %{manifest: manifest} when is_map(manifest) -> translation(manifest, ["text", key]) || default
+      _ -> default
+    end
+  end
+
+  # The first language in the chain that has this text. Looked up text by text, so a
+  # language that translates only part of a plugin borrows the rest from the next one.
+  defp translation(%{"i18n" => blocks}, path) when is_map(blocks) do
+    by_tag = for {tag, block} <- blocks, is_binary(tag), is_map(block), into: %{}, do: {language_tag(tag), block}
+
+    Enum.find_value(language_chain(locale()), fn tag ->
+      case safe_get_in(by_tag[tag], path) do
+        text when is_binary(text) and text != "" -> text
+        _ -> nil
+      end
+    end)
+  end
+
+  defp translation(_manifest, _path), do: nil
+
+  defp language_tag(tag), do: tag |> String.downcase() |> String.replace("_", "-")
+
+  defp language_chain(locale) do
+    case language_tag(to_string(locale)) do
+      "pt-pt" -> ["pt-pt", "pt-br"]
+      tag -> [tag]
+    end
+  end
+
+  # A manifest is somebody else's JSON: any level may be missing or not a map.
+  defp safe_get_in(value, []), do: value
+  defp safe_get_in(map, [key | rest]) when is_map(map), do: safe_get_in(Map.get(map, key), rest)
+  defp safe_get_in(_other, _path), do: nil
 
   @doc """
   Read one saved setting for a plugin, interpolating `${ENV_VAR}` refs. Returns `default`

@@ -436,6 +436,28 @@ Pepe.Plugins.put_config("myplugin", %{"access_token" => token, "pending_state" =
 
 A janela Configurar só reescreve os campos que o manifesto declara. O que o plugin guardou numa chave sua continua lá depois de o operador guardar o formulário.
 
+### Traduzir um plugin
+
+Um plugin escrito em inglês pode falar com o operador na língua do Pepe. Acrescenta um bloco `"i18n"` ao manifesto, com uma entrada por língua e todas as partes opcionais:
+
+```json
+"i18n": {
+  "pt-BR": {
+    "description": "Ferramentas da Acme.",
+    "config": {"client_id": {"label": "ID do cliente", "hint": "Na aba Auth do app."}},
+    "text": {"connected": "Conta conectada"}
+  }
+}
+```
+
+Com isso, a `description` e o `label` e o `hint` de cada campo aparecem no painel na língua em que o Pepe está. O `text` guarda as palavras do próprio plugin, as que uma pessoa lê (a página para onde regressa um início de sessão, uma mensagem que um canal envia), e pedes-as com o inglês como valor por omissão:
+
+```elixir
+Pepe.Plugins.text("myplugin", "connected", "Account connected")
+```
+
+O que não tiver tradução aparece em inglês: uma língua em falta, uma chave em falta ou um texto vazio nunca são um erro. O português de Portugal vai buscar ao do Brasil antes de recuar para o inglês. Deixa em inglês o que o modelo lê (a descrição de uma ferramenta, as mensagens de erro): gasta menos tokens, e o agente responde na língua da conversa de qualquer forma. `Pepe.Plugins.locale/0` devolve a própria língua, para o plugin que queira decidir sozinho.
+
 ## Exemplo: o plugin de ferramentas do Google Workspace
 
 O `examples/plugins/google/google.exs` traz dez ferramentas dentro de um único ficheiro:
