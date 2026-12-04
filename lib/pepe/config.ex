@@ -3368,6 +3368,7 @@ defmodule Pepe.Config do
       update(fn config ->
         config
         |> update_in(["webhooks"], fn w -> Map.put(w || %{}, slug, clean) end)
+        |> follow_conversation_keys(config["webhooks"] || %{})
       end)
 
     Pepe.Gateways.DiscordSupervisor.reload()
@@ -3380,10 +3381,52 @@ defmodule Pepe.Config do
       update(fn config ->
         config
         |> update_in(["webhooks"], &Map.delete(&1 || %{}, slug))
+        |> follow_conversation_keys(config["webhooks"] || %{})
       end)
 
     Pepe.Gateways.DiscordSupervisor.reload()
     result
+  end
+
+  # A webhook session key names its connection only while another one shares the agent
+  # (Pepe.Webhooks.conversation_owner/2), so adding or removing one can rename the keys of the
+  # others. The agents chosen for single channels move with them, and the ones only a removed
+  # connection could reach are dropped, so they cannot come back later under another one.
+  defp follow_conversation_keys(%{"channel_agents" => bindings} = config, before) when map_size(bindings) > 0 do
+    webhooks = config["webhooks"] || %{}
+
+    changes =
+      for {slug, old} <- before, kept?(old, webhooks[slug]), reduce: [] do
+        changes ->
+          new = webhooks[slug]
+          from = key_prefix(before, slug, old)
+          to = new && key_prefix(webhooks, slug, new)
+
+          cond do
+            from == to -> changes
+            is_nil(to) and not String.contains?(from, "@") -> changes
+            true -> [{from, to} | changes]
+          end
+      end
+
+    Map.put(config, "channel_agents", Map.new(Enum.flat_map(bindings, &rekey(&1, changes))))
+  end
+
+  defp follow_conversation_keys(config, _before), do: config
+
+  # Removed, or still the same channel on the same agent. A connection moved elsewhere is left alone.
+  defp kept?(_old, nil), do: true
+  defp kept?(old, new), do: old["agent"] == new["agent"] and old["provider"] == new["provider"]
+
+  defp key_prefix(webhooks, slug, entry),
+    do: "#{entry["provider"]}:#{Pepe.Webhooks.conversation_owner(webhooks, Map.put(entry, "slug", slug))}:"
+
+  defp rekey({key, agent}, changes) do
+    case Enum.find(changes, fn {from, _to} -> String.starts_with?(key, from) end) do
+      nil -> [{key, agent}]
+      {_from, nil} -> []
+      {from, to} -> [{to <> String.replace_prefix(key, from, ""), agent}]
+    end
   end
 
   ###

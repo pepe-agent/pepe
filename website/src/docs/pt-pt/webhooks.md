@@ -95,7 +95,7 @@ O nome chega com a mensagem no Microsoft Teams, no Google Chat, no WhatsApp (o n
 
 O cartão de um bot do Telegram lista da mesma forma os grupos, os tópicos de fórum e as conversas privadas, apenas com o vínculo de agente: no Telegram, a menção e os treinadores definem-se por bot.
 
-Duas ligações do mesmo canal podem usar o mesmo agente: cada uma mantém as suas conversas, mesmo quando ambas usam os mesmos números. Ao criar a segunda, as conversas abertas desse canal recomeçam uma vez, e é preciso voltar a escolher o agente que tenha sido definido para um canal em concreto.
+Duas ligações do mesmo canal podem usar o mesmo agente: cada uma mantém as suas conversas, mesmo quando ambas usam os mesmos números. Ao criar a segunda, as conversas abertas desse canal recomeçam uma vez. Os agentes definidos para canais em concreto mantêm-se.
 
 ## Vincular um canal a um agente
 

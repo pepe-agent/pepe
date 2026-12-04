@@ -453,19 +453,21 @@ defmodule Pepe.Webhooks do
   # conversations independently, so then each also names itself: "provider:agent@connection:from".
   # Give the entry its "slug", as resolve/3 does.
   @doc false
-  def session_key(entry, from), do: "#{entry["provider"]}:#{conversation_owner(entry)}:#{from}"
+  def session_key(entry, from), do: "#{entry["provider"]}:#{conversation_owner(Config.webhooks(), entry)}:#{from}"
 
-  defp conversation_owner(%{"provider" => provider, "agent" => agent, "slug" => slug}) do
-    case bound_to(provider, to_string(agent)) do
+  # The middle part of a connection's session keys, given every connection there is.
+  @doc false
+  def conversation_owner(webhooks, %{"provider" => provider, "agent" => agent, "slug" => slug}) do
+    case bound_to(webhooks, provider, to_string(agent)) do
       [_, _ | _] -> "#{agent}@#{slug}"
       _ -> to_string(agent)
     end
   end
 
-  defp conversation_owner(entry), do: to_string(entry["agent"])
+  def conversation_owner(_webhooks, entry), do: to_string(entry["agent"])
 
-  defp bound_to(provider, agent) do
-    Enum.filter(Config.webhooks(), fn {_slug, e} -> e["provider"] == provider and to_string(e["agent"]) == agent end)
+  defp bound_to(webhooks, provider, agent) do
+    Enum.filter(webhooks, fn {_slug, e} -> e["provider"] == provider and to_string(e["agent"]) == agent end)
   end
 
   @doc """
@@ -481,7 +483,7 @@ defmodule Pepe.Webhooks do
         [agent] -> {agent, nil}
       end
 
-    case Enum.filter(bound_to(provider, agent), fn {name, _entry} -> slug in [nil, name] end) do
+    case Enum.filter(bound_to(Config.webhooks(), provider, agent), fn {name, _entry} -> slug in [nil, name] end) do
       [{name, entry}] -> {:ok, Map.put(entry, "slug", name)}
       [] -> {:error, "no #{provider} connection is bound to agent #{agent}"}
       _ -> {:error, "more than one #{provider} connection is bound to agent #{agent}; send a new message in the conversation first"}

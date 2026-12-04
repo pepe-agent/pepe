@@ -40,6 +40,20 @@ defmodule Pepe.WebhookSessionKeyTest do
     assert {:ok, %{"slug" => "second"}} = Webhooks.connection_for("slack", "assistant@second")
   end
 
+  test "an agent chosen for a channel follows its connection as others come and go" do
+    connect("first", "assistant")
+    Config.bind_channel_agent("slack:assistant:42", "helper")
+
+    connect("second", "assistant")
+    Config.bind_channel_agent("slack:assistant@second:42", "other")
+    assert Config.channel_agent("slack:assistant@first:42") == "helper"
+    assert Config.channel_agent("slack:assistant:42") == nil
+
+    Config.delete_webhook("first")
+    assert Config.channel_agent("slack:assistant:42") == "other"
+    assert Config.channel_agent("slack:assistant@first:42") == nil
+  end
+
   test "nothing is sent through a guess" do
     connect("first", "assistant")
     connect("second", "assistant")
