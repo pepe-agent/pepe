@@ -47,6 +47,20 @@ defmodule Pepe.Plugins.Meta do
 
   @comment_modes ~w(off public private)
 
+  # The form follows Pepe's language (the manifest's "i18n" texts, "<key>_label" and
+  # "<key>_hint"). A Pepe that cannot translate a plugin yet shows the English given here.
+  def translated(fields, prefix \\ "") do
+    if function_exported?(Pepe.Plugins, :text, 3),
+      do: Enum.map(fields, &translate(&1, prefix)),
+      else: fields
+  end
+
+  defp translate(%{"key" => key} = field, prefix) do
+    field
+    |> Map.put("label", Pepe.Plugins.text("meta", prefix <> key <> "_label", field["label"]))
+    |> Map.put("hint", Pepe.Plugins.text("meta", prefix <> key <> "_hint", field["hint"]))
+  end
+
   def common_schema do
     [
       %{
@@ -527,15 +541,14 @@ defmodule Pepe.Plugins.Instagram do
 
   @impl true
   def config_schema do
-    [
-      %{
-        "key" => "access_token",
-        "label" => "Instagram access token",
-        "type" => "secret",
-        "hint" => "The Instagram user access token of your professional account. Write it as ${ENV_VAR}"
-      }
-      | Meta.common_schema()
-    ]
+    own = %{
+      "key" => "access_token",
+      "label" => "Instagram access token",
+      "type" => "secret",
+      "hint" => "The Instagram user access token of your professional account. Write it as ${ENV_VAR}"
+    }
+
+    Meta.translated([own], "ig_") ++ Meta.translated(Meta.common_schema())
   end
 
   @impl true
@@ -587,15 +600,14 @@ defmodule Pepe.Plugins.Messenger do
 
   @impl true
   def config_schema do
-    [
-      %{
-        "key" => "page_access_token",
-        "label" => "Page access token",
-        "type" => "secret",
-        "hint" => "The access token of your Facebook Page. Write it as ${ENV_VAR}"
-      }
-      | Meta.common_schema()
-    ]
+    own = %{
+      "key" => "page_access_token",
+      "label" => "Page access token",
+      "type" => "secret",
+      "hint" => "The access token of your Facebook Page. Write it as ${ENV_VAR}"
+    }
+
+    Meta.translated([own], "") ++ Meta.translated(Meta.common_schema())
   end
 
   @impl true

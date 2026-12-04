@@ -15,6 +15,7 @@ defmodule PepeWeb.ChannelsNativeTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     Config.put_agent(%Config.Agent{name: "assistant", system_prompt: "hi"})
 
@@ -28,16 +29,16 @@ defmodule PepeWeb.ChannelsNativeTest do
 
   defp conn, do: %{build_conn() | host: "localhost"}
 
-  test "the Channels page lists every native webhook channel, WhatsApp included" do
+  test "the Channels page lists every native webhook channel" do
     {:ok, _view, html} = live(conn(), "/bots")
 
-    for label <- ["WhatsApp", "Slack", "Discord", "Microsoft Teams", "Google Chat"] do
+    for label <- ["Slack", "Discord", "Microsoft Teams", "Google Chat"] do
       assert html =~ label
     end
   end
 
-  test "connecting WhatsApp goes through the same unified form" do
-    {:ok, view, _html} = live(conn(), "/bots")
+  test "connecting WhatsApp, from its plugin, goes through the same unified form" do
+    {:ok, view, _html} = live(conn(), "/integrations")
 
     view |> element("button[phx-value-name='whatsapp']") |> render_click()
 

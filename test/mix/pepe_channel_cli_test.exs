@@ -14,6 +14,7 @@ defmodule Mix.Tasks.PepeChannelCliTest do
     File.mkdir_p!(Path.join(home, "plugins"))
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
     Pepe.RepoSetup.start!()
 
     on_exit(fn ->

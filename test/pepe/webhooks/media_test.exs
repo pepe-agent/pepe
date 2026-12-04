@@ -17,7 +17,7 @@ defmodule Pepe.Webhooks.MediaTest do
   alias Pepe.Webhooks
   alias Pepe.Webhooks.Discord
   alias Pepe.Webhooks.Media
-  alias Pepe.Webhooks.WhatsApp
+  alias Pepe.Plugins.WhatsApp
 
   # Stands in for a channel provider: the bytes ride along in the `ref` (opaque to
   # Pepe.Webhooks.Media by design), and every reply it is asked to send comes back here.
@@ -80,6 +80,7 @@ defmodule Pepe.Webhooks.MediaTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     test_pid = self()
     {:ok, _} = Agent.start_link(fn -> test_pid end, name: :wh_media_pid)

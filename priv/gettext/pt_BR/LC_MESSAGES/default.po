@@ -2096,7 +2096,7 @@ msgstr "Conexão %{s} salva."
 msgid "Webhook URL"
 msgstr "URL do webhook"
 
-#: lib/pepe_web/live/plugins_live.ex:254
+#: lib/pepe_web/live/plugins_live.ex:257
 #, elixir-autogen, elixir-format
 msgid "Could not scan that source."
 msgstr "Não foi possível verificar essa fonte."
@@ -2122,12 +2122,12 @@ msgstr "Instalar um plugin"
 msgid "Install anyway (I have reviewed it)"
 msgstr "Instalar mesmo assim (já revisei)"
 
-#: lib/pepe_web/live/plugins_live.ex:274
+#: lib/pepe_web/live/plugins_live.ex:277
 #, elixir-autogen, elixir-format
 msgid "Install crashed."
 msgstr "A instalação travou."
 
-#: lib/pepe_web/live/plugins_live.ex:271
+#: lib/pepe_web/live/plugins_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Install failed: %{r}"
 msgstr "Falha na instalação: %{r}"
@@ -2137,7 +2137,7 @@ msgstr "Falha na instalação: %{r}"
 msgid "Installed"
 msgstr "Instalados"
 
-#: lib/pepe_web/live/plugins_live.ex:260
+#: lib/pepe_web/live/plugins_live.ex:263
 #, elixir-autogen, elixir-format
 msgid "Installed %{name}."
 msgstr "%{name} instalado."
@@ -2158,7 +2158,7 @@ msgstr "Nada suspeito."
 msgid "Plugins"
 msgstr "Plugins"
 
-#: lib/pepe_web/live/plugins_live.ex:267
+#: lib/pepe_web/live/plugins_live.ex:270
 #, elixir-autogen, elixir-format
 msgid "Refused: the security scan flagged this plugin as dangerous."
 msgstr ""
@@ -2188,17 +2188,17 @@ msgstr "%{name} removido."
 msgid "Scan"
 msgstr "Scan"
 
-#: lib/pepe_web/live/plugins_live.ex:311
+#: lib/pepe_web/live/plugins_live.ex:314
 #, elixir-autogen, elixir-format
 msgid "caution"
 msgstr "atenção"
 
-#: lib/pepe_web/live/plugins_live.ex:312
+#: lib/pepe_web/live/plugins_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "clean"
 msgstr "limpo"
 
-#: lib/pepe_web/live/plugins_live.ex:310
+#: lib/pepe_web/live/plugins_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "danger"
 msgstr "perigo"
@@ -2318,7 +2318,7 @@ msgstr "Até"
 msgid "Configure %{name}"
 msgstr "Configurar %{name}"
 
-#: lib/pepe_web/live/plugins_live.ex:231
+#: lib/pepe_web/live/plugins_live.ex:234
 #, elixir-autogen, elixir-format
 msgid "Saved settings for %{name}."
 msgstr "Ajustes de %{name} salvos."
@@ -2889,7 +2889,7 @@ msgstr "Digite os números que quer marcar (ex.: 1 3) e tecle Enter."
 msgid "empty Enter to finish"
 msgstr "Enter vazio conclui"
 
-#: lib/mix/tasks/pepe.ex:6295
+#: lib/mix/tasks/pepe.ex:6366
 #, elixir-autogen, elixir-format
 msgid "language set to %{code}"
 msgstr "idioma definido para %{code}"
@@ -2909,17 +2909,17 @@ msgstr "n = próxima página, p = página anterior"
 msgid "page %{page}/%{pages}"
 msgstr "página %{page}/%{pages}"
 
-#: lib/mix/tasks/pepe.ex:6072
+#: lib/mix/tasks/pepe.ex:6143
 #, elixir-autogen, elixir-format
 msgid " (a ${ENV_VAR} reference is fine)"
 msgstr " (pode usar uma referência ${ENV_VAR})"
 
-#: lib/mix/tasks/pepe.ex:6073
+#: lib/mix/tasks/pepe.ex:6144
 #, elixir-autogen, elixir-format
 msgid " (optional)"
 msgstr " (opcional)"
 
-#: lib/mix/tasks/pepe.ex:6081
+#: lib/mix/tasks/pepe.ex:6152
 #, elixir-autogen, elixir-format
 msgid "\"%{field}\" is required. Please enter it (a ${ENV_VAR} reference is fine)."
 msgstr ""
@@ -4240,12 +4240,12 @@ msgstr "+ Novo token"
 msgid "A Telegram chat by id"
 msgstr "Um chat do Telegram, pelo id"
 
-#: lib/pepe_web/live/plugins_live.ex:302
+#: lib/pepe_web/live/plugins_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "A folder with a manifest.json describing the plugin, plus its code."
 msgstr "Uma pasta com o código do plugin e um manifest.json que o descreve."
 
-#: lib/pepe_web/live/plugins_live.ex:303
+#: lib/pepe_web/live/plugins_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "A single .exs script with no manifest."
 msgstr "Um único script .exs, sem manifest."
@@ -4743,7 +4743,7 @@ msgstr "nota fiscal para o CPF 123.456.789-09"
 msgid "invoice for [SSN_1]"
 msgstr "nota fiscal para [CPF_1]"
 
-#: lib/pepe_web/live/plugins_live.ex:294
+#: lib/pepe_web/live/plugins_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "line %{n}"
 msgstr "linha %{n}"
@@ -4783,7 +4783,7 @@ msgstr "ou: em 5 dias"
 msgid "outbound"
 msgstr "saída"
 
-#: lib/pepe_web/live/plugins_live.ex:298
+#: lib/pepe_web/live/plugins_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "package"
 msgstr "pacote"
@@ -4804,7 +4804,7 @@ msgstr "lembrete para você"
 msgid "shell check"
 msgstr "verificação por shell"
 
-#: lib/pepe_web/live/plugins_live.ex:299
+#: lib/pepe_web/live/plugins_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "single file"
 msgstr "arquivo único"
@@ -5897,13 +5897,6 @@ msgid_plural "%{count} agents"
 msgstr[0] "%{count} agente"
 msgstr[1] "%{count} agentes"
 
-#: lib/pepe_web/live/integrations_live.ex:55
-#, elixir-autogen, elixir-format
-msgid "Built-in channels (WhatsApp, Slack, Discord, Teams, Google Chat) are under Channels."
-msgstr ""
-"Os canais nativos (WhatsApp, Slack, Discord, Teams, Google Chat) ficam em "
-"Canais."
-
 #: lib/pepe_web/live/agents_live.ex:573
 #, elixir-autogen, elixir-format
 msgid "No limit: the agent keeps going until the task is done."
@@ -6810,13 +6803,6 @@ msgid "Leave empty unless the database uses Row-Level Security on this column to
 msgstr ""
 "Deixe vazio, a menos que o banco use Row-Level Security nesta coluna para "
 "separar os clientes."
-
-#: lib/pepe_web/live/channels_live.ex:184
-#, elixir-autogen, elixir-format
-msgid "Let people chat with your agents in Telegram, WhatsApp, Slack, Discord, Teams or Google Chat. Each channel talks to one agent."
-msgstr ""
-"Deixe as pessoas conversarem com seus agentes no Telegram, WhatsApp, Slack, "
-"Discord, Teams ou Google Chat. Cada canal fala com um agente."
 
 #: lib/pepe_web/live/db_connections_live.ex:119
 #, elixir-autogen, elixir-format
@@ -8436,3 +8422,13 @@ msgstr "Padrão do modo Suporte: ninguém"
 #, elixir-autogen, elixir-format
 msgid "Pepe does not know its public address, so replace YOUR_HOST with it. To have it filled in, set PEPE_PUBLIC_URL."
 msgstr "O Pepe não sabe o endereço público dele, então troque YOUR_HOST por esse endereço. Para ele vir preenchido, defina PEPE_PUBLIC_URL."
+
+#: lib/pepe_web/live/integrations_live.ex:55
+#, elixir-autogen, elixir-format
+msgid "Built-in channels (Slack, Discord, Teams, Google Chat) are under Channels."
+msgstr "Os canais nativos (Slack, Discord, Teams, Google Chat) ficam em Canais."
+
+#: lib/pepe_web/live/channels_live.ex:184
+#, elixir-autogen, elixir-format
+msgid "Let people chat with your agents in Telegram, Slack, Discord, Teams or Google Chat. Each channel talks to one agent."
+msgstr "Deixe as pessoas conversarem com seus agentes no Telegram, Slack, Discord, Teams ou Google Chat. Cada canal fala com um agente."

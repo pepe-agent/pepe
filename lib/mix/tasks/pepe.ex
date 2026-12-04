@@ -2175,8 +2175,8 @@ defmodule Mix.Tasks.Pepe do
 
         Enum.each(pkgs, &print_plugin_line/1)
 
-        providers = Pepe.Webhooks.providers() -- ["whatsapp"]
-        if providers != [], do: info(dim("\nchannel providers from plugins: #{Enum.join(providers, ", ")}"))
+        providers = Pepe.Webhooks.providers()
+        if providers != [], do: info(dim("\nchannel providers: #{Enum.join(providers, ", ")}"))
     end
   end
 
@@ -6042,7 +6042,7 @@ defmodule Mix.Tasks.Pepe do
     options = [
       {:model, "Model connection - add or switch the default"},
       {:agent, "Agent - add or set the default"},
-      {:channel, "Channels - Telegram, Slack, Discord, WhatsApp, ..."},
+      {:channel, "Channels - Telegram, Slack, Discord, Teams, ..."},
       {:dashboard, "Dashboard - password and remote access"},
       {:migrate, "Import from another runtime - existing agents and models"},
       {:plugin, "Plugins - install a channel or tool"},

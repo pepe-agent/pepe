@@ -6,7 +6,7 @@ defmodule Pepe.WebhookChannelsTest do
   alias Pepe.Webhooks.GoogleChat
   alias Pepe.Webhooks.MsTeams
   alias Pepe.Webhooks.Slack
-  alias Pepe.Webhooks.WhatsApp
+  alias Pepe.Plugins.WhatsApp
 
   describe "slack" do
     test "answers the url_verification challenge synchronously" do
@@ -227,8 +227,10 @@ defmodule Pepe.WebhookChannelsTest do
     end
   end
 
-  test "every built-in provider satisfies the Provider contract and has a sane schema" do
-    for name <- ~w(whatsapp slack discord msteams googlechat) do
+  test "every built-in provider, and the plugin's WhatsApp, satisfies the Provider contract" do
+    Pepe.Test.MetaPlugin.install!()
+
+    for name <- ~w(slack discord msteams googlechat whatsapp) do
       mod = Pepe.Webhooks.provider(name)
       assert mod, "#{name} is not registered"
       assert mod.name() == name
@@ -254,6 +256,7 @@ defmodule Pepe.WebhookChannelsTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     on_exit(fn ->
       if prev, do: System.put_env("PEPE_HOME", prev), else: System.delete_env("PEPE_HOME")

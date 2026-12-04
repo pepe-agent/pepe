@@ -1,4 +1,4 @@
-defmodule Pepe.Webhooks.WhatsAppInboundTest do
+defmodule Pepe.Plugins.WhatsAppInboundTest do
   @moduledoc """
   What WhatsApp sends that is not typed text: a pin dropped on a map, a contact card, a tap on
   a reply button, a sticker. Each of these used to vanish (the person got no answer and no
@@ -8,7 +8,7 @@ defmodule Pepe.Webhooks.WhatsAppInboundTest do
   use ExUnit.Case, async: false
   use Mimic
 
-  alias Pepe.Webhooks.WhatsApp
+  alias Pepe.Plugins.WhatsApp
 
   defp payload(message, contacts \\ []) do
     %{"entry" => [%{"changes" => [%{"value" => %{"messages" => [message], "contacts" => contacts}}]}]}

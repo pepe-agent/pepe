@@ -6,7 +6,7 @@ defmodule Pepe.SendFileTest do
   alias Pepe.Tools.SendFile
   alias Pepe.Webhooks.Discord
   alias Pepe.Webhooks.Slack
-  alias Pepe.Webhooks.WhatsApp
+  alias Pepe.Plugins.WhatsApp
 
   setup do
     {:ok, _} = Application.ensure_all_started(:pepe)
@@ -15,6 +15,7 @@ defmodule Pepe.SendFileTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     file = Path.join(home, "leads.xlsx")
     File.write!(file, "fake-xlsx-bytes")

@@ -14,7 +14,7 @@ defmodule Pepe.Webhooks.SignatureTest do
   alias Pepe.Webhooks.GoogleChat
   alias Pepe.Webhooks.MsTeams
   alias Pepe.Webhooks.Slack
-  alias Pepe.Webhooks.WhatsApp
+  alias Pepe.Plugins.WhatsApp
 
   describe "a connection with no secret refuses inbound (fail-closed outside dev)" do
     # The test env is not :dev, so `unsigned_inbound/1` refuses - the production behavior.

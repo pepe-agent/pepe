@@ -3,13 +3,16 @@
 # time, which is otherwise a harmless "redefining module" warning on every single test.
 Code.compiler_options(ignore_module_conflict: true)
 
+# WhatsApp comes from the `meta` plugin. Compiled here so tests can call it by name; a test that
+# needs it as an installed channel uses Pepe.Test.MetaPlugin.install!/0.
+for file <- ~w(meta.exs whatsapp.exs), do: Code.compile_file(Path.expand("../examples/plugins/meta/#{file}", __DIR__))
+
 ExUnit.start()
 
 # Modules we stub in tests via Mimic (e.g. the WhatsApp delivery over the Graph API,
 # so a webhook round-trip test can capture the outbound message without the network).
 Mimic.copy(Pepe.Webhooks)
 Mimic.copy(Pepe.Webhooks.Lane)
-Mimic.copy(Pepe.Webhooks.WhatsApp)
 Mimic.copy(Pepe.Webhooks.Media)
 Mimic.copy(Pepe.Webhooks.Media.Download)
 Mimic.copy(Req)

@@ -15,6 +15,7 @@ defmodule PepeWeb.WebhookControllerTest do
     File.mkdir_p!(home)
     prev = System.get_env("PEPE_HOME")
     System.put_env("PEPE_HOME", home)
+    Pepe.Test.MetaPlugin.install!()
 
     Config.put_webhook("support", %{
       "provider" => "whatsapp",

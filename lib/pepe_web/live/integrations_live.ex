@@ -1,7 +1,7 @@
 defmodule PepeWeb.IntegrationsLive do
   @moduledoc """
   Integrations section: connect *plugin* channel providers (Chatwoot, ...) to your
-  agents. Built-in channels (Slack, Discord, Teams, Google Chat, WhatsApp) live on the
+  agents. Built-in channels (Slack, Discord, Teams, Google Chat) live on the
   Channels page; this page lists only providers that arrived as installed plugins. The
   connection UI itself is the shared `PepeWeb.ConnectionsComponent`, which renders each
   provider's form generically from its `config_schema/0`, so a new plugin needs no new
@@ -52,7 +52,7 @@ defmodule PepeWeb.IntegrationsLive do
               {gettext("Or from a terminal:")}
               <code class="text-zinc-400">{Pepe.Invocation.hint(["plugin", "install"])}</code>
             </p>
-            <p class="mt-1 text-sm text-zinc-600">{gettext("Built-in channels (WhatsApp, Slack, Discord, Teams, Google Chat) are under Channels.")}</p>
+            <p class="mt-1 text-sm text-zinc-600">{gettext("Built-in channels (Slack, Discord, Teams, Google Chat) are under Channels.")}</p>
           </div>
 
           <div :if={@providers != []} class="max-w-3xl">

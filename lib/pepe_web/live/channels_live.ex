@@ -181,7 +181,7 @@ defmodule PepeWeb.ChannelsLive do
         <.view_header active="bots"
           icon="📡"
           title={gettext("Channels")}
-          desc={gettext("Let people chat with your agents in Telegram, WhatsApp, Slack, Discord, Teams or Google Chat. Each channel talks to one agent.")}
+          desc={gettext("Let people chat with your agents in Telegram, Slack, Discord, Teams or Google Chat. Each channel talks to one agent.")}
         >
           <button :if={!@edit_bot and @adding == nil and not @adding_channel} phx-click="restart_gateway"
             data-confirm={gettext("Restart the Telegram gateway now?")} class={btn_ghost()} title={gettext("Recovery: respawn the pollers if the gateway seems stuck")}>

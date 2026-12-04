@@ -1,7 +1,97 @@
 {
   "name": "meta",
-  "version": "0.1.0",
-  "description": "Instagram and Facebook Messenger channels: direct messages and comments, with handoff to a person.",
-  "provides": ["channel:instagram", "channel:messenger"],
-  "files": ["meta.exs"]
+  "version": "0.2.0",
+  "description": "WhatsApp, Instagram and Facebook Messenger channels: direct messages and, on Instagram and Facebook, comments.",
+  "provides": [
+    "channel:whatsapp",
+    "channel:instagram",
+    "channel:messenger"
+  ],
+  "files": [
+    "meta.exs",
+    "whatsapp.exs"
+  ],
+  "i18n": {
+    "pt-BR": {
+      "description": "Canais WhatsApp, Instagram e Facebook Messenger: mensagens diretas e, no Instagram e Facebook, comentários.",
+      "text": {
+        "ig_access_token_label": "Token de acesso do Instagram",
+        "ig_access_token_hint": "O token de acesso de usuário do Instagram da sua conta profissional. Escreva como ${ENV_VAR}",
+        "page_access_token_label": "Token de acesso da Página",
+        "page_access_token_hint": "O token de acesso da sua Página do Facebook. Escreva como ${ENV_VAR}",
+        "app_secret_label": "Chave secreta do app",
+        "app_secret_hint": "Assina cada entrega; sem ela tudo é recusado. Escreva como ${ENV_VAR}",
+        "verify_token_label": "Token de verificação",
+        "verify_token_hint": "Uma palavra que você escolhe; digite a mesma na configuração do webhook da Meta",
+        "comments_label": "Comentários",
+        "comments_hint": "off (padrão), public (responde embaixo do comentário) ou private (responde por mensagem direta)",
+        "pause_hours_label": "Horas em silêncio depois de uma pessoa",
+        "pause_hours_hint": "Por quanto tempo o agente fica quieto com um cliente que uma pessoa respondeu ou assumiu (padrão: 12)",
+        "wa_phone_number_id_label": "ID do número de telefone",
+        "wa_phone_number_id_hint": "O ID que a Meta dá ao seu número de WhatsApp para enviar mensagens",
+        "wa_access_token_label": "Token de acesso",
+        "wa_access_token_hint": "O token de acesso da Meta para enviar mensagens. Escreva como ${ENV_VAR}.",
+        "wa_app_secret_label": "Chave secreta do app",
+        "wa_app_secret_hint": "Confirma que as mensagens vêm mesmo da Meta (X-Hub-Signature-256). Escreva como ${ENV_VAR}.",
+        "wa_verify_token_label": "Token de verificação",
+        "wa_verify_token_hint": "Um texto que você escolhe. A Meta pede de volta quando você conecta o webhook.",
+        "wa_max_attachment_mb_label": "Maior anexo (MB)",
+        "wa_max_attachment_mb_hint": "Maior arquivo aceito, em MB (padrão: 20)."
+      }
+    },
+    "pt-PT": {
+      "description": "Canais WhatsApp, Instagram e Facebook Messenger: mensagens diretas e, no Instagram e no Facebook, comentários.",
+      "text": {
+        "ig_access_token_label": "Token de acesso do Instagram",
+        "ig_access_token_hint": "O token de acesso de utilizador do Instagram da tua conta profissional. Escreve como ${ENV_VAR}",
+        "page_access_token_label": "Token de acesso da Página",
+        "page_access_token_hint": "O token de acesso da tua Página do Facebook. Escreve como ${ENV_VAR}",
+        "app_secret_label": "Segredo da aplicação",
+        "app_secret_hint": "Assina cada entrega; sem ele tudo é recusado. Escreve como ${ENV_VAR}",
+        "verify_token_label": "Token de verificação",
+        "verify_token_hint": "Uma palavra à tua escolha; escreve a mesma na configuração do webhook da Meta",
+        "comments_label": "Comentários",
+        "comments_hint": "off (predefinição), public (responde por baixo do comentário) ou private (responde por mensagem direta)",
+        "pause_hours_label": "Horas em silêncio depois de uma pessoa",
+        "pause_hours_hint": "Durante quanto tempo o agente fica calado com um cliente a quem uma pessoa respondeu ou que assumiu (predefinição: 12)",
+        "wa_phone_number_id_label": "ID do número de telefone",
+        "wa_phone_number_id_hint": "O ID que a Meta dá ao teu número de WhatsApp para enviar mensagens",
+        "wa_access_token_label": "Token de acesso",
+        "wa_access_token_hint": "O token de acesso da Meta para enviar mensagens. Escreve como ${ENV_VAR}.",
+        "wa_app_secret_label": "Segredo da aplicação",
+        "wa_app_secret_hint": "Confirma que as mensagens vêm mesmo da Meta (X-Hub-Signature-256). Escreve como ${ENV_VAR}.",
+        "wa_verify_token_label": "Token de verificação",
+        "wa_verify_token_hint": "Um texto à tua escolha. A Meta pede-o de volta quando ligas o webhook.",
+        "wa_max_attachment_mb_label": "Anexo máximo (MB)",
+        "wa_max_attachment_mb_hint": "Maior ficheiro que aceita, em MB (predefinição: 20)."
+      }
+    },
+    "es": {
+      "description": "Canales de WhatsApp, Instagram y Facebook Messenger: mensajes directos y, en Instagram y Facebook, comentarios.",
+      "text": {
+        "ig_access_token_label": "Token de acceso de Instagram",
+        "ig_access_token_hint": "El token de acceso de usuario de Instagram de tu cuenta profesional. Escríbelo como ${ENV_VAR}",
+        "page_access_token_label": "Token de acceso de la Página",
+        "page_access_token_hint": "El token de acceso de tu Página de Facebook. Escríbelo como ${ENV_VAR}",
+        "app_secret_label": "Clave secreta de la app",
+        "app_secret_hint": "Firma cada entrega; sin ella se rechaza todo. Escríbela como ${ENV_VAR}",
+        "verify_token_label": "Token de verificación",
+        "verify_token_hint": "La palabra que tú elijas; escribe la misma al configurar el webhook en Meta",
+        "comments_label": "Comentarios",
+        "comments_hint": "off (por defecto), public (responde debajo del comentario) o private (responde por mensaje directo)",
+        "pause_hours_label": "Horas en silencio tras una persona",
+        "pause_hours_hint": "Cuánto tiempo calla el agente con un cliente al que una persona respondió o del que se hizo cargo (por defecto: 12)",
+        "wa_phone_number_id_label": "ID del número de teléfono",
+        "wa_phone_number_id_hint": "El ID que Meta da a tu número de WhatsApp para enviar mensajes",
+        "wa_access_token_label": "Token de acceso",
+        "wa_access_token_hint": "El token de acceso de Meta para enviar mensajes. Escríbelo como ${ENV_VAR}.",
+        "wa_app_secret_label": "Clave secreta de la app",
+        "wa_app_secret_hint": "Confirma que los mensajes vienen de verdad de Meta (X-Hub-Signature-256). Escríbela como ${ENV_VAR}.",
+        "wa_verify_token_label": "Token de verificación",
+        "wa_verify_token_hint": "El texto que tú elijas. Meta te lo pide de vuelta al conectar el webhook.",
+        "wa_max_attachment_mb_label": "Adjunto máximo (MB)",
+        "wa_max_attachment_mb_hint": "Archivo más grande que acepta, en MB (por defecto: 20)."
+      }
+    }
+  }
 }
