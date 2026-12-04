@@ -89,6 +89,28 @@ defmodule PepeWeb.PluginsLiveTest do
     assert Pepe.Config.plugin_config("google")["refresh_token"] == "${GOOGLE_TOKEN}"
   end
 
+  test "saving the settings form keeps what the plugin saved under a key of its own" do
+    {:ok, view, _} = live(conn(), "/plugins")
+    render_click(view, "toggle_trust")
+    view |> form("form[phx-submit=install]", %{src: "examples/plugins/google"}) |> render_submit()
+    render_async(view)
+
+    # a value the form does not show, like a token a sign-in callback stored
+    Pepe.Plugins.put_config("google", %{"connected_as" => "sam", "client_id" => "old-id"})
+
+    render_click(view, "configure", %{"name" => "google"})
+
+    view
+    |> form("form[phx-submit=settings_save]", %{"cfg" => %{"client_id" => "", "refresh_token" => "${GOOGLE_TOKEN}"}})
+    |> render_submit()
+
+    saved = Pepe.Config.plugin_config("google")
+    assert saved["connected_as"] == "sam"
+    assert saved["refresh_token"] == "${GOOGLE_TOKEN}"
+    # a field the form does show, emptied by the operator, is cleared as before
+    refute Map.has_key?(saved, "client_id")
+  end
+
   test "a channel plugin points to Integrations, where its connections are set up" do
     {:ok, view, _} = live(conn(), "/plugins")
     render_click(view, "toggle_trust")

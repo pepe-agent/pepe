@@ -223,7 +223,10 @@ defmodule PepeWeb.PluginsLive do
       |> Enum.reject(fn {_k, v} -> v in [nil, ""] end)
       |> Map.new()
 
-    Config.put_plugin_config(name, cleaned)
+    # Only the fields the form shows are the form's to rewrite. A plugin may keep values of
+    # its own next to them (a token its sign-in callback saved); those stay.
+    declared = Enum.map(socket.assigns.settings_schema, & &1["key"])
+    Config.put_plugin_config(name, name |> Config.plugin_config() |> Map.drop(declared) |> Map.merge(cleaned))
 
     {:noreply,
      socket

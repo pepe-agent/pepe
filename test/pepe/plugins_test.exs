@@ -19,6 +19,30 @@ defmodule Pepe.PluginsTest do
     {:ok, home: home}
   end
 
+  describe "put_config/2" do
+    test "merges into what is saved and keeps the other keys" do
+      Pepe.Config.put_plugin_config("acme", %{"client_id" => "abc", "writes" => "no"})
+
+      assert Pepe.Plugins.put_config("acme", %{"access_token" => "tok", "writes" => "yes"}) == :ok
+
+      assert Pepe.Config.plugin_config("acme") == %{"client_id" => "abc", "access_token" => "tok", "writes" => "yes"}
+    end
+
+    test "a nil value removes its key" do
+      Pepe.Config.put_plugin_config("acme", %{"client_id" => "abc", "pending_state" => "xyz"})
+
+      Pepe.Plugins.put_config("acme", %{"pending_state" => nil})
+
+      assert Pepe.Config.plugin_config("acme") == %{"client_id" => "abc"}
+    end
+
+    test "stores an environment reference as written" do
+      Pepe.Plugins.put_config("acme", %{"client_secret" => "${ACME_SECRET}"})
+
+      assert Pepe.Config.plugin_config("acme")["client_secret"] == "${ACME_SECRET}"
+    end
+  end
+
   describe "safe_call/3" do
     test "returns {:ok, result} for a clean call" do
       assert Pepe.Plugins.safe_call(String, :upcase, ["hi"]) == {:ok, "HI"}

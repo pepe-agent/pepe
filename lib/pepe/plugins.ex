@@ -124,6 +124,29 @@ defmodule Pepe.Plugins do
   end
 
   @doc """
+  Save settings a plugin worked out by itself, merged into what is already saved: a token
+  an OAuth callback just received, an id it looked up once. Keys not named in `changes`
+  stay as they are, and a `nil` value removes its key. The values are stored as given
+  (a `${ENV_VAR}` reference stays a reference).
+
+  The Configure dialog only rewrites the fields the manifest declares, so what a plugin
+  saves here under a key of its own survives the operator saving that form.
+  """
+  @spec put_config(String.t(), map()) :: :ok
+  def put_config(name, changes) when is_binary(name) and is_map(changes) do
+    {removed, kept} = Enum.split_with(changes, fn {_key, value} -> is_nil(value) end)
+
+    merged =
+      name
+      |> Pepe.Config.plugin_config()
+      |> Map.drop(Enum.map(removed, &elem(&1, 0)))
+      |> Map.merge(Map.new(kept))
+
+    Pepe.Config.put_plugin_config(name, merged)
+    :ok
+  end
+
+  @doc """
   A servable static asset package: a directory (user-installed under `dir()`, or a
   first-party one bundled under `priv/builtin_plugins/`, user wins on a name collision -
   same override rule as `Pepe.Skills`) whose `manifest.json` declares an `"assets"` array.
