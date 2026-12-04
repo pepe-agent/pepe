@@ -43,6 +43,12 @@ defmodule Mix.Tasks.PepeChannelCliTest do
       assert out =~ "${WA_TOKEN_MY_LINE}"
     end
 
+    test "a blank trainers list means nobody, not the permissive default" do
+      pepe(["gateway", "whatsapp", "add", "wa", "--agent", "a", "--phone-number-id", "1", "--mode", "admin", "--trainers", ""])
+
+      assert Config.get_webhook("wa")["trainers"] == []
+    end
+
     test "refuses to create one without a required field" do
       assert pepe_err(["gateway", "whatsapp", "add", "wa", "--agent", "a"]) =~ "--phone-number-id"
       assert Config.get_webhook("wa") == nil
@@ -51,6 +57,33 @@ defmodule Mix.Tasks.PepeChannelCliTest do
     test "refuses a field the channel does not have" do
       assert pepe_err(["gateway", "whatsapp", "add", "wa", "--agent", "a", "--nope", "1"]) =~ "--nope"
       assert Config.get_webhook("wa") == nil
+    end
+  end
+
+  describe "a channel that declares no fields" do
+    setup %{} do
+      dir = Path.join(System.get_env("PEPE_HOME"), "plugins/bare")
+      File.mkdir_p!(dir)
+
+      File.write!(Path.join(dir, "bare.exs"), """
+      defmodule Pepe.Plugins.BareChannel do
+        @behaviour Pepe.Webhooks.Provider
+        def name, do: "bare"
+        def verify(_config, _params), do: :error
+        def authenticate(_config, _raw, _headers), do: :ok
+        def parse(_payload), do: :ignore
+        def deliver(_config, _to, _text), do: :ok
+      end
+      """)
+
+      File.write!(Path.join(dir, "manifest.json"), ~s({"name":"bare","version":"0.1.0","files":["bare.exs"],"provides":["channel:bare"]}))
+      :ok
+    end
+
+    test "is still set up from the common options" do
+      assert pepe(["gateway", "bare", "help"]) =~ "bare connections"
+      pepe(["gateway", "bare", "add", "b", "--agent", "a"])
+      assert Config.get_webhook("b")["agent"] == "a"
     end
   end
 

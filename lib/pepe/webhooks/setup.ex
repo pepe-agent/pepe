@@ -17,6 +17,22 @@ defmodule Pepe.Webhooks.Setup do
   @spec flag(map()) :: String.t()
   def flag(%{"key" => key}), do: String.replace(key, "_", "-")
 
+  @doc "The fields a channel declares. A provider that declares none is set up from the common options alone."
+  @spec schema(String.t()) :: [map()]
+  def schema(provider), do: optional(provider, :config_schema, [])
+
+  @doc "A channel's name for people, or its identifier when it gives none."
+  @spec title(String.t()) :: String.t()
+  def title(provider), do: optional(provider, :label, provider)
+
+  defp optional(provider, callback, otherwise) do
+    mod = Webhooks.provider(provider)
+
+    if Code.ensure_loaded?(mod) and function_exported?(mod, callback, 0),
+      do: apply(mod, callback, []),
+      else: otherwise
+  end
+
   @doc """
   The connection entry for `provider`, from the options common to every channel and the
   provider's own `fields` (a `%{key => value}` map). `{:error, {:missing, field}}` when a
@@ -24,9 +40,7 @@ defmodule Pepe.Webhooks.Setup do
   """
   @spec build(String.t(), String.t(), keyword(), map()) :: {:ok, map()} | {:error, {:missing, map()}}
   def build(provider, slug, opts, fields) do
-    schema = Webhooks.provider(provider).config_schema()
-
-    with {:ok, config} <- config(schema, slug, fields) do
+    with {:ok, config} <- config(schema(provider), slug, fields) do
       mode = if opts[:mode] == "admin", do: "admin", else: "support"
       support? = mode == "support"
 
@@ -38,7 +52,7 @@ defmodule Pepe.Webhooks.Setup do
          "agent" => opts[:agent],
          "mode" => mode,
          "commands" => Keyword.get(opts, :commands, not support?),
-         "trainers" => Webhooks.parse_trainers(opts[:trainers]) || if(support?, do: []),
+         "trainers" => trainers(opts[:trainers], support?),
          "approvers" => Webhooks.parse_trainers(opts[:approvers]),
          "ephemeral" => Keyword.get(opts, :ephemeral, support?),
          "agent_switch_locked" => Keyword.get(opts, :agent_switch_locked, false),
@@ -46,6 +60,13 @@ defmodule Pepe.Webhooks.Setup do
          "config" => config
        })}
     end
+  end
+
+  defp trainers(nil, support?), do: if(support?, do: [])
+
+  # Given but blank, as an unset variable leaves it, is nobody. It must not open training up.
+  defp trainers(given, support?) do
+    if String.trim(given) == "", do: [], else: Webhooks.parse_trainers(given) || if(support?, do: [])
   end
 
   defp config(schema, slug, fields) do

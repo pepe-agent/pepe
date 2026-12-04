@@ -5460,7 +5460,7 @@ defmodule Mix.Tasks.Pepe do
   end
 
   defp channel_sub(name, ["add", slug | rest]) do
-    fields = Pepe.Webhooks.provider(name).config_schema()
+    fields = Pepe.Webhooks.Setup.schema(name)
     # The names come from the installed provider's own schema, never from what was typed.
     switches = @channel_switches ++ Enum.map(fields, &{String.to_atom(&1["key"]), :string})
     {opts, args, invalid} = OptionParser.parse(rest, strict: switches)
@@ -5496,15 +5496,12 @@ defmodule Mix.Tasks.Pepe do
   end
 
   defp channel_sub(name, _) do
-    provider = Pepe.Webhooks.provider(name)
-
     info("""
-    mix pepe gateway #{name} - #{provider.label()} connections (webhook-based)
+    mix pepe gateway #{name} - #{Pepe.Webhooks.Setup.title(name)} connections (webhook-based)
 
       add NAME --agent HANDLE [--project P] [--mode support|admin] [--trainers none|*|id1,id2]
                [--approvers ...] [--ttl-min N] [--ephemeral] [--commands] [--agent-switch-locked]
-    #{Enum.map_join(provider.config_schema(), "
-", &field_help/1)}
+    #{Enum.map_join(Pepe.Webhooks.Setup.schema(name), "\n", &field_help/1)}
       list                     list connections and their Callback URLs
       set-agent NAME HANDLE    rebind a connection to another agent
       remove NAME              delete a connection
@@ -5522,7 +5519,7 @@ defmodule Mix.Tasks.Pepe do
   end
 
   defp add_channel(name, slug, opts, values) do
-    schema = Pepe.Webhooks.provider(name).config_schema()
+    schema = Pepe.Webhooks.Setup.schema(name)
 
     case Pepe.Webhooks.Setup.build(name, slug, opts, values) do
       {:ok, entry} ->
