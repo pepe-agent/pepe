@@ -19,6 +19,87 @@ defmodule Pepe.PluginsTest do
     {:ok, home: home}
   end
 
+  describe "a manifest's translations" do
+    setup %{home: home} do
+      dir = Path.join([home, "plugins", "acme"])
+      File.mkdir_p!(dir)
+
+      manifest = %{
+        "name" => "acme",
+        "description" => "Acme tools.",
+        "config" => [
+          %{"key" => "client_id", "label" => "Client ID", "type" => "text", "hint" => "From the Auth tab."},
+          %{"key" => "region", "label" => "Region", "type" => "text"}
+        ],
+        "i18n" => %{
+          "pt-BR" => %{
+            "description" => "Ferramentas da Acme.",
+            "config" => %{"client_id" => %{"label" => "ID do cliente", "hint" => "Na aba Auth."}, "region" => %{"label" => "Região"}},
+            "text" => %{"connected" => "Conectado", "bye" => "Tchau"}
+          },
+          "pt_pt" => %{"text" => %{"connected" => "Ligado"}},
+          "es" => "not a block",
+          "fr" => %{"config" => "not a map", "text" => %{"connected" => ""}}
+        }
+      }
+
+      File.write!(Path.join(dir, "manifest.json"), Jason.encode!(manifest))
+      {:ok, manifest: manifest}
+    end
+
+    test "English, or a language the manifest does not have, shows what the manifest writes", %{manifest: manifest} do
+      for locale <- ["en", "de"] do
+        Pepe.Config.set_locale(locale)
+
+        assert [%{"label" => "Client ID", "hint" => "From the Auth tab."}, %{"label" => "Region"}] = Pepe.Plugins.config_schema("acme")
+        assert Pepe.Plugins.description(manifest) == "Acme tools."
+        assert Pepe.Plugins.text("acme", "connected", "Connected") == "Connected"
+      end
+    end
+
+    test "the fields, the description and the plugin's own texts come back in Pepe's language", %{manifest: manifest} do
+      Pepe.Config.set_locale("pt_BR")
+
+      assert [client_id, region] = Pepe.Plugins.config_schema("acme")
+      assert %{"key" => "client_id", "type" => "text", "label" => "ID do cliente", "hint" => "Na aba Auth."} = client_id
+      # only the label is translated: nothing else about the field changes
+      assert region == %{"key" => "region", "label" => "Região", "type" => "text"}
+
+      assert Pepe.Plugins.description(manifest) == "Ferramentas da Acme."
+      assert Pepe.Plugins.text("acme", "connected", "Connected") == "Conectado"
+      assert Pepe.Plugins.locale() == "pt_BR"
+    end
+
+    test "Portuguese from Portugal borrows from Brazil what it does not translate itself", %{manifest: manifest} do
+      Pepe.Config.set_locale("pt_PT")
+
+      assert Pepe.Plugins.text("acme", "connected", "Connected") == "Ligado"
+      assert Pepe.Plugins.text("acme", "bye", "Bye") == "Tchau"
+      assert Pepe.Plugins.description(manifest) == "Ferramentas da Acme."
+      assert [%{"label" => "ID do cliente"}, _] = Pepe.Plugins.config_schema("acme")
+    end
+
+    test "a text nobody translated, an empty one, or a malformed block falls back to English", %{manifest: manifest} do
+      Pepe.Config.set_locale("pt_BR")
+      assert Pepe.Plugins.text("acme", "unknown", "Fallback") == "Fallback"
+      assert Pepe.Plugins.text("no-such-plugin", "connected", "Connected") == "Connected"
+
+      Pepe.Config.set_locale("es")
+      assert [%{"label" => "Client ID"}, _] = Pepe.Plugins.config_schema("acme")
+      assert Pepe.Plugins.description(manifest) == "Acme tools."
+
+      Pepe.Config.set_locale("fr")
+      assert [%{"label" => "Client ID"}, _] = Pepe.Plugins.config_schema("acme")
+      assert Pepe.Plugins.text("acme", "connected", "Connected") == "Connected"
+    end
+
+    test "a manifest with no description or no translations is left alone" do
+      assert Pepe.Plugins.description(nil) == nil
+      assert Pepe.Plugins.description(%{"name" => "x"}) == nil
+      assert Pepe.Plugins.description(%{"description" => "Plain.", "i18n" => []}) == "Plain."
+    end
+  end
+
   describe "put_config/2" do
     test "merges into what is saved and keeps the other keys" do
       Pepe.Config.put_plugin_config("acme", %{"client_id" => "abc", "writes" => "no"})
