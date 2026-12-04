@@ -168,6 +168,11 @@ defmodule PepeWeb.ChannelsLive do
 
   defp bot_form(attrs), do: to_form(bot_changeset(attrs), as: :bot)
 
+  defp whatsapp_without_plugin? do
+    Enum.any?(Pepe.Config.webhooks(), fn {_slug, entry} -> entry["provider"] == "whatsapp" end) and
+      is_nil(Pepe.Webhooks.provider("whatsapp"))
+  end
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :scoped_bots, scoped_by_agent(assigns.bots, assigns.scope, & &1["agent"]))
@@ -196,6 +201,12 @@ defmodule PepeWeb.ChannelsLive do
           <div :if={!@edit_bot and @adding == nil} class="space-y-6">
             <%!-- One picker for every channel type: Telegram plus each webhook provider - kept at
                  the top so it's never buried below a growing list of existing channels --%>
+            <%!-- WhatsApp left the core: its connections are listed nowhere until the plugin is in --%>
+            <div :if={whatsapp_without_plugin?()} id="whatsapp-moved" class="rounded-lg border border-orange-400/40 bg-orange-400/[.05] p-3 text-sm">
+              {gettext("Your WhatsApp connections are kept, but nothing answers them until the meta plugin is installed:")}
+              <code class="ml-1">pepe plugin install @jhonathas/meta</code>
+            </div>
+
             <div :if={not @adding_channel} class="border-b border-zinc-800 pb-5">
               <div class={[eyebrow(), "mb-3"]}>{gettext("Add a channel")}</div>
               <div class="flex flex-wrap gap-2">

@@ -56,7 +56,7 @@ pepe gateway whatsapp set-agent support billing
 pepe gateway whatsapp remove support
 ```
 
-O `whatsapp list` imprime cada ligação com o respetivo URL de retorno. As restantes opções do `whatsapp add`, `--project`, `--trainers`, `--ttl-min`, `--ephemeral` e `--commands`, correspondem aos campos por ligação descritos acima, e o painel adiciona e edita ligações do WhatsApp na mesma secção Channels.
+O `whatsapp list` imprime cada ligação com o respetivo URL de retorno. As restantes opções do `whatsapp add`, `--project`, `--trainers`, `--ttl-min`, `--ephemeral` e `--commands`, correspondem aos campos por ligação descritos acima, e o painel adiciona e edita ligações do WhatsApp em Integrações, onde ficam os canais que vêm de plugins.
 
 ### Do lado da Meta
 

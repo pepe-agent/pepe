@@ -75,7 +75,7 @@ pepe gateway whatsapp remove support
 `whatsapp list` prints every connection with its callback URL. The other flags on
 `whatsapp add` are `--project`, `--trainers`, `--ttl-min`, `--ephemeral`, and
 `--commands`, mapping to the per-connection fields described above. The dashboard
-adds and edits WhatsApp connections through the same Channels section.
+adds and edits WhatsApp connections under Integrations, where plugin channels live.
 
 ### On the Meta side
 

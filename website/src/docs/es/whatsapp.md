@@ -56,7 +56,7 @@ pepe gateway whatsapp set-agent support billing
 pepe gateway whatsapp remove support
 ```
 
-`whatsapp list` imprime cada conexión junto con su URL de retorno. Las demás opciones de `whatsapp add` son `--project`, `--trainers`, `--ttl-min`, `--ephemeral` y `--commands`, que corresponden a los campos por conexión descritos arriba. El panel también permite agregar y editar conexiones de WhatsApp, desde esa misma sección Channels.
+`whatsapp list` imprime cada conexión junto con su URL de retorno. Las demás opciones de `whatsapp add` son `--project`, `--trainers`, `--ttl-min`, `--ephemeral` y `--commands`, que corresponden a los campos por conexión descritos arriba. El panel también permite agregar y editar conexiones de WhatsApp, desde Integraciones, donde están los canales que vienen de plugins.
 
 ### Del lado de Meta
 

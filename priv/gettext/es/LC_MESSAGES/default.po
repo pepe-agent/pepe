@@ -7,8 +7,8 @@ msgstr ""
 #: lib/pepe/gateways/telegram.ex:2311
 #: lib/pepe/gateways/tui.ex:342
 #: lib/pepe_web/live/agents_live.ex:232
-#: lib/pepe_web/live/channels_live.ex:276
-#: lib/pepe_web/live/channels_live.ex:312
+#: lib/pepe_web/live/channels_live.ex:287
+#: lib/pepe_web/live/channels_live.ex:323
 #: lib/pepe_web/live/connections_component.ex:119
 #, elixir-autogen, elixir-format
 msgid "(default)"
@@ -311,7 +311,7 @@ msgid "/help for commands, /exit to quit"
 msgstr "/help para ver comandos, /exit para salir"
 
 #: lib/pepe/gateways/tui.ex:74
-#: lib/pepe_web/live/channels_live.ex:356
+#: lib/pepe_web/live/channels_live.ex:367
 #: lib/pepe_web/live/chat_live.ex:597
 #: lib/pepe_web/live/scheduled_live.ex:170
 #: lib/pepe_web/live/seen_channels_component.ex:104
@@ -541,7 +541,7 @@ msgstr "(ninguno)"
 msgid "(this connection)"
 msgstr "(esta conexión)"
 
-#: lib/pepe_web/live/channels_live.ex:538
+#: lib/pepe_web/live/channels_live.ex:549
 #, elixir-autogen, elixir-format
 msgid "+ Add a bot"
 msgstr "+ Agregar un bot"
@@ -568,7 +568,7 @@ msgstr "API"
 msgid "API key"
 msgstr "Clave de API"
 
-#: lib/pepe_web/live/channels_live.ex:558
+#: lib/pepe_web/live/channels_live.ex:569
 #, elixir-autogen, elixir-format
 msgid "Add bot"
 msgstr "Agregar bot"
@@ -592,13 +592,13 @@ msgstr "Agentes"
 msgid "Base URL"
 msgstr "URL base"
 
-#: lib/pepe_web/live/channels_live.ex:640
+#: lib/pepe_web/live/channels_live.ex:651
 #, elixir-autogen, elixir-format
 msgid "Bot %{name} added."
 msgstr "Bot %{name} agregado."
 
-#: lib/pepe_web/live/channels_live.ex:521
-#: lib/pepe_web/live/channels_live.ex:544
+#: lib/pepe_web/live/channels_live.ex:532
+#: lib/pepe_web/live/channels_live.ex:555
 #, elixir-autogen, elixir-format
 msgid "Bot token"
 msgstr "Token del bot"
@@ -606,10 +606,10 @@ msgstr "Token del bot"
 #: lib/pepe_web/components/layouts/root.html.heex:42
 #: lib/pepe_web/live/board_live.ex:160
 #: lib/pepe_web/live/board_live.ex:200
-#: lib/pepe_web/live/channels_live.ex:306
-#: lib/pepe_web/live/channels_live.ex:377
-#: lib/pepe_web/live/channels_live.ex:527
-#: lib/pepe_web/live/channels_live.ex:559
+#: lib/pepe_web/live/channels_live.ex:317
+#: lib/pepe_web/live/channels_live.ex:388
+#: lib/pepe_web/live/channels_live.ex:538
+#: lib/pepe_web/live/channels_live.ex:570
 #: lib/pepe_web/live/chat_live.ex:228
 #: lib/pepe_web/live/connections_component.ex:316
 #: lib/pepe_web/live/dash_ui.ex:687
@@ -694,7 +694,7 @@ msgid "Disable"
 msgstr "Desactivar"
 
 #: lib/pepe_web/live/agents_live.ex:242
-#: lib/pepe_web/live/channels_live.ex:270
+#: lib/pepe_web/live/channels_live.ex:281
 #: lib/pepe_web/live/connections_component.ex:107
 #: lib/pepe_web/live/db_connections_live.ex:132
 #: lib/pepe_web/live/models_live.ex:349
@@ -707,7 +707,7 @@ msgid "Edit"
 msgstr "Editar"
 
 #: lib/pepe_web/live/agents_live.ex:252
-#: lib/pepe_web/live/channels_live.ex:386
+#: lib/pepe_web/live/channels_live.ex:397
 #: lib/pepe_web/live/db_connections_live.ex:159
 #: lib/pepe_web/live/models_live.ex:368
 #: lib/pepe_web/live/projects_live.ex:140
@@ -771,7 +771,7 @@ msgstr "Modelos"
 
 #: lib/pepe_web/live/agents_live.ex:291
 #: lib/pepe_web/live/board_live.ex:141
-#: lib/pepe_web/live/channels_live.ex:542
+#: lib/pepe_web/live/channels_live.ex:553
 #: lib/pepe_web/live/db_connections_live.ex:167
 #: lib/pepe_web/live/models_live.ex:373
 #: lib/pepe_web/live/models_live.ex:464
@@ -805,7 +805,7 @@ msgstr "Aún no ha aprendido nada."
 msgid "Provider"
 msgstr "Proveedor"
 
-#: lib/pepe_web/live/channels_live.ex:272
+#: lib/pepe_web/live/channels_live.ex:283
 #, elixir-autogen, elixir-format
 msgid "Remove bot %{name}?"
 msgstr "¿Eliminar el bot %{name}?"
@@ -822,8 +822,8 @@ msgid "Run now"
 msgstr "Ejecutar ahora"
 
 #: lib/pepe_web/live/agents_live.ex:690
-#: lib/pepe_web/live/channels_live.ex:260
-#: lib/pepe_web/live/channels_live.ex:526
+#: lib/pepe_web/live/channels_live.ex:271
+#: lib/pepe_web/live/channels_live.ex:537
 #: lib/pepe_web/live/chat_live.ex:225
 #: lib/pepe_web/live/config_live.ex:119
 #: lib/pepe_web/live/config_live.ex:171
@@ -879,7 +879,7 @@ msgstr "Tarea creada."
 msgid "Task not found."
 msgstr "No se encontró la tarea."
 
-#: lib/pepe_web/live/channels_live.ex:238
+#: lib/pepe_web/live/channels_live.ex:249
 #: lib/pepe_web/live/chat_live.ex:1809
 #, elixir-autogen, elixir-format
 msgid "Telegram"
@@ -895,8 +895,8 @@ msgstr "El registro de la app"
 msgid "The run failed. Check the model connection."
 msgstr "La ejecución falló. Revisa la conexión del modelo."
 
-#: lib/pepe_web/live/channels_live.ex:394
-#: lib/pepe_web/live/channels_live.ex:551
+#: lib/pepe_web/live/channels_live.ex:405
+#: lib/pepe_web/live/channels_live.ex:562
 #, elixir-autogen, elixir-format
 msgid "This bot talks to"
 msgstr "Este bot habla con"
@@ -942,14 +942,14 @@ msgstr "Cuándo"
 msgid "You are ..."
 msgstr "Eres ..."
 
-#: lib/pepe_web/live/channels_live.ex:266
+#: lib/pepe_web/live/channels_live.ex:277
 #: lib/pepe_web/live/chat_live.ex:532
 #, elixir-autogen, elixir-format
 msgid "active"
 msgstr "activo"
 
-#: lib/pepe_web/live/channels_live.ex:276
-#: lib/pepe_web/live/channels_live.ex:312
+#: lib/pepe_web/live/channels_live.ex:287
+#: lib/pepe_web/live/channels_live.ex:323
 #: lib/pepe_web/live/learning_live.ex:73
 #: lib/pepe_web/live/scheduled_live.ex:272
 #, elixir-autogen, elixir-format
@@ -972,7 +972,7 @@ msgid "blank"
 msgstr "vacío"
 
 #: lib/pepe_web/live/agents_live.ex:228
-#: lib/pepe_web/live/channels_live.ex:415
+#: lib/pepe_web/live/channels_live.ex:426
 #: lib/pepe_web/live/models_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "default"
@@ -988,7 +988,7 @@ msgstr "desactivada"
 msgid "enabled"
 msgstr "activada"
 
-#: lib/pepe_web/live/channels_live.ex:266
+#: lib/pepe_web/live/channels_live.ex:277
 #, elixir-autogen, elixir-format
 msgid "inactive"
 msgstr "inactivo"
@@ -1030,7 +1030,7 @@ msgstr "próxima"
 msgid "nobody"
 msgstr "nadie"
 
-#: lib/pepe_web/live/channels_live.ex:542
+#: lib/pepe_web/live/channels_live.ex:553
 #, elixir-autogen, elixir-format
 msgid "sales"
 msgstr "ventas"
@@ -1040,7 +1040,7 @@ msgstr "ventas"
 msgid "self"
 msgstr "el propio agente"
 
-#: lib/pepe_web/live/channels_live.ex:277
+#: lib/pepe_web/live/channels_live.ex:288
 #, elixir-autogen, elixir-format
 msgid "Token:"
 msgstr "Token:"
@@ -1082,8 +1082,8 @@ msgstr "Conectando..."
 msgid "Install a skill from a URL, with a security review first."
 msgstr "Instala una skill desde una URL, con revisión de seguridad previa."
 
-#: lib/pepe_web/live/channels_live.ex:352
-#: lib/pepe_web/live/channels_live.ex:389
+#: lib/pepe_web/live/channels_live.ex:363
+#: lib/pepe_web/live/channels_live.ex:400
 #: lib/pepe_web/live/connections_component.ex:184
 #: lib/pepe_web/live/projects_live.ex:161
 #: lib/pepe_web/live/projects_live.ex:167
@@ -1106,7 +1106,7 @@ msgstr "+ Nueva conexión"
 msgid "+ New server"
 msgstr "+ Nuevo servidor"
 
-#: lib/pepe_web/live/channels_live.ex:461
+#: lib/pepe_web/live/channels_live.ex:472
 #: lib/pepe_web/live/dash_ui.ex:705
 #: lib/pepe_web/live/dash_ui.ex:706
 #, elixir-autogen, elixir-format
@@ -1123,7 +1123,7 @@ msgstr "Agentes: %{c}"
 msgid "Automation"
 msgstr "Automatización"
 
-#: lib/pepe_web/live/channels_live.ex:740
+#: lib/pepe_web/live/channels_live.ex:751
 #, elixir-autogen, elixir-format
 msgid "Bot %{name} saved."
 msgstr "Bot %{name} guardado."
@@ -1138,7 +1138,7 @@ msgstr "Construcción"
 msgid "Cancel watch %{name}?"
 msgstr "¿Cancelar el watch %{name}?"
 
-#: lib/pepe_web/live/channels_live.ex:183
+#: lib/pepe_web/live/channels_live.ex:188
 #: lib/pepe_web/live/dash_ui.ex:549
 #: lib/pepe_web/live/overview_live.ex:178
 #, elixir-autogen, elixir-format
@@ -1518,7 +1518,7 @@ msgstr "Abiertas ahora"
 msgid "Analyzer URL"
 msgstr "URL del Analyzer"
 
-#: lib/pepe_web/live/channels_live.ex:262
+#: lib/pepe_web/live/channels_live.ex:273
 #: lib/pepe_web/live/connections_component.ex:99
 #: lib/pepe_web/live/hooks_live.ex:91
 #: lib/pepe_web/live/seen_channels_component.ex:92
@@ -1697,14 +1697,14 @@ msgstr "Aún no hay tareas programadas. Crea una con \"+ Nueva tarea\"."
 msgid "🧠 History compacted."
 msgstr "🧠 Historial compactado."
 
-#: lib/pepe_web/live/channels_live.ex:202
+#: lib/pepe_web/live/channels_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "+ Telegram bot"
 msgstr "+ Bot de Telegram"
 
-#: lib/pepe_web/live/channels_live.ex:190
-#: lib/pepe_web/live/channels_live.ex:191
-#: lib/pepe_web/live/channels_live.ex:192
+#: lib/pepe_web/live/channels_live.ex:195
+#: lib/pepe_web/live/channels_live.ex:196
+#: lib/pepe_web/live/channels_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "Back to channels"
 msgstr "Volver a canales"
@@ -1730,7 +1730,7 @@ msgid "Invalid: %{msg}"
 msgstr "No válido: %{msg}"
 
 #: lib/pepe_web/live/agents_live.ex:254
-#: lib/pepe_web/live/channels_live.ex:540
+#: lib/pepe_web/live/channels_live.ex:551
 #: lib/pepe_web/live/connections_component.ex:172
 #: lib/pepe_web/live/connections_component.ex:422
 #: lib/pepe_web/live/db_connections_live.ex:162
@@ -1800,7 +1800,7 @@ msgstr "Tarea actualizada."
 msgid "MCP server %{name} restarted (reconnects on next use)."
 msgstr "Servidor MCP %{name} reiniciado (se reconecta en el próximo uso)."
 
-#: lib/pepe_web/live/channels_live.ex:187
+#: lib/pepe_web/live/channels_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "Recovery: respawn the pollers if the gateway seems stuck"
 msgstr "Recuperación: relanza los pollers si el gateway parece atascado"
@@ -1810,12 +1810,12 @@ msgstr "Recuperación: relanza los pollers si el gateway parece atascado"
 msgid "Restart"
 msgstr "Reiniciar"
 
-#: lib/pepe_web/live/channels_live.ex:187
+#: lib/pepe_web/live/channels_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "Restart the Telegram gateway now?"
 msgstr "¿Reiniciar ahora el gateway de Telegram?"
 
-#: lib/pepe_web/live/channels_live.ex:657
+#: lib/pepe_web/live/channels_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Telegram gateway restarted."
 msgstr "Gateway de Telegram reiniciado."
@@ -2257,7 +2257,7 @@ msgstr "Principal"
 msgid "Choose an agent"
 msgstr "Elige un agente"
 
-#: lib/pepe_web/live/channels_live.ex:200
+#: lib/pepe_web/live/channels_live.ex:211
 #: lib/pepe_web/live/connections_component.ex:147
 #, elixir-autogen, elixir-format
 msgid "Add a channel"
@@ -2273,7 +2273,7 @@ msgstr "Siguiente →"
 msgid "← Previous"
 msgstr "← Anterior"
 
-#: lib/pepe_web/live/channels_live.ex:722
+#: lib/pepe_web/live/channels_live.ex:733
 #, elixir-autogen, elixir-format
 msgid "That token is already used by another bot."
 msgstr "Otro bot ya usa ese token."
@@ -2303,8 +2303,8 @@ msgstr "Elige un modelo configurado"
 msgid "Request"
 msgstr "Solicitud"
 
-#: lib/pepe_web/live/channels_live.ex:396
-#: lib/pepe_web/live/channels_live.ex:553
+#: lib/pepe_web/live/channels_live.ex:407
+#: lib/pepe_web/live/channels_live.ex:564
 #, elixir-autogen, elixir-format
 msgid "The default agent"
 msgstr "El agente predeterminado"
@@ -2400,7 +2400,7 @@ msgstr "Tokens de API"
 msgid "CI pipeline, teammate laptop..."
 msgstr "Pipeline de CI, laptop de un compañero..."
 
-#: lib/pepe_web/live/channels_live.ex:220
+#: lib/pepe_web/live/channels_live.ex:231
 #: lib/pepe_web/live/skill_curator_component.ex:87
 #: lib/pepe_web/live/tokens_live.ex:63
 #, elixir-autogen, elixir-format
@@ -2412,8 +2412,8 @@ msgstr "Descartar"
 msgid "Id %{id}"
 msgstr "Id %{id}"
 
-#: lib/pepe_web/live/channels_live.ex:352
-#: lib/pepe_web/live/channels_live.ex:389
+#: lib/pepe_web/live/channels_live.ex:363
+#: lib/pepe_web/live/channels_live.ex:400
 #: lib/pepe_web/live/connections_component.ex:184
 #: lib/pepe_web/live/tokens_live.ex:75
 #, elixir-autogen, elixir-format
@@ -2425,7 +2425,7 @@ msgstr "Etiqueta"
 msgid "New token"
 msgstr "Nuevo token"
 
-#: lib/pepe_web/live/channels_live.ex:498
+#: lib/pepe_web/live/channels_live.ex:509
 #: lib/pepe_web/live/tokens_live.ex:176
 #, elixir-autogen, elixir-format
 msgid "Revoke"
@@ -2436,7 +2436,7 @@ msgstr "Revocar"
 msgid "Revoke this token? Callers using it will be locked out immediately."
 msgstr "¿Revocar este token? Quien lo use perderá el acceso de inmediato."
 
-#: lib/pepe_web/live/channels_live.ex:862
+#: lib/pepe_web/live/channels_live.ex:873
 #: lib/pepe_web/live/tokens_live.ex:410
 #, elixir-autogen, elixir-format
 msgid "That agent does not exist."
@@ -2447,13 +2447,13 @@ msgstr "Ese agente no existe."
 msgid "Token created. Copy it now, it will not be shown again."
 msgstr "Token creado. Cópialo ahora, no se mostrará de nuevo."
 
-#: lib/pepe_web/live/channels_live.ex:302
+#: lib/pepe_web/live/channels_live.ex:313
 #: lib/pepe_web/live/tokens_live.ex:167
 #, elixir-autogen, elixir-format
 msgid "Unlabeled"
 msgstr "Sin etiqueta"
 
-#: lib/pepe_web/live/channels_live.ex:313
+#: lib/pepe_web/live/channels_live.ex:324
 #: lib/pepe_web/live/tokens_live.ex:353
 #, elixir-autogen, elixir-format
 msgid "no origin set"
@@ -2518,17 +2518,17 @@ msgstr "Uso: /model NOMBRE [session|global]"
 msgid "You don't have permission to change the model here."
 msgstr "No tienes permiso para cambiar el modelo aquí."
 
-#: lib/pepe_web/live/channels_live.ex:206
+#: lib/pepe_web/live/channels_live.ex:217
 #, elixir-autogen, elixir-format
 msgid "+ Widget"
 msgstr "+ Widget"
 
-#: lib/pepe_web/live/channels_live.ex:313
+#: lib/pepe_web/live/channels_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Origin:"
 msgstr "Origen:"
 
-#: lib/pepe_web/live/channels_live.ex:295
+#: lib/pepe_web/live/channels_live.ex:306
 #: lib/pepe_web/live/chat_live.ex:1810
 #, elixir-autogen, elixir-format
 msgid "Widget"
@@ -2539,27 +2539,27 @@ msgstr "Widget"
 msgid "Copy"
 msgstr "Copiar"
 
-#: lib/pepe_web/live/channels_live.ex:350
+#: lib/pepe_web/live/channels_live.ex:361
 #, elixir-autogen, elixir-format
 msgid "+ Add a widget"
 msgstr "+ Agregar un widget"
 
-#: lib/pepe_web/live/channels_live.ex:358
+#: lib/pepe_web/live/channels_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Choose an agent..."
 msgstr "Elige un agente..."
 
-#: lib/pepe_web/live/channels_live.ex:376
+#: lib/pepe_web/live/channels_live.ex:387
 #, elixir-autogen, elixir-format
 msgid "Create widget"
 msgstr "Crear widget"
 
-#: lib/pepe_web/live/channels_live.ex:326
+#: lib/pepe_web/live/channels_live.ex:337
 #, elixir-autogen, elixir-format
 msgid "Embed snippet"
 msgstr "Fragmento para insertar"
 
-#: lib/pepe_web/live/channels_live.ex:863
+#: lib/pepe_web/live/channels_live.ex:874
 #, elixir-autogen, elixir-format
 msgid "Pick an agent for this widget."
 msgstr "Elige un agente para este widget."
@@ -2584,7 +2584,7 @@ msgstr "Todos"
 msgid "This conversation only"
 msgstr "Solo esta conversación"
 
-#: lib/pepe_web/live/channels_live.ex:308
+#: lib/pepe_web/live/channels_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "Manage token"
 msgstr "Administrar token"
@@ -2630,7 +2630,7 @@ msgstr "todos"
 msgid "this conversation only"
 msgstr "solo esta conversación"
 
-#: lib/pepe_web/live/channels_live.ex:369
+#: lib/pepe_web/live/channels_live.ex:380
 #, elixir-autogen, elixir-format
 msgid "Appearance"
 msgstr "Apariencia"
@@ -2704,7 +2704,7 @@ msgstr "Tema"
 msgid "Title"
 msgstr "Título"
 
-#: lib/pepe_web/live/channels_live.ex:217
+#: lib/pepe_web/live/channels_live.ex:228
 #, elixir-autogen, elixir-format
 msgid "Widget created"
 msgstr "Widget creado"
@@ -3350,7 +3350,7 @@ msgstr "Proyecto %{name} actualizado."
 msgid "Project %{old} renamed to %{new}."
 msgstr "Proyecto %{old} renombrado a %{new}."
 
-#: lib/pepe_web/live/channels_live.ex:861
+#: lib/pepe_web/live/channels_live.ex:872
 #: lib/pepe_web/live/tokens_live.ex:409
 #, elixir-autogen, elixir-format
 msgid "That agent is not in the chosen project."
@@ -3362,7 +3362,7 @@ msgstr "Ese agente no está en el proyecto elegido."
 msgid "That project already exists."
 msgstr "Ese proyecto ya existe."
 
-#: lib/pepe_web/live/channels_live.ex:860
+#: lib/pepe_web/live/channels_live.ex:871
 #: lib/pepe_web/live/tokens_live.ex:408
 #, elixir-autogen, elixir-format
 msgid "That project does not exist."
@@ -3437,28 +3437,28 @@ msgid "Error detail"
 msgstr "Detalle del error"
 
 #: lib/pepe_web/live/agents_live.ex:584
-#: lib/pepe_web/live/channels_live.ex:405
-#: lib/pepe_web/live/channels_live.ex:421
+#: lib/pepe_web/live/channels_live.ex:416
+#: lib/pepe_web/live/channels_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Ambient"
 msgstr "Resumido"
 
 #: lib/pepe_web/live/agents_live.ex:583
-#: lib/pepe_web/live/channels_live.ex:404
-#: lib/pepe_web/live/channels_live.ex:418
+#: lib/pepe_web/live/channels_live.ex:415
+#: lib/pepe_web/live/channels_live.ex:429
 #, elixir-autogen, elixir-format
 msgid "Detailed"
 msgstr "Detallado"
 
 #: lib/pepe_web/live/agents_live.ex:585
-#: lib/pepe_web/live/channels_live.ex:406
-#: lib/pepe_web/live/channels_live.ex:424
+#: lib/pepe_web/live/channels_live.ex:417
+#: lib/pepe_web/live/channels_live.ex:435
 #, elixir-autogen, elixir-format
 msgid "Nothing"
 msgstr "Nada"
 
 #: lib/pepe_web/live/agents_live.ex:582
-#: lib/pepe_web/live/channels_live.ex:415
+#: lib/pepe_web/live/channels_live.ex:426
 #, elixir-autogen, elixir-format
 msgid "React"
 msgstr "Reaccionar"
@@ -3473,7 +3473,7 @@ msgstr "(mientras el agente trabaja)"
 msgid "Max steps"
 msgstr "Máx. de pasos"
 
-#: lib/pepe_web/live/channels_live.ex:403
+#: lib/pepe_web/live/channels_live.ex:414
 #, elixir-autogen, elixir-format
 msgid "React (default)"
 msgstr "Reaccionar (predeterminado)"
@@ -3495,22 +3495,22 @@ msgstr "Usar el ajuste del canal"
 msgid "no limit"
 msgstr "sin límite"
 
-#: lib/pepe_web/live/channels_live.ex:470
+#: lib/pepe_web/live/channels_live.ex:481
 #, elixir-autogen, elixir-format
 msgid "Ignore"
 msgstr "Ignorar"
 
-#: lib/pepe_web/live/channels_live.ex:441
+#: lib/pepe_web/live/channels_live.ex:452
 #, elixir-autogen, elixir-format
 msgid "No one is waiting."
 msgstr "No hay nadie esperando."
 
-#: lib/pepe_web/live/channels_live.ex:700
+#: lib/pepe_web/live/channels_live.ex:711
 #, elixir-autogen, elixir-format
 msgid "User added. They can talk to the bot now."
 msgstr "Usuario agregado. Ya puede hablar con el bot."
 
-#: lib/pepe_web/live/channels_live.ex:440
+#: lib/pepe_web/live/channels_live.ex:451
 #, elixir-autogen, elixir-format
 msgid "Waiting for approval"
 msgstr "Esperando aprobación"
@@ -3525,22 +3525,22 @@ msgstr "una skill con contenido que parece inseguro"
 msgid "adds or changes a skill"
 msgstr "agrega o cambia una skill"
 
-#: lib/pepe_web/live/channels_live.ex:715
+#: lib/pepe_web/live/channels_live.ex:726
 #, elixir-autogen, elixir-format
 msgid "Access revoked. They're blocked again."
 msgstr "Acceso revocado. La persona vuelve a estar bloqueada."
 
-#: lib/pepe_web/live/channels_live.ex:478
+#: lib/pepe_web/live/channels_live.ex:489
 #, elixir-autogen, elixir-format
 msgid "Allowed users"
 msgstr "Usuarios permitidos"
 
-#: lib/pepe_web/live/channels_live.ex:479
+#: lib/pepe_web/live/channels_live.ex:490
 #, elixir-autogen, elixir-format
 msgid "No one has been approved yet."
 msgstr "Aún no se ha aprobado a nadie."
 
-#: lib/pepe_web/live/channels_live.ex:495
+#: lib/pepe_web/live/channels_live.ex:506
 #, elixir-autogen, elixir-format
 msgid "Remove this person's access? They'll go back to being blocked."
 msgstr "¿Quitar el acceso a esta persona? Volverá a quedar bloqueada."
@@ -4153,7 +4153,7 @@ msgstr "(integrado)"
 msgid "Default"
 msgstr "Predeterminado"
 
-#: lib/pepe_web/live/channels_live.ex:808
+#: lib/pepe_web/live/channels_live.ex:819
 #, elixir-autogen, elixir-format
 msgid "Couldn't save. The widget may have been removed."
 msgstr "No se pudo guardar. Puede que el widget ya no exista."
@@ -4629,7 +4629,7 @@ msgstr "Búsqueda web"
 msgid "Wednesday"
 msgstr "Miércoles"
 
-#: lib/pepe_web/live/channels_live.ex:412
+#: lib/pepe_web/live/channels_live.ex:423
 #, elixir-autogen, elixir-format
 msgid "What each option does"
 msgstr "Qué hace cada opción"
@@ -4725,8 +4725,8 @@ msgid_plural "every %{count} seconds"
 msgstr[0] "cada %{count} segundo"
 msgstr[1] "cada %{count} segundos"
 
-#: lib/pepe_web/live/channels_live.ex:449
-#: lib/pepe_web/live/channels_live.ex:488
+#: lib/pepe_web/live/channels_live.ex:460
+#: lib/pepe_web/live/channels_live.ex:499
 #, elixir-autogen, elixir-format
 msgid "id %{id}"
 msgstr "id %{id}"
@@ -4776,7 +4776,7 @@ msgstr "sin intervalo definido"
 msgid "notifies on %{channel}"
 msgstr "avisa por %{channel}"
 
-#: lib/pepe_web/live/channels_live.ex:544
+#: lib/pepe_web/live/channels_live.ex:555
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr "o"
@@ -5049,7 +5049,7 @@ msgstr ""
 msgid "Conversation name"
 msgstr "Nombre de la conversación"
 
-#: lib/pepe_web/live/channels_live.ex:251
+#: lib/pepe_web/live/channels_live.ex:262
 #: lib/pepe_web/live/chat_live.ex:238
 #: lib/pepe_web/live/connections_component.ex:88
 #: lib/pepe_web/live/seen_channels_component.ex:81
@@ -5930,7 +5930,7 @@ msgstr ""
 "El agente puede añadir un consejo breve sobre una función relacionada cuando"
 " venga al caso."
 
-#: lib/pepe_web/live/channels_live.ex:548
+#: lib/pepe_web/live/channels_live.ex:559
 #, elixir-autogen, elixir-format
 msgid "The bot shows 👀 while working and answers everyone. You can change both under Edit."
 msgstr ""
@@ -6090,17 +6090,17 @@ msgstr "(Usar el modelo predeterminado)"
 msgid "(What this agent can do)"
 msgstr "(Qué puede hacer este agente)"
 
-#: lib/pepe_web/live/channels_live.ex:521
+#: lib/pepe_web/live/channels_live.ex:532
 #, elixir-autogen, elixir-format
 msgid "(leave blank to keep the current key)"
 msgstr "(déjalo vacío para conservar la clave actual)"
 
-#: lib/pepe_web/live/channels_live.ex:487
+#: lib/pepe_web/live/channels_live.ex:498
 #, elixir-autogen, elixir-format
 msgid "(no name saved)"
 msgstr "(sin nombre guardado)"
 
-#: lib/pepe_web/live/channels_live.ex:522
+#: lib/pepe_web/live/channels_live.ex:533
 #, elixir-autogen, elixir-format
 msgid "(or paste a new key)"
 msgstr "(o pega una clave nueva)"
@@ -6159,7 +6159,7 @@ msgstr ""
 msgid "A hex color code like #ea580c"
 msgstr "Un código de color hexadecimal, como #ea580c"
 
-#: lib/pepe_web/live/channels_live.ex:418
+#: lib/pepe_web/live/channels_live.ex:429
 #, elixir-autogen, elixir-format
 msgid "A live list of every tool the agent uses and why."
 msgstr "Lista en vivo de cada herramienta que usa el agente y por qué."
@@ -6205,7 +6205,7 @@ msgid "A short unique name that becomes part of the webhook URL."
 msgstr ""
 "Un nombre corto y único que pasa a formar parte de la URL del webhook."
 
-#: lib/pepe_web/live/channels_live.ex:361
+#: lib/pepe_web/live/channels_live.ex:372
 #, elixir-autogen, elixir-format
 msgid "A widget talks to one agent, not a whole project."
 msgstr "Un widget habla con un solo agente, no con un proyecto entero."
@@ -6272,7 +6272,7 @@ msgstr ""
 msgid "Agents it can manage"
 msgstr "Agentes que puede gestionar"
 
-#: lib/pepe_web/live/channels_live.ex:364
+#: lib/pepe_web/live/channels_live.ex:375
 #: lib/pepe_web/live/tokens_live.ex:114
 #, elixir-autogen, elixir-format
 msgid "Allowed website"
@@ -6360,7 +6360,7 @@ msgstr ""
 "Aprueba el acceso en el navegador y vuelve. Si no pasa nada, pega abajo la "
 "dirección a la que te llevó."
 
-#: lib/pepe_web/live/channels_live.ex:432
+#: lib/pepe_web/live/channels_live.ex:443
 #, elixir-autogen, elixir-format
 msgid "Approve new people first"
 msgstr "Aprobar primero a las personas nuevas"
@@ -6552,7 +6552,7 @@ msgstr ""
 msgid "Easy vs hard messages"
 msgstr "Mensajes fáciles y difíciles"
 
-#: lib/pepe_web/live/channels_live.ex:306
+#: lib/pepe_web/live/channels_live.ex:317
 #, elixir-autogen, elixir-format
 msgid "Edit look"
 msgstr "Editar aspecto"
@@ -6583,7 +6583,7 @@ msgstr "Todas las herramientas de este agente se ejecutarán sin preguntarte."
 msgid "Everything: also shows your own cost and your margin"
 msgstr "Todo: muestra también tu propio costo y tu margen"
 
-#: lib/pepe_web/live/channels_live.ex:209
+#: lib/pepe_web/live/channels_live.ex:220
 #, elixir-autogen, elixir-format
 msgid "Fill in the details, then paste the Webhook URL into the provider's settings."
 msgstr ""
@@ -6628,7 +6628,7 @@ msgstr "Para otra configuración"
 msgid "Full instructions"
 msgstr "Instrucciones completas"
 
-#: lib/pepe_web/live/channels_live.ex:545
+#: lib/pepe_web/live/channels_live.ex:556
 #, elixir-autogen, elixir-format
 msgid "Get it from @BotFather. Tip: write it as an environment variable like ${MY_BOT_TOKEN} to keep it out of the settings file."
 msgstr ""
@@ -6929,7 +6929,7 @@ msgstr ""
 "Convierte lo que cobra el proveedor en lo que facturas (1.3 = +30%). Vacío "
 "factura el costo exacto."
 
-#: lib/pepe_web/live/channels_live.ex:353
+#: lib/pepe_web/live/channels_live.ex:364
 #, elixir-autogen, elixir-format
 msgid "My website widget"
 msgstr "Mi widget web"
@@ -6976,7 +6976,7 @@ msgstr ""
 "Aún no hay proyectos. Todo está en el espacio Principal. Crea un proyecto "
 "para separar a un cliente o equipo."
 
-#: lib/pepe_web/live/channels_live.ex:424
+#: lib/pepe_web/live/channels_live.ex:435
 #, elixir-autogen, elixir-format
 msgid "No status message, only Telegram's \"typing...\" indicator."
 msgstr "Sin mensaje de estado, solo el indicador \"escribiendo...\" de Telegram."
@@ -7065,7 +7065,7 @@ msgstr ""
 "Activado: un card con responsable y listo empieza solo. Desactivado: alguien"
 " tiene que asumirlo primero."
 
-#: lib/pepe_web/live/channels_live.ex:434
+#: lib/pepe_web/live/channels_live.ex:445
 #, elixir-autogen, elixir-format
 msgid "On: the bot ignores anyone not on the approved list. Off: it answers everyone."
 msgstr ""
@@ -7086,7 +7086,7 @@ msgstr ""
 "Una línea por mensaje recibido. Un mensaje suele necesitar varias llamadas "
 "al modelo."
 
-#: lib/pepe_web/live/channels_live.ex:421
+#: lib/pepe_web/live/channels_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "One line saying what kind of work it is doing, without tool names."
 msgstr ""
@@ -7105,7 +7105,7 @@ msgstr ""
 "Una por línea: nombre|regex|REPLACE_LABEL. Los patrones no válidos se "
 "descartan al guardar."
 
-#: lib/pepe_web/live/channels_live.ex:415
+#: lib/pepe_web/live/channels_live.ex:426
 #, elixir-autogen, elixir-format
 msgid "Only a 👀 on your message while it works. The quietest option."
 msgstr "Solo un 👀 en tu mensaje mientras trabaja. La opción más discreta."
@@ -7141,7 +7141,7 @@ msgstr ""
 "Opcional. Los mensajes fáciles van al modelo de abajo y los difíciles al "
 "modelo propio de este agente."
 
-#: lib/pepe_web/live/channels_live.ex:370
+#: lib/pepe_web/live/channels_live.ex:381
 #, elixir-autogen, elixir-format
 msgid "Optional. Empty fields use the values in the pasted code."
 msgstr "Opcional. Los campos vacíos usan los valores del código pegado."
@@ -7176,7 +7176,7 @@ msgid "Paste this into the provider as the address it sends messages to."
 msgstr ""
 "Pega esto en el proveedor como la dirección a la que envía los mensajes."
 
-#: lib/pepe_web/live/channels_live.ex:227
+#: lib/pepe_web/live/channels_live.ex:238
 #, elixir-autogen, elixir-format
 msgid "Paste this on your website:"
 msgstr "Pega esto en tu sitio web:"
@@ -7309,7 +7309,7 @@ msgstr ""
 "¿Reiniciar el conteo de gasto de %{name} (ahora %{n}) por lo que queda del "
 "mes?"
 
-#: lib/pepe_web/live/channels_live.ex:188
+#: lib/pepe_web/live/channels_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "Restart Telegram"
 msgstr "Reiniciar Telegram"
@@ -7326,7 +7326,7 @@ msgstr ""
 msgid "Same as the board"
 msgstr "Igual que el board"
 
-#: lib/pepe_web/live/channels_live.ex:321
+#: lib/pepe_web/live/channels_live.ex:332
 #, elixir-autogen, elixir-format
 msgid "Save look"
 msgstr "Guardar aspecto"
@@ -7513,7 +7513,7 @@ msgstr ""
 "tu propio equipo o cualquier servicio compatible con OpenAI. Elige un "
 "proveedor y el resto se completa solo."
 
-#: lib/pepe_web/live/channels_live.ex:315
+#: lib/pepe_web/live/channels_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "The agent and website address can't be changed. Create a new widget to use different ones."
 msgstr ""
@@ -7586,7 +7586,7 @@ msgstr ""
 msgid "This is a built-in skill. Saving makes your own copy."
 msgstr "Esta es una skill integrada. Al guardar se crea tu propia copia."
 
-#: lib/pepe_web/live/channels_live.ex:623
+#: lib/pepe_web/live/channels_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "This key is already used by another bot"
 msgstr "Esta clave ya la usa otro bot"
@@ -7616,7 +7616,7 @@ msgstr "Ordenado: %{summary}"
 msgid "Time limit to finish a card (seconds)"
 msgstr "Tiempo límite para terminar un card (segundos)"
 
-#: lib/pepe_web/live/channels_live.ex:523
+#: lib/pepe_web/live/channels_live.ex:534
 #, elixir-autogen, elixir-format
 msgid "Tip: write a reference like ${MY_BOT_TOKEN} so the key stays out of the settings file."
 msgstr ""
@@ -7733,7 +7733,7 @@ msgstr "Esperando tu visto bueno"
 msgid "What the AI really receives, not just the instructions above"
 msgstr "Lo que la IA recibe de verdad, no solo las instrucciones de arriba"
 
-#: lib/pepe_web/live/channels_live.ex:408
+#: lib/pepe_web/live/channels_live.ex:419
 #, elixir-autogen, elixir-format
 msgid "What the bot shows while the agent works. It disappears when the answer arrives."
 msgstr ""
@@ -7781,7 +7781,7 @@ msgstr ""
 "EMAIL_ADDRESS, PHONE_NUMBER, CREDIT_CARD, ...). Vacío encuentra todo lo que "
 "tu Presidio pueda detectar."
 
-#: lib/pepe_web/live/channels_live.ex:401
+#: lib/pepe_web/live/channels_live.ex:412
 #, elixir-autogen, elixir-format
 msgid "While the agent is working"
 msgstr "Mientras el agente trabaja"
@@ -7841,7 +7841,7 @@ msgstr "Tus propios patrones"
 msgid "Your own service that hides personal data"
 msgstr "Tu propio servicio que oculta datos personales"
 
-#: lib/pepe_web/live/channels_live.ex:366
+#: lib/pepe_web/live/channels_live.ex:377
 #, elixir-autogen, elixir-format
 msgid "Your website's address, like https://example.com. Other websites can't use this widget."
 msgstr ""
@@ -7868,7 +7868,7 @@ msgstr "sin separar (se ven los datos de todos los clientes)"
 msgid "paste the address you were sent to, or the code"
 msgstr "pega la dirección a la que te llevó, o el código"
 
-#: lib/pepe_web/live/channels_live.ex:218
+#: lib/pepe_web/live/channels_live.ex:229
 #, elixir-autogen, elixir-format
 msgid "paste this code on your website."
 msgstr "pega este código en tu sitio web."
@@ -8227,17 +8227,17 @@ msgstr "Un mensaje de quien no está en la lista se ignora. Elige entre las pers
 msgid "Anyone"
 msgstr "Cualquiera"
 
-#: lib/pepe_web/live/channels_live.ex:652
+#: lib/pepe_web/live/channels_live.ex:663
 #, elixir-autogen, elixir-format
 msgid "Bot %{name} removed."
 msgstr "Bot %{name} eliminado."
 
-#: lib/pepe_web/live/channels_live.ex:512
+#: lib/pepe_web/live/channels_live.ex:523
 #, elixir-autogen, elixir-format
 msgid "Default: everyone who talks to it"
 msgstr "Por defecto: todos los que le hablan"
 
-#: lib/pepe_web/live/channels_live.ex:391
+#: lib/pepe_web/live/channels_live.ex:402
 #, elixir-autogen, elixir-format
 msgid "How this bot is shown in the dashboard. Its name stays the id."
 msgstr "Cómo se muestra este bot en el panel. Su nombre sigue siendo el id."
@@ -8252,7 +8252,7 @@ msgstr "Cómo se muestra esta conexión en el panel. El slug de arriba sigue sie
 msgid "Nobody has written here yet. Add an id below."
 msgstr "Todavía nadie ha escrito aquí. Añade un id abajo."
 
-#: lib/pepe_web/live/channels_live.ex:390
+#: lib/pepe_web/live/channels_live.ex:401
 #, elixir-autogen, elixir-format
 msgid "Sales bot"
 msgstr "Bot de ventas"
@@ -8262,7 +8262,7 @@ msgstr "Bot de ventas"
 msgid "Support team Slack"
 msgstr "Slack del equipo de soporte"
 
-#: lib/pepe_web/live/channels_live.ex:506
+#: lib/pepe_web/live/channels_live.ex:517
 #, elixir-autogen, elixir-format
 msgid "Who can train this bot"
 msgstr "Quién puede entrenar a este bot"
@@ -8272,7 +8272,7 @@ msgstr "Quién puede entrenar a este bot"
 msgid "Who may message this connection"
 msgstr "Quién puede escribir a esta conexión"
 
-#: lib/pepe_web/live/channels_live.ex:517
+#: lib/pepe_web/live/channels_live.ex:528
 #, elixir-autogen, elixir-format
 msgid "Who the bot learns from, and who may run its operator commands. Pick from the people who have written to it, or add a Telegram user id."
 msgstr "De quién aprende el bot, y quién puede usar sus comandos de operador. Elige entre las personas que ya le escribieron, o añade un id de usuario de Telegram."
@@ -8452,7 +8452,12 @@ msgstr "Pepe no conoce su dirección pública, así que cambia YOUR_HOST por ell
 msgid "Built-in channels (Slack, Discord, Teams, Google Chat) are under Channels."
 msgstr "Los canales incluidos (Slack, Discord, Teams, Google Chat) están en Canales."
 
-#: lib/pepe_web/live/channels_live.ex:184
+#: lib/pepe_web/live/channels_live.ex:189
 #, elixir-autogen, elixir-format
 msgid "Let people chat with your agents in Telegram, Slack, Discord, Teams or Google Chat. Each channel talks to one agent."
 msgstr "Deja que las personas chateen con tus agentes en Telegram, Slack, Discord, Teams o Google Chat. Cada canal habla con un agente."
+
+#: lib/pepe_web/live/channels_live.ex:206
+#, elixir-autogen, elixir-format
+msgid "Your WhatsApp connections are kept, but nothing answers them until the meta plugin is installed:"
+msgstr "Tus conexiones de WhatsApp se conservan, pero nadie las atiende hasta que instales el plugin meta:"

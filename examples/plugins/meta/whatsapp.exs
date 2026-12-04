@@ -73,6 +73,7 @@ defmodule Pepe.Plugins.WhatsApp do
         },
         %{
           "key" => "max_attachment_mb",
+          "required" => false,
           "label" => "Largest attachment (MB)",
           "type" => "text",
           "hint" => "Biggest file it will accept, in MB (default: 20)."

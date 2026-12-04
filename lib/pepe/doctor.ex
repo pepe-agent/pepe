@@ -337,11 +337,14 @@ defmodule Pepe.Doctor do
   defp webhook_checks do
     Enum.flat_map(Config.webhooks(), fn {slug, entry} ->
       case entry["provider"] && Pepe.Webhooks.provider(entry["provider"]) do
-        nil -> [{"channel", slug, {:error, "unknown provider #{inspect(entry["provider"])}"}}]
+        nil -> [{"channel", slug, {:error, unknown_provider(entry["provider"])}}]
         mod -> [webhook_agent_check(slug, entry) | webhook_creds_check(slug, entry, mod)]
       end
     end)
   end
+
+  defp unknown_provider("whatsapp"), do: "WhatsApp now comes from a plugin: pepe plugin install @jhonathas/meta"
+  defp unknown_provider(provider), do: "unknown provider #{inspect(provider)}"
 
   defp webhook_agent_check(slug, entry) do
     if entry["agent"] && Config.get_agent(entry["agent"]) do

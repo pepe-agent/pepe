@@ -80,7 +80,7 @@ O `whatsapp list` mostra cada conexão junto com a URL de retorno dela. As
 outras opções do `whatsapp add` são `--project`, `--trainers`, `--ttl-min`,
 `--ephemeral` e `--commands`, cada uma mapeando para o campo
 correspondente por conexão descrito acima. O painel também adiciona e edita
-conexões do WhatsApp, na mesma seção Channels.
+conexões do WhatsApp em Integrações, onde ficam os canais que vêm de plugins.
 
 ### Do lado da Meta
 
