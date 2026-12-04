@@ -221,7 +221,7 @@ defmodule Pepe.Tools.ManageChannel do
          entry when is_map(entry) <- Config.get_webhook(slug) || {:error, "no webhook connection \"#{slug}\""},
          :ok <- ensure_same_scope(entry["agent"] || "", ctx.agent.name),
          :ok <- ensure_unlocked(entry) do
-      {:ok, Pepe.Webhooks.session_key(entry, resolve_channel(slug, channel))}
+      {:ok, Pepe.Webhooks.session_key(Map.put(entry, "slug", slug), resolve_channel(slug, channel))}
     end
   end
 
@@ -245,7 +245,8 @@ defmodule Pepe.Tools.ManageChannel do
       for {slug, entry} <- Config.webhooks(),
           Project.same_scope?(entry["agent"] || "", ctx.agent.name),
           channel <- SeenChannels.list(slug) do
-        bound = Config.channel_agent(Pepe.Webhooks.session_key(entry, channel.channel)) || "(connection default #{entry["agent"]})"
+        key = Pepe.Webhooks.session_key(Map.put(entry, "slug", slug), channel.channel)
+        bound = Config.channel_agent(key) || "(connection default #{entry["agent"]})"
         "- #{slug} (#{entry["provider"]}) channel #{channel.channel} #{channel.label || channel.name || ""}: #{bound}"
       end
 

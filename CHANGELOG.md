@@ -16,6 +16,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Fixed
 
+- Two connections of one channel bound to the same agent no longer share conversations when their numbers coincide, and files are sent through the connection the conversation came from. In that setup open conversations start afresh once. Agents chosen for single channels are kept.
 - Saving a plugin's Configure form no longer erases values the plugin saved under keys the form does not show. Only the fields the form shows are rewritten.
 - The self-contained binaries for Linux x86 and macOS ARM build again. They were missing from the 0.22.0 and 0.23.0 releases after the build machines changed underneath them. The Docker images were not affected.
 

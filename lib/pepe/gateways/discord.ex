@@ -171,7 +171,7 @@ defmodule Pepe.Gateways.Discord do
         cond do
           not Provider.gateway?(entry) -> {:fatal, "the gateway was turned off for this connection"}
           is_nil(token(entry)) -> {:fatal, "no bot token is configured"}
-          true -> {:ok, entry}
+          true -> {:ok, Map.put(entry, "slug", slug)}
         end
 
       _ ->
