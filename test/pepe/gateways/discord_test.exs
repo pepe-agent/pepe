@@ -311,6 +311,19 @@ defmodule Pepe.Gateways.DiscordTest do
       assert_receive {:posted, "C1", %{"content" => "Hello from the mock!"}, _}, 5_000
     end
 
+    test "the waiver still holds when another connection shares the agent", ctx do
+      {_gateway, socket} = connect(ctx, %{}, %{"mode" => "admin"})
+      agent = Pepe.Config.get_webhook("support")["agent"]
+      Pepe.Config.put_webhook("other", %{"provider" => "discord", "agent" => agent})
+
+      push(socket, channel_message("m1", "<@#{@bot}> /mention off", mention()))
+      assert_receive {:posted, "C1", %{"content" => reply}, _}, 5_000
+      assert reply =~ ~r/mention/i
+
+      push(socket, channel_message("m2", "and now without asking"))
+      assert_receive {:posted, "C1", %{"content" => "Hello from the mock!"}, _}, 5_000
+    end
+
     test "a file dropped in the channel is taken in and the agent still answers", ctx do
       stub(Pepe.Webhooks.Media.Download, :get, fn "https://cdn.discordapp.com/attachments/1/2/notes.txt", _opts ->
         {:ok, "remember the milk"}
