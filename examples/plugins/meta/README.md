@@ -1,12 +1,23 @@
-# Instagram and Messenger channels (example plugin)
+# WhatsApp, Instagram and Messenger channels (example plugin)
 
-Puts a Pepe agent on your Instagram professional account and your Facebook Page: direct messages and comments. One package, two channels: `instagram` and `messenger`. WhatsApp is already built into Pepe.
+Puts a Pepe agent on your Instagram professional account and your Facebook Page: direct messages and comments, and on your WhatsApp number. One package, three channels: `whatsapp`, `instagram` and `messenger`.
 
 ## Install
 
 ```bash
 pepe plugin install @jhonathas/meta
 ```
+
+## WhatsApp
+
+WhatsApp used to be built into Pepe. Existing connections work again as soon as this plugin is installed, with the same settings and Callback URL. A new one:
+
+```bash
+pepe gateway whatsapp add support --agent helpdesk --phone-number-id 123456789012345 \
+  --access-token '${WA_TOKEN}' --app-secret '${WA_APP_SECRET}' --verify-token my-verify-string
+```
+
+The full guide is at https://pepe-agent.com/en/docs/whatsapp/. The sections below are about Instagram and Messenger only: handoff, quiet hours and directives do not apply to WhatsApp.
 
 ## Set up in Meta
 

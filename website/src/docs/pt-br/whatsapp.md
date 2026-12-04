@@ -5,6 +5,14 @@ description: Coloque um agente do Pepe atrás do seu número de WhatsApp, usando
 
 ## WhatsApp
 
+O WhatsApp vem do plugin `meta`. Instale antes de criar uma conexão:
+
+```bash
+pepe plugin install @jhonathas/meta
+```
+
+Se você já tinha uma conexão de WhatsApp, basta instalar o plugin: a conexão, as configurações e a URL de retorno continuam iguais.
+
 O WhatsApp funciona em cima da Cloud API da Meta. A diferença para o
 Telegram é que ali o próprio Pepe vai buscar as mensagens, enquanto no
 WhatsApp é a Meta quem **entrega** cada mensagem recebida a um endereço no
@@ -26,8 +34,7 @@ não existe processo extra nenhum para manter rodando.
 Dá para manter quantas conexões você quiser, cada uma com seu próprio
 agente vinculado, exatamente como se faz com múltiplos bots do Telegram.
 
-Por ser o canal por webhook mais usado, o WhatsApp tem uma linha de comando
-própria. Para adicionar uma conexão:
+Com o plugin instalado, adicione uma conexão pelo terminal:
 
 ```bash
 pepe gateway whatsapp add support \

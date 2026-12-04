@@ -60,7 +60,7 @@ Estes são os canais por webhook que vêm com o Pepe, e o que cada um precisa:
 
 | Canal | Como se liga | Configuração que precisa |
 |---|---|---|
-| **WhatsApp** | Webhook da Meta Cloud API | `phone_number_id`, `access_token`, `app_secret`, `verify_token` |
+| **WhatsApp** (plugin `meta`) | Webhook da Meta Cloud API | `phone_number_id`, `access_token`, `app_secret`, `verify_token` |
 | **Slack** | Webhook da Events API | `bot_token` (`xoxb-`), `signing_secret` |
 | **Discord** | Endpoint de Interactions (comandos de barra), mais uma ligação de gateway opcional para mensagens normais | `public_key`, `application_id`, ou `bot_token` para o gateway |
 | **Microsoft Teams** | Webhook do Bot Framework | `app_id`, `app_password`, `tenant_id` |

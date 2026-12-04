@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **WhatsApp is now a plugin.** If you use it, install the `meta` plugin after updating: `pepe plugin install @jhonathas/meta`. Until then WhatsApp messages are not answered. Your connections, their settings and Callback URLs stay as they are. The package (0.2.0) holds WhatsApp, Instagram and Messenger, translated into the languages Pepe speaks.
+
+
 ### Added
 
 - **Any channel can be set up from the terminal, plugins included.** `pepe gateway CHANNEL add|list|set-agent|remove` builds its options from the fields the channel declares, and `pepe plugin config NAME` shows and changes a plugin's own settings.
