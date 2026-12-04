@@ -16,7 +16,7 @@ pepe plugin install @jhonathas/meta
 4. Subscribe the fields. Instagram: `messages`, `message_echoes`, `comments`. Page: `messages`, `message_echoes`, `feed`. Subscribe the account or Page to the app too.
 5. Publish the app (Live mode).
 
-Permissions. Instagram: `instagram_business_basic`, `instagram_business_manage_messages`, `instagram_business_manage_comments`. Page: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_manage_engagement`.
+Permissions. Instagram: `instagram_business_basic`, `instagram_business_manage_messages`, `instagram_business_manage_comments`. Page: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_show_list`, `pages_read_user_content`, `pages_manage_engagement`.
 
 For accounts you own or manage, Meta's overview says Standard Access is enough, while its webhook page asks Advanced Access for Instagram comment notifications. Test comments on your app before counting on them. Accounts of other people need App Review and business verification.
 

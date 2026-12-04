@@ -180,6 +180,41 @@ defmodule Pepe.MetaPluginTest do
     end
   end
 
+  describe "when something goes wrong" do
+    test "a handoff whose notice fails leaves the agent answering", %{ig: ig, account: account, user: user} do
+      Mimic.stub(Req, :post, fn _url, _opts -> {:ok, %{status: 500, body: %{}}} end)
+
+      assert {:error, _} = ig.deliver(config(), "dm:#{account}:#{user}", "[[META_HANDOFF]]\nmessage: Um momento.")
+      assert {:ok, _} = ig.parse(dm(account, user, %{"text" => "oi"}))
+    end
+
+    test "the rest of a long reply is held once a person answers", %{ig: ig, account: account, user: user} do
+      parent = self()
+
+      Mimic.stub(Req, :post, fn _url, opts ->
+        send(parent, {:part, opts[:json]})
+        ig.respond(config(), echo(account, user, "Deixa comigo"), %{})
+        {:ok, %{status: 200}}
+      end)
+
+      assert :ok = ig.deliver(config(), "dm:#{account}:#{user}", String.duplicate("palavra ", 400))
+      assert_received {:part, _}
+      refute_received {:part, _}
+    end
+
+    test "the same words typed by a person to another customer still count", %{ig: ig, account: account, user: user} do
+      assert :ok = ig.deliver(config(), "dm:#{account}:#{user}", "Olá")
+      ig.respond(config(), echo(account, "other#{user}", "Olá"), %{})
+
+      assert :ignore = ig.parse(dm(account, "other#{user}", %{"text" => "oi"}))
+    end
+
+    test "an oversized character does not hang the delivery", %{ig: ig, account: account, user: user} do
+      assert :ok = ig.deliver(config(), "dm:#{account}:#{user}", "a" <> String.duplicate("\u0301", 800))
+      assert Enum.all?(sent(), fn {_, %{"message" => %{"text" => part}}} -> byte_size(part) <= 1000 end)
+    end
+  end
+
   describe "comments" do
     test "are acknowledged without waking the agent unless turned on", %{ig: ig, account: account, user: user} do
       assert {:reply, 200, _, _} = ig.respond(config(), ig_comment(account, user), %{})

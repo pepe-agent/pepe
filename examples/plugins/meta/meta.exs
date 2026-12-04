@@ -35,6 +35,9 @@ defmodule Pepe.Plugins.Meta do
   # How long a message the agent sent is remembered, so its echo is not read as a person's.
   @sent_ttl 15 * 60
 
+  # A private reply to a comment goes out before its recipient is known.
+  @unknown_ttl 60
+
   # Meta allows one private reply per comment, within seven days of it.
   @private_ttl 7 * 24 * 60 * 60
 
@@ -107,7 +110,7 @@ defmodule Pepe.Plugins.Meta do
 
   defp note_people(config, %{"id" => account} = entry) do
     for %{"message" => %{"is_echo" => true} = message, "recipient" => %{"id" => user}} <- List.wrap(entry["messaging"]),
-        not ours?(account, message["text"]) do
+        not ours?(account, to_string(user), message) do
       pause(config, account, user)
     end
   end
@@ -255,12 +258,12 @@ defmodule Pepe.Plugins.Meta do
         :ok
 
       fields = actions[:handoff] ->
-        sent = send_text(api, account, %{"id" => user}, join(reply, fields["message"]))
-        hand_over(api, config, account, user, fields)
-        sent
+        # A customer who was never told is not left waiting in silence.
+        with :ok <- send_text(api, account, user, join(reply, fields["message"])),
+             do: hand_over(api, config, account, user, fields)
 
       true ->
-        send_text(api, account, %{"id" => user}, join(reply, actions[:private] && actions.private["message"]))
+        send_text(api, account, user, join(reply, actions[:private] && actions.private["message"]))
     end
   end
 
@@ -284,7 +287,7 @@ defmodule Pepe.Plugins.Meta do
           :ok
       end
 
-    if handoff && !actions[:skip], do: hand_over(api, config, account, user, handoff)
+    if handoff && !actions[:skip] && result == :ok, do: hand_over(api, config, account, user, handoff)
     result
   end
 
@@ -295,10 +298,7 @@ defmodule Pepe.Plugins.Meta do
 
   defp reply_publicly(_api, _account, _comment, nil), do: :ok
 
-  defp reply_publicly(api, account, comment, text) do
-    remember(account, text)
-    done(post(api, "/#{comment}/#{api.replies}", %{"message" => text}))
-  end
+  defp reply_publicly(api, _account, comment, text), do: done(post(api, "/#{comment}/#{api.replies}", %{"message" => text}))
 
   defp reply_privately(_api, _account, _comment, nil), do: :ok
 
@@ -316,22 +316,51 @@ defmodule Pepe.Plugins.Meta do
     end
   end
 
-  defp send_text(_api, _account, _recipient, nil), do: :ok
+  defp send_text(_api, _account, _user, nil), do: :ok
 
-  defp send_text(api, account, recipient, text) do
-    Enum.reduce_while(chunks(text), :ok, fn part, :ok ->
-      case send_one(api, account, recipient, part) do
-        :ok -> {:cont, :ok}
-        error -> {:halt, error}
-      end
-    end)
+  defp send_text(api, account, user, text) do
+    Enum.reduce_while(chunks(text), :ok, fn part, :ok -> send_part(api, account, user, part) end)
   end
 
+  # Looked at before each part: a person may answer while an earlier one is on its way.
+  defp send_part(api, account, user, part) do
+    if paused?(account, user),
+      do: {:halt, :ok},
+      else: step(send_one(api, account, %{"id" => user}, part))
+  end
+
+  defp step(:ok), do: {:cont, :ok}
+  defp step(error), do: {:halt, error}
+
+  # Remembered before sending, since the echo can arrive before the answer to the request, and
+  # forgotten if nothing went out. A private reply names a comment, not a person, so for the
+  # moment it takes, its text counts for anybody; the answer then says who got it.
   defp send_one(api, account, recipient, text) do
-    # Remembered before sending: the echo can arrive before the answer to the request.
-    remember(account, text)
+    user = recipient["id"]
+    key = sent_key(account, user || :anybody, text)
+    Pepe.Store.put(:meta_sent, key, true, ttl: if(user, do: @sent_ttl, else: @unknown_ttl))
     body = Map.merge(api.extra, %{"recipient" => recipient, "message" => %{"text" => text}})
-    done(post(api, "/me/messages", body))
+
+    case post(api, "/me/messages", body) do
+      {:ok, reply} ->
+        confirm(account, user, text, reply)
+
+      error ->
+        Pepe.Store.delete(:meta_sent, key)
+        error
+    end
+  end
+
+  defp confirm(account, user, text, reply) do
+    reply = if is_map(reply), do: reply, else: %{}
+    if mid = reply["message_id"], do: Pepe.Store.put(:meta_sent, {account, :mid, mid}, true, ttl: @sent_ttl)
+
+    if is_nil(user) and reply["recipient_id"] do
+      Pepe.Store.put(:meta_sent, sent_key(account, to_string(reply["recipient_id"]), text), true, ttl: @sent_ttl)
+      Pepe.Store.delete(:meta_sent, sent_key(account, :anybody, text))
+    end
+
+    :ok
   end
 
   def typing(api, config, "dm:" <> rest, state) do
@@ -355,7 +384,7 @@ defmodule Pepe.Plugins.Meta do
 
   defp post(api, path, body) do
     case Req.post(api.graph <> path, auth: {:bearer, api.token}, json: body, receive_timeout: 15_000) do
-      {:ok, %{status: status}} when status in 200..299 -> {:ok, status}
+      {:ok, %{status: status} = reply} when status in 200..299 -> {:ok, Map.get(reply, :body)}
       {:ok, %{status: status} = reply} -> {:error, {:http, status, Map.get(reply, :body)}}
       {:error, reason} -> {:error, reason}
     end
@@ -385,6 +414,15 @@ defmodule Pepe.Plugins.Meta do
   defp take(text, limit, taken \\ "") do
     case String.next_grapheme(text) do
       {grapheme, rest} when byte_size(taken) + byte_size(grapheme) <= limit -> take(rest, limit, taken <> grapheme)
+      # One grapheme longer than a whole message is cut between its code points.
+      {grapheme, _} when taken == "" and byte_size(grapheme) > limit -> take_points(text, limit, "")
+      _ -> {taken, text}
+    end
+  end
+
+  defp take_points(text, limit, taken) do
+    case String.next_codepoint(text) do
+      {point, rest} when byte_size(taken) + byte_size(point) <= limit -> take_points(rest, limit, taken <> point)
       _ -> {taken, text}
     end
   end
@@ -432,12 +470,17 @@ defmodule Pepe.Plugins.Meta do
 
   # --- memory --------------------------------------------------------------------------
 
-  defp remember(account, text), do: Pepe.Store.put(:meta_sent, {account, digest(text)}, true, ttl: @sent_ttl)
+  defp ours?(account, user, message) do
+    account = to_string(account)
+    text = message["text"]
 
-  defp ours?(account, text) when is_binary(text), do: Pepe.Store.get(:meta_sent, {to_string(account), digest(text)}) == true
-  defp ours?(_account, _text), do: false
+    known?({account, :mid, message["mid"]}) or
+      (is_binary(text) and (known?(sent_key(account, user, text)) or known?(sent_key(account, :anybody, text))))
+  end
 
-  defp digest(text), do: :crypto.hash(:sha256, String.trim(text))
+  defp known?(key), do: Pepe.Store.get(:meta_sent, key) == true
+
+  defp sent_key(account, user, text), do: {account, user, :crypto.hash(:sha256, String.trim(text))}
 
   defp pause(config, account, user),
     do: Pepe.Store.put(:meta_paused, {to_string(account), to_string(user)}, true, ttl: pause_hours(config) * 60 * 60)

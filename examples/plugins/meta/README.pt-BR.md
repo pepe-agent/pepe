@@ -16,7 +16,7 @@ pepe plugin install @jhonathas/meta
 4. Assine os campos. Instagram: `messages`, `message_echoes`, `comments`. Página: `messages`, `message_echoes`, `feed`. Inscreva também a conta ou a Página no app.
 5. Publique o app (modo Live).
 
-Permissões. Instagram: `instagram_business_basic`, `instagram_business_manage_messages`, `instagram_business_manage_comments`. Página: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_manage_engagement`.
+Permissões. Instagram: `instagram_business_basic`, `instagram_business_manage_messages`, `instagram_business_manage_comments`. Página: `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`, `pages_show_list`, `pages_read_user_content`, `pages_manage_engagement`.
 
 Para contas que são suas ou que você administra, a visão geral da Meta diz que o acesso Standard basta, mas a página de webhooks pede acesso Advanced para as notificações de comentário do Instagram. Teste os comentários no seu app antes de contar com eles. Contas de outras pessoas exigem a revisão do app e a verificação da empresa.
 
