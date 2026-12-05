@@ -23,9 +23,14 @@ defmodule PepeWeb.PluginAccountsPicker do
   end
 
   @doc """
-  The agent's grants after a form change. Only the plugins the form showed are rewritten.
+  What the form shows after a change, before saving. Every shown plugin keeps its list as
+  checked, "only the default" included: dropping it here would hide the boxes of a plugin with
+  no named account, and the choice with them.
   """
-  def merge(grants, params) when is_map(params), do: Enum.reduce(params, grants || %{}, &put_checked/2)
+  def merge(grants, params) when is_map(params) do
+    Enum.reduce(params, grants || %{}, fn {plugin, values}, acc -> Map.put(acc, plugin, checked(values)) end)
+  end
+
   def merge(grants, _params), do: grants || %{}
 
   @doc """
@@ -49,9 +54,11 @@ defmodule PepeWeb.PluginAccountsPicker do
   defp same?(a, b) when is_list(a) and is_list(b), do: Enum.sort(a) == Enum.sort(b)
   defp same?(a, b), do: a == b
 
-  defp put_checked({plugin, values}, grants) do
+  defp put_checked({plugin, values}, grants), do: Accounts.write_grant(grants, plugin, checked(values))
+
+  defp checked(values) do
     list = values |> List.wrap() |> Enum.reject(&(&1 == ""))
-    Accounts.write_grant(grants, plugin, if("*" in list, do: ["*"], else: list))
+    if "*" in list, do: ["*"], else: list
   end
 
   attr :grants, :map, required: true

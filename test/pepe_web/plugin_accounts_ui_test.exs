@@ -79,7 +79,11 @@ defmodule PepeWeb.PluginAccountsUiTest do
     {:ok, view, _html} = live(conn(), "/agents")
     render_click(view, "agent_edit", %{"name" => "assistant"})
 
-    view |> form("#agent-form", %{"plugin_accounts" => %{"google" => ["", "default"]}}) |> render_submit()
+    # The boxes stay on screen after the change, so what is checked is what Save posts.
+    html = view |> form("#agent-form", %{"plugin_accounts" => %{"google" => ["", "default"]}}) |> render_change()
+    assert html =~ "agent-accounts-google"
+
+    view |> form("#agent-form") |> render_submit()
     assert Config.get_agent("assistant").plugin_accounts == %{}
   end
 
