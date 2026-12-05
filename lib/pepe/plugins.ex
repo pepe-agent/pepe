@@ -235,6 +235,21 @@ defmodule Pepe.Plugins do
     :ok
   end
 
+  # Named accounts of a plugin (a mailbox per area, say) and which agents may use them: see
+  # `Pepe.Plugins.Accounts`. These are the calls a plugin's own code makes.
+
+  @doc "The accounts of a plugin the agent of this turn may use. See `Pepe.Plugins.Accounts`."
+  defdelegate allowed_accounts(name, ctx), to: Pepe.Plugins.Accounts, as: :allowed
+
+  @doc "The account a tool call should act on, given what the model asked for."
+  defdelegate resolve_account(name, requested, ctx), to: Pepe.Plugins.Accounts, as: :resolve
+
+  @doc "One setting of one account. The default account reads like `config/3`."
+  defdelegate account_config(name, account, key, default \\ nil), to: Pepe.Plugins.Accounts, as: :config
+
+  @doc "The `account` property for a tool's parameters, or `nil` when there is nothing to choose."
+  defdelegate account_parameter(name, ctx), to: Pepe.Plugins.Accounts, as: :parameter
+
   @doc """
   A servable static asset package: a directory (user-installed under `dir()`, or a
   first-party one bundled under `priv/builtin_plugins/`, user wins on a name collision -

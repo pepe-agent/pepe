@@ -41,6 +41,57 @@ defmodule Pepe.GooglePluginTest do
     end
   end
 
+  test "an agent acts on the mailbox it was given, with that mailbox's own token" do
+    :ok = Pepe.Plugins.Accounts.put("google", "sales", %{"refresh_token" => "sales-refresh"})
+    Pepe.Config.put_agent(%Pepe.Config.Agent{name: "seller", tools: ["gmail_send"]})
+    Pepe.Config.allow_account("seller", "google", "sales")
+    ctx = %{agent: Pepe.Config.get_agent("seller")}
+    parent = self()
+
+    Mimic.stub(Req, :post, fn
+      @token_url, opts ->
+        send(parent, {:refreshed, opts[:form]["refresh_token"]})
+        {:ok, %{status: 200, body: %{"access_token" => "tok"}}}
+
+      _url, _opts ->
+        {:ok, %{status: 200, body: %{"id" => "sent"}}}
+    end)
+
+    args = %{"to" => "a@x.com", "subject" => "s", "body" => "b"}
+
+    assert {:ok, _} = Pepe.Plugins.GmailSend.run(Map.put(args, "account", "sales"), ctx)
+    assert_received {:refreshed, "sales-refresh"}
+
+    assert {:ok, _} = Pepe.Plugins.GmailSend.run(args, ctx)
+    assert_received {:refreshed, "refresh"}
+
+    assert [%{"function" => %{"parameters" => %{"properties" => %{"account" => %{"enum" => ["default", "sales"]}}}}}] =
+             Pepe.Tools.specs(["gmail_send"], ctx)
+  end
+
+  test "an account an agent was not given is refused before anything is asked of Google" do
+    :ok = Pepe.Plugins.Accounts.put("google", "sales", %{"refresh_token" => "sales-refresh"})
+    Mimic.reject(&Req.post/2)
+
+    args = %{"to" => "a@x.com", "subject" => "s", "body" => "b", "account" => "sales"}
+    assert {:error, message} = Pepe.Plugins.GmailSend.run(args, %{})
+    assert message =~ "no google account"
+
+    [spec] = Pepe.Tools.specs(["gmail_send"], %{})
+    refute Map.has_key?(spec["function"]["parameters"]["properties"], "account")
+  end
+
+  test "an account without its own refresh token never falls back to the default mailbox" do
+    :ok = Pepe.Plugins.Accounts.put("google", "half", %{"client_id" => "other"})
+    Pepe.Config.put_agent(%Pepe.Config.Agent{name: "seller", tools: ["gmail_send"]})
+    Pepe.Config.allow_account("seller", "google", "half")
+    Mimic.reject(&Req.post/2)
+
+    args = %{"to" => "a@x.com", "subject" => "s", "body" => "b", "account" => "half"}
+    assert {:error, message} = Pepe.Plugins.GmailSend.run(args, %{agent: Pepe.Config.get_agent("seller")})
+    assert message =~ "incomplete"
+  end
+
   test "tools that return text a stranger wrote say so" do
     for tool <- ~w(gcal_upcoming gmail_search gmail_read) do
       assert Pepe.Tools.outside_content?(tool)

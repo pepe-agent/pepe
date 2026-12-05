@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Several accounts for one plugin, chosen per agent.** A plugin can keep named accounts next to its settings (`pepe plugin account NAME set|allow|deny`, the plugin's Configure dialog, the agent's Access tab). An agent uses only the default one until it is given others, and what makes an account different is never borrowed from the default.
+- **The Google Workspace plugin (0.3.0) works with several mailboxes.** Each has its own refresh token, its tools take an `account` when the agent has more than one, and `gmail_claim` leases are kept per account.
+
 ## [0.24.0] - 2026-12-04
 
 ### Changed

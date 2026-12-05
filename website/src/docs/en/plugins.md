@@ -576,14 +576,14 @@ declares the settings it needs. From the bundled Google example:
 ```json
 {
   "name": "google",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
   "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],
   "config": [
     {"key": "client_id", "label": "OAuth client ID", "type": "text", "hint": "...apps.googleusercontent.com"},
     {"key": "client_secret", "label": "OAuth client secret", "type": "secret"},
-    {"key": "refresh_token", "label": "Refresh token", "type": "secret", "hint": "minted once from the consent flow"}
+    {"key": "refresh_token", "label": "Refresh token", "type": "secret", "per_account": true, "hint": "minted once from the consent flow"}
   ]
 }
 ```
@@ -650,6 +650,49 @@ Brazilian Portuguese before falling back to English. Leave what the model reads
 (a tool's description, its error messages) in English; it costs fewer tokens and
 the agent answers in the conversation's language anyway. `Pepe.Plugins.locale/0`
 gives the language itself, for a plugin that wants to decide on its own.
+
+## Several accounts for one plugin
+
+One company, several mailboxes: sales, support, finance. A plugin that supports it keeps its Configure form as the **default** account and takes named ones next to it. The Google Workspace plugin (0.3.0) does.
+
+```bash
+pepe plugin account google set sales --refresh-token '${GOOGLE_REFRESH_SALES}'
+pepe plugin account google set support --refresh-token '${GOOGLE_REFRESH_SUPPORT}'
+pepe plugin account google allow sales seller      # seller: the default one and sales
+pepe plugin account google deny default seller     # seller: only sales
+pepe plugin account google list
+```
+
+On the dashboard, accounts are added in the plugin's Configure dialog and checked on each agent, under Access.
+
+- An agent nobody gave anything uses the default account only, so nothing changes until you grant one.
+- An agent with several accounts gets an `account` option on the plugin's tools. With one, it just uses it.
+- What makes an account different (for Google, the refresh token) is never borrowed from the default one: an incomplete account fails instead of acting on the wrong mailbox. The rest, such as the OAuth client, is shared unless the account sets its own.
+- `*` gives an agent every account, including ones added later.
+- Pre-approving a tool (`auto_approve`) covers it on every account the agent has.
+- An agent that manages others can pass on only accounts it may use itself (`manage_agent`, "google:sales").
+
+For a plugin of your own, mark in the manifest the fields each account must have for itself, ask which account a call is about, and add the option to the tool's parameters:
+
+```json
+{"key": "refresh_token", "label": "Refresh token", "type": "secret", "per_account": true}
+```
+
+```elixir
+def spec(ctx) do
+  case Pepe.Plugins.account_parameter("myplugin", ctx) do
+    nil -> spec()
+    account -> put_in(spec(), ["function", "parameters", "properties", "account"], account)
+  end
+end
+
+def run(args, ctx) do
+  with {:ok, account} <- Pepe.Plugins.resolve_account("myplugin", args["account"], ctx) do
+    token = Pepe.Plugins.account_config("myplugin", account, "refresh_token")
+    # ...
+  end
+end
+```
 
 ## Example: the Google Workspace tool plugin
 
@@ -718,11 +761,11 @@ defmodule Pepe.Plugins.GCalUpcoming do
   end
 
   @impl true
-  def run(args, _ctx) do
+  def run(args, ctx) do
     max = args["max"] || 10
     now = DateTime.utc_now() |> DateTime.to_iso8601()
 
-    API.with_token(fn token ->
+    API.with_token(args, ctx, fn token ->
       params = [maxResults: max, orderBy: "startTime", singleEvents: true, timeMin: now]
 
       case API.get("https://www.googleapis.com/calendar/v3/calendars/primary/events", token, params) do

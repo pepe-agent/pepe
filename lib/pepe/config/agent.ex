@@ -38,6 +38,10 @@ defmodule Pepe.Config.Agent do
             # own `default_slots` -> the installation-wide `slots` config -> the builtin.
             # Empty = no override, inherit like every agent did before this existed.
             slots: %{},
+            # Which accounts of a plugin this agent may use, by plugin name:
+            # `%{"google" => ["default", "sales"]}`, with `"*"` for all of them. A plugin with
+            # no entry means the default account only. See `Pepe.Plugins.Accounts`.
+            plugin_accounts: %{},
             # Tool-call rounds a task may take. `nil` (the default) imposes no task budget: an
             # agent runs until it is done, with `Pepe.Agent.LoopGuard` stopping a genuine spin
             # and a high backstop ceiling catching a runaway. Set a number to cap it deliberately.
@@ -206,6 +210,19 @@ defmodule Pepe.Config.Agent do
   @spec default_prompt() :: String.t()
   def default_prompt, do: @default_prompt
 
+  # A hand-edited config.json can carry anything where a map belongs.
+  defp map_or_empty(map) when is_map(map), do: map
+  defp map_or_empty(_other), do: %{}
+
+  # Which accounts an agent may use fails closed: an entry that cannot be read means no account,
+  # never "nothing listed", which would be the default one.
+  defp grants(nil), do: %{}
+
+  defp grants(map) when is_map(map),
+    do: Map.new(map, fn {plugin, list} -> {plugin, if(is_list(list), do: Enum.filter(list, &is_binary/1), else: [])} end)
+
+  defp grants(_unreadable), do: %{Pepe.Plugins.Accounts.unreadable() => []}
+
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
@@ -226,7 +243,8 @@ defmodule Pepe.Config.Agent do
       # Preserve nil (the "itself only" default) vs [] (nobody) - don't coalesce.
       can_manage: map["can_manage"],
       hooks: map["hooks"] || [],
-      slots: (is_map(map["slots"]) && map["slots"]) || %{},
+      slots: map_or_empty(map["slots"]),
+      plugin_accounts: grants(map["plugin_accounts"]),
       max_iterations: map["max_iterations"],
       tool_progress: map["tool_progress"],
       temperature: map["temperature"],

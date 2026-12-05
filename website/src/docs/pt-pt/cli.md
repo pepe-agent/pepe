@@ -235,6 +235,7 @@ pepe mcp add NOME --url URL --header "K: V"        # um servidor de ferramentas 
 pepe mcp list | tools NOME | remove NOME           # inspeciona e gere
 pepe mcp login|logout NOME                         # inicia sessão num servidor de ferramentas remoto
 pepe plugin list | install | scan | remove         # ferramentas e canais adicionais
+pepe plugin config NOME | account NOME        # definições de um plugin, e várias contas nele
 pepe plugin route list | enable NOME | disable NOME  # o endpoint web próprio de um plugin
 pepe skill list | search | install | update | remove | audit | tap  # marketplace de skills
 pepe db add | list | remove              # permite que um agente consulte uma base de dados externa

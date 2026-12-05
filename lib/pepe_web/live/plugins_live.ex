@@ -121,8 +121,9 @@ defmodule PepeWeb.PluginsLive do
       <div :if={@settings_name} class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
         <div class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-zinc-800 bg-zinc-950" phx-click-away="settings_cancel">
           <div class="border-b border-zinc-800 px-4 py-4 text-lg sm:px-6 font-semibold">{gettext("Configure %{name}", name: @settings_name)}</div>
-          <form phx-submit="settings_save" class="flex min-h-0 flex-1 flex-col">
-            <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+          <div class="min-h-0 flex-1 overflow-y-auto">
+          <form id="plugin-settings" phx-submit="settings_save">
+            <div class="space-y-4 px-4 py-4 sm:px-6">
               <div :for={f <- @settings_schema}>
                 <label class={lbl()}>{f["label"]}</label>
                 <select :if={f["type"] == "select"} name={"cfg[" <> f["key"] <> "]"} class={fld()}>
@@ -139,6 +140,9 @@ defmodule PepeWeb.PluginsLive do
               <button type="button" phx-click="settings_cancel" class={btn_ghost()}>{gettext("Cancel")}</button>
             </div>
           </form>
+          <.live_component :if={Pepe.Plugins.Accounts.supported?(@settings_name)} module={PepeWeb.PluginAccountsComponent}
+            id={"plugin-accounts-#{@settings_name}"} plugin={@settings_name} />
+          </div>
         </div>
       </div>
     </div>

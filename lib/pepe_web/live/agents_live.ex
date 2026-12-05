@@ -61,7 +61,10 @@ defmodule PepeWeb.AgentsLive do
           {edit, nil}
 
         %{data: %{"edit" => saved} = data, updated_at: at} ->
-          {restore(edit, saved), %{at: at, stale?: data["base"] != live}}
+          stale? = data["base"] != live
+          # An old draft must not give back an account that was taken away since.
+          saved = if stale? and is_map(saved), do: Map.delete(saved, "plugin_accounts"), else: saved
+          {restore(edit, saved), %{at: at, stale?: stale?}}
 
         _ ->
           {edit, nil}
@@ -522,6 +525,7 @@ defmodule PepeWeb.AgentsLive do
 
             <div class={tab_cls(@agent_tab, "access")} id="agent-tab-access" role="tabpanel">
             <.form_section id="agent-section-access" title={gettext("Access")}>
+              <PepeWeb.PluginAccountsPicker.picker grants={Map.get(@edit_agent, :plugin_accounts, %{})} />
               <div>
                 <label class={lbl()}>{gettext("Can message other agents")}</label>
                 <p class={hlp()}>{gettext("Choose which agents this one can send messages to. If none, it can't contact any.")}</p>
@@ -979,6 +983,7 @@ defmodule PepeWeb.AgentsLive do
         auto_approve: form_auto_approve(params),
         hooks: Map.get(params, "hooks", []),
         slots: parse_slots(params["slots"]),
+        plugin_accounts: PepeWeb.PluginAccountsPicker.merge(existing.plugin_accounts, params["plugin_accounts"]),
         max_iterations: parse_iterations(params["max_iterations"]),
         tool_progress: blank(params["tool_progress"]),
         fallbacks: edit_agent[:fallbacks],
@@ -1037,6 +1042,7 @@ defmodule PepeWeb.AgentsLive do
       manage_list: [],
       hooks: [],
       slots: %{},
+      plugin_accounts: %{},
       fallbacks: nil,
       triage_model: nil,
       simple_model: nil,
@@ -1084,6 +1090,7 @@ defmodule PepeWeb.AgentsLive do
         utility_model: blank(params["utility_model"])
     }
     |> Map.merge(switches_from_params(params))
+    |> Map.put(:plugin_accounts, PepeWeb.PluginAccountsPicker.merge(Map.get(edit, :plugin_accounts), params["plugin_accounts"]))
   end
 
   # The auto-approve grid, as the backend still wants it: the literal "*" for "never ask",

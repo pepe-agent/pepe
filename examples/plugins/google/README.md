@@ -29,6 +29,18 @@ A reply that says "not interested" or "remove me" is not spam. Keep it out of `g
 
 It is a lease, not a guarantee of doing something only once. A run that stops after sending but before `done` leaves the email free to be claimed again, so whatever acts on it should be safe to repeat, or check what was already sent first. `gmail_reply` does that check on its own and refuses to answer an email that already has a reply.
 
+## Several mailboxes
+
+The settings under Configure are the default account. Add named ones and choose which agents use each (needs a Pepe with named plugin accounts):
+
+```bash
+pepe plugin account google set sales --refresh-token '${GOOGLE_REFRESH_SALES}'
+pepe plugin account google allow sales seller
+pepe plugin account google deny default seller
+```
+
+An agent nobody gave anything uses the default account only. A named account needs its own refresh token (run the consent flow signed in to that mailbox) and shares the OAuth client. With several accounts, the tools take an `account`; use the same one a message id came from. `gmail_claim` leases are kept per account.
+
 ## Install
 
 ```bash

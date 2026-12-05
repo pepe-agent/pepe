@@ -419,14 +419,14 @@ El `manifest.json` de un paquete lo identifica, lo describe y, lo más útil de 
 ```json
 {
   "name": "google",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
   "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
   "files": ["google.exs"],
   "config": [
     {"key": "client_id", "label": "OAuth client ID", "type": "text", "hint": "...apps.googleusercontent.com"},
     {"key": "client_secret", "label": "OAuth client secret", "type": "secret"},
-    {"key": "refresh_token", "label": "Refresh token", "type": "secret", "hint": "minted once from the consent flow"}
+    {"key": "refresh_token", "label": "Refresh token", "type": "secret", "per_account": true, "hint": "minted once from the consent flow"}
   ]
 }
 ```
@@ -471,6 +471,49 @@ Pepe.Plugins.text("myplugin", "connected", "Account connected")
 ```
 
 Lo que no esté traducido se muestra en inglés: un idioma que falta, una clave que falta o un texto vacío nunca son un error. El portugués de Portugal toma prestado del portugués de Brasil antes de caer en el inglés. Deja en inglés lo que lee el modelo (la descripción de una herramienta, sus mensajes de error): gasta menos tokens y el agente responde igualmente en el idioma de la conversación. `Pepe.Plugins.locale/0` devuelve el idioma en sí, para un plugin que prefiera decidir por su cuenta.
+
+## Varias cuentas en un plugin
+
+Una empresa, varios buzones: ventas, soporte, finanzas. Un plugin preparado para ello trata el formulario de Configurar como la cuenta **predeterminada** y admite otras, cada una con su nombre. El plugin Google Workspace (0.3.0) lo hace.
+
+```bash
+pepe plugin account google set ventas --refresh-token '${GOOGLE_REFRESH_VENTAS}'
+pepe plugin account google set soporte --refresh-token '${GOOGLE_REFRESH_SOPORTE}'
+pepe plugin account google allow ventas vendedor     # vendedor: la predeterminada y ventas
+pepe plugin account google deny default vendedor     # vendedor: solo ventas
+pepe plugin account google list
+```
+
+En el panel, las cuentas se crean en el diálogo Configurar del plugin y se marcan en cada agente, en la pestaña de acceso.
+
+- Un agente al que no se le ha dado nada usa solo la cuenta predeterminada: nada cambia hasta que concedas alguna.
+- Con más de una cuenta, las herramientas del plugin reciben la opción `account`. Con una sola, el agente usa esa.
+- Lo que distingue una cuenta (en Google, el refresh token) nunca se toma de la predeterminada: una cuenta incompleta falla en lugar de actuar en el buzón equivocado. Lo demás, como el cliente OAuth, se comparte salvo que la cuenta tenga el suyo.
+- `*` da acceso a todas las cuentas, incluidas las que se añadan después.
+- Preaprobar una herramienta (`auto_approve`) vale para todas las cuentas que tenga el agente.
+- Un agente que administra a otros solo puede pasar cuentas que él mismo puede usar (`manage_agent`, "google:ventas").
+
+En tu propio plugin, marca en el manifiesto los campos que cada cuenta debe tener, pregunta de qué cuenta es la llamada y añade la opción a los parámetros de la herramienta:
+
+```json
+{"key": "refresh_token", "label": "Refresh token", "type": "secret", "per_account": true}
+```
+
+```elixir
+def spec(ctx) do
+  case Pepe.Plugins.account_parameter("myplugin", ctx) do
+    nil -> spec()
+    account -> put_in(spec(), ["function", "parameters", "properties", "account"], account)
+  end
+end
+
+def run(args, ctx) do
+  with {:ok, account} <- Pepe.Plugins.resolve_account("myplugin", args["account"], ctx) do
+    token = Pepe.Plugins.account_config("myplugin", account, "refresh_token")
+    # ...
+  end
+end
+```
 
 ## Ejemplo: el plugin de herramientas de Google Workspace
 
@@ -534,11 +577,11 @@ defmodule Pepe.Plugins.GCalUpcoming do
   end
 
   @impl true
-  def run(args, _ctx) do
+  def run(args, ctx) do
     max = args["max"] || 10
     now = DateTime.utc_now() |> DateTime.to_iso8601()
 
-    API.with_token(fn token ->
+    API.with_token(args, ctx, fn token ->
       params = [maxResults: max, orderBy: "startTime", singleEvents: true, timeMin: now]
 
       case API.get("https://www.googleapis.com/calendar/v3/calendars/primary/events", token, params) do

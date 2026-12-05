@@ -1404,9 +1404,26 @@ defmodule Pepe.Config do
       |> Map.put("default_agent", descope_name(meta["default_agent"], co))
       |> Map.put("default_model", descope_name(meta["default_model"], co))
       |> put_root_billing(meta)
+      |> keep_granted_accounts(agents)
 
     {new, shared}
   end
+
+  # A plugin's settings are install-wide and ride along, but a named account is somebody's own
+  # mailbox: only those an agent of this project may use leave with it.
+  defp keep_granted_accounts(%{"plugins" => plugins} = config, agents) when is_map(plugins) do
+    Map.put(config, "plugins", Map.new(plugins, &granted_accounts_only(&1, Map.values(agents))))
+  end
+
+  defp keep_granted_accounts(config, _agents), do: config
+
+  defp granted_accounts_only({plugin, %{"accounts" => accounts} = settings}, agents) when is_map(accounts) do
+    granted = Enum.flat_map(agents, &(get_in(&1, ["plugin_accounts", plugin]) |> List.wrap()))
+    kept = if "*" in granted, do: accounts, else: Map.take(accounts, granted)
+    {plugin, Map.put(settings, "accounts", kept)}
+  end
+
+  defp granted_accounts_only(entry, _agents), do: entry
 
   # The project's own billing/limits become the bundle's root scope. The source install's `root`
   # billing (a different tenant's markup and spend caps) is dropped above and never carried; and
@@ -1616,7 +1633,7 @@ defmodule Pepe.Config do
   end
 
   # Config field names that hold a credential across models and webhook providers.
-  @secret_config_keys ~w(access_token app_secret app_password signing_secret bot_token client_secret token secret api_key password)
+  @secret_config_keys ~w(access_token refresh_token app_secret app_password signing_secret bot_token client_secret token secret api_key password)
 
   @doc """
   Labels for every place in `config` that holds a **raw** credential (not a `${ENV_VAR}`,
@@ -1632,7 +1649,13 @@ defmodule Pepe.Config do
     hooks = for {slug, e} <- config["webhooks"] || %{}, webhook_literal?(e), do: "webhook:#{slug}"
     dbs = for {name, e} <- config["db_connections"] || %{}, db_connection_literal?(e), do: "db_connection:#{name}"
 
-    (models ++ hooks ++ dbs) |> Enum.uniq() |> Enum.sort()
+    accounts =
+      for {plugin, %{"accounts" => accounts}} when is_map(accounts) <- config["plugins"] || %{},
+          {name, entry} <- accounts,
+          db_connection_literal?(entry),
+          do: "plugin_account:#{plugin}/#{name}"
+
+    (models ++ hooks ++ dbs ++ accounts) |> Enum.uniq() |> Enum.sort()
   end
 
   defp model_literal(m) do
@@ -2042,6 +2065,32 @@ defmodule Pepe.Config do
     target = canon_target(from, to)
     update_agent(from, fn agent -> %{agent | can_message: List.delete(agent.can_message, target)} end)
   end
+
+  @doc """
+  Let an agent use an account of a plugin (a name, `"default"` or `"*"`). The first grant
+  keeps the default account it already had.
+  """
+  def allow_account(ref, plugin, account),
+    do: update_agent(ref, &put_grant(&1, plugin, Enum.uniq(Pepe.Plugins.Accounts.granted(&1, plugin) ++ [account])))
+
+  @doc """
+  Take an account of a plugin away from an agent. Taking one from an agent that has `"*"`
+  leaves it the others that exist now, listed one by one.
+  """
+  def deny_account(ref, plugin, account),
+    do: update_agent(ref, &put_grant(&1, plugin, List.delete(spelled_out(&1, plugin, account), account)))
+
+  defp spelled_out(agent, plugin, taken) do
+    granted = Pepe.Plugins.Accounts.granted(agent, plugin)
+
+    if "*" in granted and taken != "*",
+      do: ["default" | Pepe.Plugins.Accounts.list(plugin)],
+      else: granted
+  end
+
+  # "Only the default" is what no entry means, so it is not written down.
+  defp put_grant(agent, plugin, ["default"]), do: %{agent | plugin_accounts: Map.delete(agent.plugin_accounts, plugin)}
+  defp put_grant(agent, plugin, list), do: %{agent | plugin_accounts: Map.put(agent.plugin_accounts, plugin, list)}
 
   @doc """
   May `admin` administer the agent named `target`? Authority defaults to CLOSED:
@@ -3655,6 +3704,43 @@ defmodule Pepe.Config do
     update(fn config ->
       config
       |> update_in(["plugins"], fn m -> Map.put(m || %{}, name, map) end)
+    end)
+  end
+
+  @doc "Create or change a named account of a plugin. Use `Pepe.Plugins.Accounts.put/3`, which checks the name."
+  def put_plugin_account(plugin, account, changes) do
+    update(fn config ->
+      current = get_in(config, ["plugins", plugin, "accounts", account]) || %{}
+      settings = current |> Map.merge(changes) |> Map.reject(fn {_key, value} -> value in [nil, ""] end)
+
+      config
+      |> update_in(["plugins"], &(&1 || %{}))
+      |> update_in(["plugins", plugin], &(&1 || %{}))
+      |> update_in(["plugins", plugin, "accounts"], &Map.put(&1 || %{}, account, settings))
+    end)
+
+    :ok
+  end
+
+  @doc "Delete a named account of a plugin and every agent's grant of it, in one write."
+  def delete_plugin_account(plugin, account) do
+    update(fn config ->
+      config
+      |> update_in(["plugins", plugin, "accounts"], &Map.delete(&1 || %{}, account))
+      |> Map.update("agents", %{}, &forget_account(&1, plugin, account))
+    end)
+
+    :ok
+  end
+
+  # A grant that outlived its account would come back to life with the next account of that name.
+  defp forget_account(agents, plugin, account) do
+    Map.new(agents, fn
+      {id, %{"plugin_accounts" => %{^plugin => list} = grants} = agent} when is_list(list) ->
+        {id, %{agent | "plugin_accounts" => %{grants | plugin => List.delete(list, account)}}}
+
+      entry ->
+        entry
     end)
   end
 
