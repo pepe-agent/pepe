@@ -63,7 +63,7 @@ defmodule Pepe.Migrate do
 
   defp apply_action(%{kind: :agent, agent: agent, files: files}, acc, dry_run?) do
     unless dry_run? do
-      Config.put_agent(agent)
+      Config.put_agent(keep_grants(agent))
       write_files(agent.name, files)
     end
 
@@ -95,6 +95,14 @@ defmodule Pepe.Migrate do
 
   defp apply_action(%{kind: :skip, what: what, reason: reason}, acc, _dry_run?) do
     %{acc | skipped: [%{what: what, reason: reason} | acc.skipped]}
+  end
+
+  # Importing over an agent must not reset which accounts it may use back to the default one.
+  defp keep_grants(agent) do
+    case Config.get_agent(agent.name) do
+      nil -> agent
+      existing -> %{agent | plugin_accounts: existing.plugin_accounts}
+    end
   end
 
   defp maybe_put(map, _key, nil), do: map

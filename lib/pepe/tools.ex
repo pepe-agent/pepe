@@ -200,7 +200,7 @@ defmodule Pepe.Tools do
     listed = names |> Enum.map(&get/1) |> Enum.reject(&is_nil/1) |> Enum.filter(&offered?(&1, ctx))
     # An internal tool is on offer only when it says so itself: it is in no agent's list.
     internal = Enum.filter(@internal, &internal_offered?(&1, ctx))
-    builtin = (listed ++ internal) |> Enum.uniq() |> Enum.map(& &1.spec())
+    builtin = (listed ++ internal) |> Enum.uniq() |> Enum.map(&spec_for(&1, ctx))
 
     case builtin ++ Pepe.MCP.specs_for(names) do
       [] -> nil
@@ -209,6 +209,11 @@ defmodule Pepe.Tools do
   end
 
   def specs(_, _ctx), do: nil
+
+  # A tool whose parameters depend on who is asking exports `spec/1` as well as `spec/0`.
+  defp spec_for(mod, ctx) do
+    if Code.ensure_loaded?(mod) and function_exported?(mod, :spec, 1), do: mod.spec(ctx), else: mod.spec()
+  end
 
   @doc """
   Is this tool on offer in the turn described by `ctx`? True unless the tool defines

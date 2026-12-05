@@ -53,6 +53,9 @@ defmodule PepeWeb.AgentsLive do
   # the agent as it stands now; the draft remembers what it started from, so a change made
   # elsewhere in the meantime (the CLI, another tab) is flagged instead of silently overwritten.
   defp open_editor(socket, edit, key) do
+    # What the account boxes showed before any draft: the baseline for telling what the operator changed.
+    opened = Map.get(edit, :plugin_accounts, %{})
+
     live = if edit.new?, do: nil, else: snapshot(edit)
 
     {edit, draft} =
@@ -61,7 +64,10 @@ defmodule PepeWeb.AgentsLive do
           {edit, nil}
 
         %{data: %{"edit" => saved} = data, updated_at: at} ->
-          {restore(edit, saved), %{at: at, stale?: data["base"] != live}}
+          stale? = data["base"] != live
+          # An old draft must not give back an account that was taken away since.
+          saved = if stale? and is_map(saved), do: Map.delete(saved, "plugin_accounts"), else: saved
+          {restore(edit, saved), %{at: at, stale?: stale?}}
 
         _ ->
           {edit, nil}
@@ -69,6 +75,7 @@ defmodule PepeWeb.AgentsLive do
 
     assign(socket,
       edit_agent: edit,
+      opened_grants: opened,
       form: agent_form(if(edit.new?, do: "", else: edit.name)),
       agent_tab: "persona",
       draft: draft
@@ -522,6 +529,7 @@ defmodule PepeWeb.AgentsLive do
 
             <div class={tab_cls(@agent_tab, "access")} id="agent-tab-access" role="tabpanel">
             <.form_section id="agent-section-access" title={gettext("Access")}>
+              <PepeWeb.PluginAccountsPicker.picker grants={Map.get(@edit_agent, :plugin_accounts, %{})} />
               <div>
                 <label class={lbl()}>{gettext("Can message other agents")}</label>
                 <p class={hlp()}>{gettext("Choose which agents this one can send messages to. If none, it can't contact any.")}</p>
@@ -832,6 +840,7 @@ defmodule PepeWeb.AgentsLive do
     {:noreply,
      socket
      |> assign(edit_agent: fresh, form: agent_form(if(edit.new?, do: "", else: edit.name)), draft: nil)
+     |> assign(opened_grants: Map.get(fresh, :plugin_accounts, %{}))
      |> assign(draft_keys: Drafts.keys(@draft_kind))}
   end
 
@@ -936,7 +945,10 @@ defmodule PepeWeb.AgentsLive do
   end
 
   defp save_agent(socket, params, name, existing) do
-    case Config.put_agent(agent_from_params(existing, params, name, socket.assigns.edit_agent)) do
+    grants = PepeWeb.PluginAccountsPicker.changes(existing.plugin_accounts, socket.assigns[:opened_grants], params["plugin_accounts"])
+    agent = %{agent_from_params(existing, params, name, socket.assigns.edit_agent) | plugin_accounts: grants}
+
+    case Config.put_agent(agent) do
       :ok ->
         # Published: the form's state is now the real config, so the draft has nothing left to
         # hold. The next change starts a new one.
@@ -1037,6 +1049,7 @@ defmodule PepeWeb.AgentsLive do
       manage_list: [],
       hooks: [],
       slots: %{},
+      plugin_accounts: %{},
       fallbacks: nil,
       triage_model: nil,
       simple_model: nil,
@@ -1084,6 +1097,7 @@ defmodule PepeWeb.AgentsLive do
         utility_model: blank(params["utility_model"])
     }
     |> Map.merge(switches_from_params(params))
+    |> Map.put(:plugin_accounts, PepeWeb.PluginAccountsPicker.merge(Map.get(edit, :plugin_accounts), params["plugin_accounts"]))
   end
 
   # The auto-approve grid, as the backend still wants it: the literal "*" for "never ask",

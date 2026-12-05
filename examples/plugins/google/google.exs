@@ -11,39 +11,74 @@
 #
 # The plugin mints a fresh access token per call, so there is none to paste or renew.
 #
+# Several mailboxes: add named accounts (`pepe plugin account google set sales
+# --refresh-token ...`), let an agent use them (`pepe plugin account google allow sales
+# AGENT`), and its tools take an `account`. Needs a Pepe with named plugin accounts.
+#
 # The refresh token needs scopes for what you use, e.g.
 #   https://www.googleapis.com/auth/calendar
 #   https://www.googleapis.com/auth/gmail.modify
 
+defmodule Pepe.Plugins.Google.Accounts do
+  @moduledoc """
+  Which Google account a call acts on. Named accounts and who may use them are Pepe's
+  (`Pepe.Plugins.Accounts`); on a Pepe that has none, everything is the default account.
+  """
+
+  def supported?, do: Code.ensure_loaded?(Pepe.Plugins) and function_exported?(Pepe.Plugins, :resolve_account, 3)
+
+  def resolve(args, ctx) do
+    cond do
+      supported?() -> Pepe.Plugins.resolve_account("google", args["account"], ctx)
+      args["account"] in [nil, "", "default"] -> {:ok, "default"}
+      true -> {:error, "named accounts need a newer Pepe"}
+    end
+  end
+
+  @doc "A tool's spec for this turn: with an `account` parameter when the agent has several."
+  def add_to(spec, ctx) do
+    case supported?() && Pepe.Plugins.account_parameter("google", ctx) do
+      %{} = account -> put_in(spec, ["function", "parameters", "properties", "account"], account)
+      _ -> spec
+    end
+  end
+end
+
 defmodule Pepe.Plugins.Google.Auth do
   @moduledoc """
   Mints a Google OAuth2 bearer token from the client id, client secret and refresh
-  token. Each is read from the plugin's dashboard config first (Plugins page ->
-  Configure), falling back to the environment. A pasted access token is deliberately
-  not accepted: it dies within the hour and takes the connection with it.
+  token. For the default account each is read from the plugin's dashboard config first
+  (Plugins page -> Configure), falling back to the environment. A named account has its own
+  refresh token, never borrowed from anywhere else, and shares the OAuth client unless it
+  sets its own. A pasted access token is deliberately not accepted: it dies within the hour
+  and takes the connection with it.
   """
 
   @token_url "https://oauth2.googleapis.com/token"
 
+  @keys [{"client_id", "GOOGLE_CLIENT_ID"}, {"client_secret", "GOOGLE_CLIENT_SECRET"}, {"refresh_token", "GOOGLE_REFRESH_TOKEN"}]
+
   @doc "Return `{:ok, bearer}` or `{:error, message}` describing what is missing."
-  def token do
-    if setting("refresh_token", "GOOGLE_REFRESH_TOKEN") && setting("client_id", "GOOGLE_CLIENT_ID") &&
-         setting("client_secret", "GOOGLE_CLIENT_SECRET") do
-      refresh()
-    else
-      {:error,
-       "Google is not configured. Set the client id, client secret and refresh token under " <>
-         "Plugins -> Configure (or the GOOGLE_* env vars)."}
-    end
+  def token(account \\ "default") do
+    settings = Map.new(@keys, fn {key, env_key} -> {key, setting(account, key, env_key)} end)
+
+    if Enum.all?(Map.values(settings)),
+      do: refresh(settings),
+      else: {:error, missing(account)}
   end
 
-  defp refresh do
-    form = %{
-      "client_id" => setting("client_id", "GOOGLE_CLIENT_ID"),
-      "client_secret" => setting("client_secret", "GOOGLE_CLIENT_SECRET"),
-      "refresh_token" => setting("refresh_token", "GOOGLE_REFRESH_TOKEN"),
-      "grant_type" => "refresh_token"
-    }
+  defp missing("default") do
+    "Google is not configured. Set the client id, client secret and refresh token under " <>
+      "Plugins -> Configure (or the GOOGLE_* env vars)."
+  end
+
+  defp missing(account) do
+    "the Google account #{inspect(account)} is incomplete: it needs its own refresh token, " <>
+      "and a client id and secret (its own or the default ones)"
+  end
+
+  defp refresh(settings) do
+    form = Map.put(settings, "grant_type", "refresh_token")
 
     case Req.post(@token_url, form: form, receive_timeout: 15_000) do
       {:ok, %{status: 200, body: %{"access_token" => t}}} -> {:ok, t}
@@ -53,7 +88,11 @@ defmodule Pepe.Plugins.Google.Auth do
   end
 
   # Prefer the dashboard-entered value (interpolated); fall back to the env var.
-  defp setting(key, env_key), do: Pepe.Plugins.config("google", key) || env(env_key)
+  defp setting("default", key, env_key), do: Pepe.Plugins.config("google", key) || env(env_key)
+
+  # The mailbox is the refresh token: only the account's own will do.
+  defp setting(account, "refresh_token", _env_key), do: Pepe.Plugins.account_config("google", account, "refresh_token")
+  defp setting(account, key, env_key), do: Pepe.Plugins.account_config("google", account, key) || env(env_key)
 
   defp env(key) do
     case System.get_env(key) do
@@ -67,11 +106,20 @@ end
 defmodule Pepe.Plugins.Google.API do
   @moduledoc "Thin Req wrapper that injects the bearer token and normalizes errors."
 
+  alias Pepe.Plugins.Google.Accounts
   alias Pepe.Plugins.Google.Auth
 
-  @doc "Run `fun.(token)` with a resolved bearer token, or short-circuit with its error."
-  def with_token(fun) do
-    case Auth.token() do
+  @doc """
+  Run `fun.(token)` for the account this call is about, or short-circuit with the error:
+  an account the agent may not use, or one that is not set up.
+  """
+  def with_token(args, ctx, fun) do
+    with {:ok, account} <- Accounts.resolve(args, ctx), do: with_account(account, fun)
+  end
+
+  @doc "Run `fun.(token)` for an already resolved account."
+  def with_account(account, fun) do
+    case Auth.token(account) do
       {:ok, token} -> fun.(token)
       {:error, msg} -> {:error, msg}
     end
@@ -124,6 +172,9 @@ defmodule Pepe.Plugins.GCalUpcoming do
   def outside_content?, do: true
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function("gcal_upcoming", "List upcoming events on the user's primary Google Calendar.", %{
       "type" => "object",
@@ -134,11 +185,11 @@ defmodule Pepe.Plugins.GCalUpcoming do
   end
 
   @impl true
-  def run(args, _ctx) do
+  def run(args, ctx) do
     max = args["max"] || 10
     now = DateTime.utc_now() |> DateTime.to_iso8601()
 
-    API.with_token(fn token ->
+    API.with_token(args, ctx, fn token ->
       params = [maxResults: max, orderBy: "startTime", singleEvents: true, timeMin: now]
 
       case API.get("https://www.googleapis.com/calendar/v3/calendars/primary/events", token, params) do
@@ -168,6 +219,9 @@ defmodule Pepe.Plugins.GCalCreateEvent do
   def name, do: "gcal_create_event"
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function("gcal_create_event", "Create an event on the user's primary Google Calendar.", %{
       "type" => "object",
@@ -182,7 +236,7 @@ defmodule Pepe.Plugins.GCalCreateEvent do
   end
 
   @impl true
-  def run(%{"summary" => summary, "start" => start_at, "end" => end_at} = args, _ctx) do
+  def run(%{"summary" => summary, "start" => start_at, "end" => end_at} = args, ctx) do
     body = %{
       "summary" => summary,
       "description" => args["description"],
@@ -190,7 +244,7 @@ defmodule Pepe.Plugins.GCalCreateEvent do
       "end" => %{"dateTime" => end_at}
     }
 
-    API.with_token(fn token ->
+    API.with_token(args, ctx, fn token ->
       case API.post("https://www.googleapis.com/calendar/v3/calendars/primary/events", token, body) do
         {:ok, %{"htmlLink" => link}} -> {:ok, "Event created: #{link}"}
         {:ok, _} -> {:ok, "Event created."}
@@ -310,6 +364,9 @@ defmodule Pepe.Plugins.GmailSearch do
   def concurrent?, do: true
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function(
       "gmail_search",
@@ -329,10 +386,10 @@ defmodule Pepe.Plugins.GmailSearch do
   end
 
   @impl true
-  def run(%{"query" => query} = args, _ctx) do
+  def run(%{"query" => query} = args, ctx) do
     max = args["max"] || 5
 
-    API.with_token(fn token ->
+    API.with_token(args, ctx, fn token ->
       case API.get(Gmail.url("/messages"), token, q: query, maxResults: max) do
         {:ok, %{"messages" => msgs}} -> {:ok, summarize(msgs, token)}
         {:ok, _} -> {:ok, "No messages match #{inspect(query)}."}
@@ -388,6 +445,9 @@ defmodule Pepe.Plugins.GmailRead do
   def concurrent?, do: true
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function("gmail_read", "Read the full body of a Gmail message, or of its whole conversation.", %{
       "type" => "object",
@@ -400,8 +460,8 @@ defmodule Pepe.Plugins.GmailRead do
   end
 
   @impl true
-  def run(%{"message_id" => id} = args, _ctx) do
-    API.with_token(fn token ->
+  def run(%{"message_id" => id} = args, ctx) do
+    API.with_token(args, ctx, fn token ->
       with {:ok, message} <- Gmail.message(id, token),
            {:ok, messages} <- conversation(message, args["thread"], token) do
         # The newest messages matter most, so each gets an equal share instead of the
@@ -512,6 +572,9 @@ defmodule Pepe.Plugins.GmailSend do
   def name, do: "gmail_send"
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function(
       "gmail_send",
@@ -529,8 +592,8 @@ defmodule Pepe.Plugins.GmailSend do
   end
 
   @impl true
-  def run(%{"to" => to, "subject" => subject, "body" => body}, _ctx) do
-    API.with_token(fn token ->
+  def run(%{"to" => to, "subject" => subject, "body" => body} = args, ctx) do
+    API.with_token(args, ctx, fn token ->
       case Gmail.send_mail(token, to, subject, body) do
         {:ok, %{"id" => id}} -> {:ok, "Email sent (id #{id})."}
         {:ok, _} -> {:ok, "Email sent."}
@@ -554,6 +617,9 @@ defmodule Pepe.Plugins.GmailReply do
   def name, do: "gmail_reply"
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function(
       "gmail_reply",
@@ -570,8 +636,8 @@ defmodule Pepe.Plugins.GmailReply do
   end
 
   @impl true
-  def run(%{"message_id" => id, "body" => body}, _ctx) do
-    API.with_token(fn token ->
+  def run(%{"message_id" => id, "body" => body} = args, ctx) do
+    API.with_token(args, ctx, fn token ->
       case Gmail.message(id, token, format: "minimal") do
         {:ok, %{"threadId" => thread_id}} when is_binary(thread_id) ->
           # Two runs handling the same conversation take turns, so the second one sees the
@@ -699,6 +765,9 @@ defmodule Pepe.Plugins.GmailOrganize do
   def name, do: "gmail_organize"
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function(
       "gmail_organize",
@@ -728,9 +797,9 @@ defmodule Pepe.Plugins.GmailOrganize do
   def run(%{"message_ids" => ids}, _ctx) when is_list(ids) and length(ids) > @max_ids,
     do: {:error, "at most #{@max_ids} messages per call; split the list into smaller batches"}
 
-  def run(%{"message_ids" => [_ | _] = ids, "action" => action} = args, _ctx) when action in @actions do
+  def run(%{"message_ids" => [_ | _] = ids, "action" => action} = args, ctx) when action in @actions do
     with :ok <- check_ids(ids) do
-      API.with_token(fn token ->
+      API.with_token(args, ctx, fn token ->
         with {:ok, add, remove} <- changes(action, args["label"], token),
              {:ok, _} <- Gmail.modify(ids, token, add, remove) do
           {:ok, "#{action} applied to #{length(ids)} message(s)."}
@@ -797,6 +866,9 @@ defmodule Pepe.Plugins.GmailSpam do
   def name, do: "gmail_spam"
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function(
       "gmail_spam",
@@ -816,20 +888,20 @@ defmodule Pepe.Plugins.GmailSpam do
   end
 
   @impl true
-  def run(%{"message_id" => id, "action" => "mark", "reason" => reason}, _ctx) when reason in @reasons,
-    do: move(id, ["SPAM"], ["INBOX"], "Moved to spam (#{reason}).")
+  def run(%{"message_id" => id, "action" => "mark", "reason" => reason} = args, ctx) when reason in @reasons,
+    do: move(args, ctx, id, ["SPAM"], ["INBOX"], "Moved to spam (#{reason}).")
 
   def run(%{"action" => "mark"}, _),
     do: {:error, "marking as spam needs 'message_id' and a 'reason', one of: #{Enum.join(@reasons, ", ")}"}
 
-  def run(%{"message_id" => id, "action" => "unmark"}, _),
-    do: move(id, ["INBOX"], ["SPAM"], "Taken out of spam.")
+  def run(%{"message_id" => id, "action" => "unmark"} = args, ctx),
+    do: move(args, ctx, id, ["INBOX"], ["SPAM"], "Taken out of spam.")
 
   def run(_, _), do: {:error, "needs 'message_id' and 'action' (mark or unmark)"}
 
-  defp move(id, add, remove, done) do
+  defp move(args, ctx, id, add, remove, done) do
     with :ok <- Gmail.check_id(id) do
-      API.with_token(fn token ->
+      API.with_token(args, ctx, fn token ->
         with {:ok, _} <- Gmail.modify([id], token, add, remove), do: {:ok, done}
       end)
     end
@@ -848,6 +920,9 @@ defmodule Pepe.Plugins.GmailTrash do
   def name, do: "gmail_trash"
 
   @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
   def spec do
     function(
       "gmail_trash",
@@ -864,12 +939,12 @@ defmodule Pepe.Plugins.GmailTrash do
   end
 
   @impl true
-  def run(%{"message_id" => id, "action" => action}, _ctx) when action in ["trash", "restore"] do
+  def run(%{"message_id" => id, "action" => action} = args, ctx) when action in ["trash", "restore"] do
     {endpoint, done} =
       if action == "trash", do: {"trash", "Moved to trash."}, else: {"untrash", "Restored from trash."}
 
     with :ok <- Gmail.check_id(id) do
-      API.with_token(fn token ->
+      API.with_token(args, ctx, fn token ->
         with {:ok, _} <- API.post_empty(Gmail.url("/messages/#{id}/#{endpoint}"), token), do: {:ok, done}
       end)
     end
@@ -883,6 +958,7 @@ defmodule Pepe.Plugins.GmailClaim do
   @behaviour Pepe.Tools.Tool
 
   import Pepe.Tools.Tool, only: [function: 3]
+  alias Pepe.Plugins.Google.Accounts
   alias Pepe.Plugins.Google.API
   alias Pepe.Plugins.Google.Gmail
 
@@ -891,6 +967,9 @@ defmodule Pepe.Plugins.GmailClaim do
 
   @impl true
   def name, do: "gmail_claim"
+
+  @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
 
   @impl true
   def spec do
@@ -913,28 +992,37 @@ defmodule Pepe.Plugins.GmailClaim do
   end
 
   @impl true
-  def run(%{"message_id" => id, "action" => "claim"}, _ctx) do
-    with :ok <- Gmail.check_id(id) do
-      API.with_token(fn token -> locked(id, fn -> claim(id, token) end) end)
-    end
+  def run(%{"message_id" => id, "action" => "claim"} = args, ctx) do
+    on_message(args, ctx, id, fn account, key ->
+      API.with_account(account, fn token -> locked(key, fn -> claim(id, key, token) end) end)
+    end)
   end
 
-  def run(%{"message_id" => id, "action" => "done", "lease" => lease}, _ctx) when is_binary(lease) do
-    with :ok <- Gmail.check_id(id) do
-      API.with_token(fn token -> locked(id, fn -> done(id, lease, token) end) end)
-    end
+  def run(%{"message_id" => id, "action" => "done", "lease" => lease} = args, ctx) when is_binary(lease) do
+    on_message(args, ctx, id, fn account, key ->
+      API.with_account(account, fn token -> locked(key, fn -> done(id, key, lease, token) end) end)
+    end)
   end
 
-  def run(%{"message_id" => id, "action" => "release", "lease" => lease}, _ctx) when is_binary(lease) do
-    with :ok <- Gmail.check_id(id), do: locked(id, fn -> release(id, lease) end)
+  def run(%{"message_id" => id, "action" => "release", "lease" => lease} = args, ctx) when is_binary(lease) do
+    on_message(args, ctx, id, fn _account, key -> locked(key, fn -> release(id, key, lease) end) end)
   end
 
   def run(_, _),
     do: {:error, "needs 'message_id' and 'action' (claim, done or release); done and release also need the 'lease'"}
 
-  defp locked(id, fun), do: :global.trans({{:pepe_gmail_claim, id}, self()}, fun, [node()])
+  # A lease is on a message of one mailbox. The default account keeps the bare id it was
+  # always recorded under.
+  defp on_message(args, ctx, id, fun) do
+    with :ok <- Gmail.check_id(id),
+         {:ok, account} <- Accounts.resolve(args, ctx) do
+      fun.(account, if(account == "default", do: id, else: "#{account}:#{id}"))
+    end
+  end
 
-  defp claim(id, token) do
+  defp locked(key, fun), do: :global.trans({{:pepe_gmail_claim, key}, self()}, fun, [node()])
+
+  defp claim(id, key, token) do
     with {:ok, message} <- Gmail.message(id, token, format: "minimal"),
          {:ok, labels} <- Gmail.labels(token) do
       processed = Gmail.find_label(labels, Gmail.processed_label())
@@ -943,46 +1031,46 @@ defmodule Pepe.Plugins.GmailClaim do
         processed && processed["id"] in (message["labelIds"] || []) ->
           {:error, "#{id} was already processed; skip it"}
 
-        Pepe.Store.get(:gmail_claim, id) ->
+        Pepe.Store.get(:gmail_claim, key) ->
           {:error, "#{id} is being handled by another run; skip it"}
 
         true ->
-          record(id)
+          record(id, key)
       end
     end
   end
 
   # The store drops a write it cannot make without saying so, so the lease is read back.
-  defp record(id) do
+  defp record(id, key) do
     lease = 12 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
-    Pepe.Store.put(:gmail_claim, id, lease, ttl: @ttl)
+    Pepe.Store.put(:gmail_claim, key, lease, ttl: @ttl)
 
-    if Pepe.Store.get(:gmail_claim, id) == lease,
+    if Pepe.Store.get(:gmail_claim, key) == lease,
       do: {:ok, "Claimed #{id}. Lease: #{lease}"},
       else: {:error, "could not record the claim on #{id}; do not work on it now"}
   end
 
-  defp done(id, lease, token) do
-    with :ok <- owned(id, lease),
+  defp done(id, key, lease, token) do
+    with :ok <- owned(id, key, lease),
          {:ok, label_id} <- processed_id(token),
          {:ok, _} <- Gmail.modify([id], token, [label_id], []) do
-      Pepe.Store.delete(:gmail_claim, id)
+      Pepe.Store.delete(:gmail_claim, key)
       {:ok, "Marked #{id} as processed."}
     end
   end
 
-  defp release(id, lease) do
-    with :ok <- owned(id, lease) do
-      Pepe.Store.delete(:gmail_claim, id)
+  defp release(id, key, lease) do
+    with :ok <- owned(id, key, lease) do
+      Pepe.Store.delete(:gmail_claim, key)
 
-      if Pepe.Store.get(:gmail_claim, id) == lease,
+      if Pepe.Store.get(:gmail_claim, key) == lease,
         do: {:error, "could not release #{id}; try again"},
         else: {:ok, "Released #{id}."}
     end
   end
 
-  defp owned(id, lease) do
-    if Pepe.Store.get(:gmail_claim, id) == lease,
+  defp owned(id, key, lease) do
+    if Pepe.Store.get(:gmail_claim, key) == lease,
       do: :ok,
       else: {:error, "that lease on #{id} expired or belongs to another run; claim it again before going on"}
   end

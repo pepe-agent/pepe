@@ -141,6 +141,10 @@ defmodule Pepe.Tools.ManageAgent do
       - allow_route / deny_route: add or remove a directed route FROM `target` TO another
         agent - needs `target` (the sender), `value` (the recipient). Directed: allowing
         target->value does not allow value->target.
+      - allow_account / deny_account: let the target use, or stop using, one account of a
+        plugin that has several (a second mailbox, say) - needs `target`, `value` as
+        "plugin:account" (e.g. "google:sales"). You can only hand out an account you may
+        use yourself. Accounts are created from the dashboard or the CLI, not from here.
       - remember: append a durable fact to the target's memory (train it) - needs
         `target`, `value`.
       """,
@@ -150,7 +154,7 @@ defmodule Pepe.Tools.ManageAgent do
           "action" => %{
             "type" => "string",
             "enum" =>
-              ~w(list get create rename set_persona set_model set_utility_model set_triage_model set_flag add_tool remove_tool allow_route deny_route remember),
+              ~w(list get create rename set_persona set_model set_utility_model set_triage_model set_flag add_tool remove_tool allow_route deny_route allow_account deny_account remember),
             "description" => "What to do."
           },
           "target" => %{"type" => "string", "description" => "The agent to act on."},
@@ -192,6 +196,12 @@ defmodule Pepe.Tools.ManageAgent do
       action == "set_flag" ->
         set_flag(target, args["flag"], args["value"], ctx)
 
+      action == "allow_account" ->
+        allow_account(target, args, ctx)
+
+      action == "create" ->
+        create(target, args, admin)
+
       true ->
         dispatch(action, target, args)
     end
@@ -203,11 +213,11 @@ defmodule Pepe.Tools.ManageAgent do
   ### actions
   ###
 
-  defp dispatch("create", target, args) do
+  defp create(target, args, admin) do
     if Config.get_agent(target) do
       {:error, "agent #{target} already exists"}
     else
-      case Config.put_new_agent(new_agent(target, args), primary_overrides()) do
+      case Config.put_new_agent(%{new_agent(target, args) | plugin_accounts: withheld(admin)}, primary_overrides()) do
         :ok -> {:ok, create_success_message(target)}
         {:error, :invalid_name} -> {:error, "#{target} isn't a valid handle: use letters, digits, - or _ (optionally project/name)"}
         {:error, :name_collision} -> {:error, "an agent named #{target} already exists (different capitalization)"}
@@ -319,6 +329,14 @@ defmodule Pepe.Tools.ManageAgent do
     end
   end
 
+  defp dispatch("deny_account", target, args) do
+    with {:ok, plugin, account} <- plugin_account(args),
+         :ok <- ensure_exists(target) do
+      Config.deny_account(target, plugin, account)
+      {:ok, "#{target} no longer uses the #{account} account of #{plugin}."}
+    end
+  end
+
   defp dispatch("remember", target, args) do
     with {:ok, fact} <- fetch(args, "value"),
          :ok <- ensure_exists(target) do
@@ -343,6 +361,18 @@ defmodule Pepe.Tools.ManageAgent do
     else
       {:error, "#{target} can't be moved to a different project by renaming - #{qualified} is in a different scope"}
     end
+  end
+
+  # A new agent starts with each plugin's default account, unless that account was taken from
+  # whoever creates it: creating a helper must not be a way back to it.
+  defp withheld(admin) do
+    saved = (admin.id && Config.get_agent(admin.id)) || admin
+
+    for {plugin, _} <- saved.plugin_accounts,
+        granted = Pepe.Plugins.Accounts.granted(saved, plugin),
+        "default" not in granted and "*" not in granted,
+        into: %{},
+        do: {plugin, []}
   end
 
   # Contained defaults - what a non-first agent gets. Whether this turns out to be its
@@ -452,6 +482,45 @@ defmodule Pepe.Tools.ManageAgent do
 
   defp guard_trust(_field, _on?, _ctx), do: :ok
 
+  # Handing out an account is handing out somebody's mailbox. So the caller has to hold it
+  # already (managing an agent is not enough to reach further than oneself), and, like the
+  # trust switches, not from a run that has taken in a stranger's content.
+  defp allow_account(target, args, ctx) do
+    with {:ok, plugin, account} <- plugin_account(args),
+         :ok <- ensure_exists(target),
+         :ok <- holds(ctx.agent, plugin, account),
+         :ok <- guard_account(ctx) do
+      Config.allow_account(target, plugin, account)
+      {:ok, "#{target} may now use the #{account} account of #{plugin}."}
+    end
+  end
+
+  defp plugin_account(args) do
+    with {:ok, value} <- fetch(args, "value") do
+      case String.split(value, ":", parts: 2) do
+        [plugin, account] when plugin != "" and account != "" -> {:ok, plugin, account}
+        _ -> {:error, ~s(needs `value` as "plugin:account")}
+      end
+    end
+  end
+
+  defp holds(admin, plugin, account) do
+    # Asked of the saved agent, not of the copy the turn started with, and found by its id: a
+    # name can change mid-turn, and a caller that is not found holds nothing.
+    saved = admin.id && Config.get_agent(admin.id)
+    granted = if saved, do: Pepe.Plugins.Accounts.granted(saved, plugin), else: []
+
+    if Pepe.Plugins.Accounts.grantable?(plugin, account) and ("*" in granted or account in granted),
+      do: :ok,
+      else: {:error, "you can only hand out an account you may use yourself; the operator can do it from the dashboard or the CLI"}
+  end
+
+  defp guard_account(ctx) do
+    if Pepe.Permissions.tainted?(ctx),
+      do: {:error, "Refusing to hand out an account from a run that has taken in outside content."},
+      else: :ok
+  end
+
   defp on_off(true), do: "on"
   defp on_off(_), do: "off"
 
@@ -516,10 +585,16 @@ defmodule Pepe.Tools.ManageAgent do
     utility_model: #{a.utility_model || "(off: chores done without a model)"}
     tools: #{Enum.join(a.tools, ", ")}
     can_message: #{Enum.join(a.can_message, ", ")}
+    plugin_accounts: #{account_summary(a)}
     flags: #{flag_summary(a)}
     persona: #{persona_preview(a.name)}
     """
   end
+
+  defp account_summary(%Agent{plugin_accounts: grants}) when map_size(grants) == 0, do: "(each plugin's default one)"
+
+  defp account_summary(%Agent{plugin_accounts: grants}),
+    do: Enum.map_join(grants, "; ", fn {plugin, list} -> "#{plugin}: #{Enum.join(list, ", ")}" end)
 
   # Every flag with its current state, in the same order and spelling `set_flag` accepts.
   defp flag_summary(%Agent{} = a) do

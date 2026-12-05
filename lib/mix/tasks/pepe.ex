@@ -2039,9 +2039,13 @@ defmodule Mix.Tasks.Pepe do
 
   defp plugin_cmd(["route" | rest]), do: plugin_route_cmd(rest)
   defp plugin_cmd(["config", name | rest]), do: plugin_config_cmd(name, rest)
+  defp plugin_cmd(["account", name | rest]), do: plugin_account_cmd(name, rest)
 
   defp plugin_cmd(_),
-    do: error("usage: mix pepe plugin list|install SRC [--force]|scan SRC|remove NAME|config NAME|route list|enable NAME|disable NAME")
+    do:
+      error(
+        "usage: mix pepe plugin list|install SRC [--force]|scan SRC|remove NAME|config NAME|account NAME|route list|enable NAME|disable NAME"
+      )
 
   # The settings a plugin declares in its manifest, the same ones the dashboard's Configure
   # dialog edits. A channel is set up per connection instead (`gateway CHANNEL add`).
@@ -2085,6 +2089,110 @@ defmodule Mix.Tasks.Pepe do
     config = name |> Config.plugin_config() |> Map.merge(changes) |> Map.reject(fn {_key, value} -> value == "" end)
     Config.put_plugin_config(name, config)
     ok("#{name} settings saved")
+  end
+
+  # Named accounts of a plugin (a second mailbox) and which agents may use them.
+  defp plugin_account_cmd(name, args) do
+    if Pepe.Plugins.Accounts.supported?(name),
+      do: plugin_account(name, args),
+      else: error("#{name} does not take several accounts (or is not installed)")
+  end
+
+  defp plugin_account(name, args) when args in [[], ["list"]] do
+    case Pepe.Plugins.Accounts.list(name) do
+      [] -> info("no other #{name} accounts. Add one:\n  mix pepe plugin account #{name} set ACCOUNT --KEY VALUE")
+      accounts -> Enum.each(accounts, &show_account(name, &1))
+    end
+  end
+
+  defp plugin_account(name, ["set", account | rest]) do
+    fields = Pepe.Plugins.config_schema(name)
+    # The names come from the installed plugin's own manifest, never from what was typed.
+    switches = Enum.map(fields, &{String.to_atom(&1["key"]), :string})
+
+    case OptionParser.parse(rest, strict: switches) do
+      {opts, [], []} ->
+        save_account(name, account, fields, Map.new(opts, fn {key, value} -> {Atom.to_string(key), value} end))
+
+      {_opts, extra, invalid} ->
+        error("not understood: #{Enum.join(Enum.map(invalid, &elem(&1, 0)) ++ extra, " ")}")
+        info("settings: #{Enum.map_join(fields, " ", &("--" <> Pepe.Webhooks.Setup.flag(&1)))}")
+    end
+  end
+
+  defp plugin_account(name, ["remove", account]) do
+    case Pepe.Plugins.Accounts.delete(name, account) do
+      :ok -> ok("removed the #{account} account of #{name}, and every agent's use of it")
+      {:error, :unknown_account} -> error("#{name} has no account named #{account}")
+    end
+  end
+
+  defp plugin_account(name, [verb, account, agent]) when verb in ["allow", "deny"] do
+    cond do
+      is_nil(Config.get_agent(agent)) ->
+        error("no agent named #{agent}")
+
+      verb == "allow" and not Pepe.Plugins.Accounts.grantable?(name, account) ->
+        error("#{name} has no account named #{account}")
+
+      true ->
+        if verb == "allow",
+          do: Config.allow_account(agent, name, account),
+          else: Config.deny_account(agent, name, account)
+
+        ok("#{agent} may use: #{granted_line(Config.get_agent(agent), name)}")
+    end
+  end
+
+  defp plugin_account(name, _args) do
+    info("""
+    mix pepe plugin account #{name} - the accounts of #{name}, and who may use them
+
+      list                        the accounts besides the default one
+      set ACCOUNT --KEY VALUE     add or change one (an empty value removes a setting)
+      remove ACCOUNT              delete one
+      allow ACCOUNT AGENT         let an agent use it ("default" and "*" for all work too)
+      deny ACCOUNT AGENT          take it away
+
+    An agent nobody allowed anything uses the default account only.
+    """)
+  end
+
+  defp save_account(name, account, fields, changes) do
+    case Pepe.Plugins.Accounts.put(name, account, changes) do
+      :ok ->
+        warn_about_plaintext(fields, Map.reject(changes, fn {_key, value} -> value == "" end))
+        ok("#{name} account #{green(account)} saved")
+        warn_missing(name, account)
+        info(dim("   let an agent use it: mix pepe plugin account #{name} allow #{account} AGENT"))
+
+      {:error, :invalid_name} ->
+        error("an account name is lowercase letters, digits, - or _, and not \"default\"")
+    end
+  end
+
+  # What the account does not borrow from the default one, so it cannot work without it.
+  defp warn_missing(name, account) do
+    saved = Pepe.Plugins.Accounts.saved(name, account)
+
+    for field <- Pepe.Plugins.Accounts.own_fields(name), saved[field["key"]] in [nil, ""] do
+      info(yellow("   still needs --#{Pepe.Webhooks.Setup.flag(field)} (#{field["label"]})"))
+    end
+  end
+
+  defp show_account(name, account) do
+    saved = Pepe.Plugins.Accounts.saved(name, account)
+    users = for a <- Config.agents(), account in Pepe.Plugins.Accounts.allowed(name, %{agent: a}), do: a.name
+    puts(bold(account))
+    Enum.each(Pepe.Plugins.config_schema(name), &show_setting(&1, saved[&1["key"]]))
+    puts(dim("  agents: #{if users == [], do: "(none)", else: Enum.join(users, ", ")}"))
+  end
+
+  defp granted_line(agent, name) do
+    case Pepe.Plugins.Accounts.allowed(name, %{agent: agent}) do
+      [] -> "(no #{name} account)"
+      accounts -> Enum.join(accounts, ", ")
+    end
   end
 
   defp plugin_route_cmd([]), do: plugin_route_list()
@@ -2250,6 +2358,8 @@ defmodule Mix.Tasks.Pepe do
       plugin config NAME          show a plugin's settings
       plugin config NAME --key V  change them (an empty value removes one). A channel plugin
                                   is set up per connection: gateway CHANNEL add NAME
+      plugin account NAME ...     several accounts for a plugin (a second mailbox) and which
+                                  agents may use each: list|set|remove|allow|deny
       plugin route list           list plugins claiming their own HTTP route, and whether
                                   each is enabled
       plugin route enable NAME    expose a plugin's own route at

@@ -53,12 +53,14 @@ defmodule Pepe.Tools.Tool do
 
   @callback name() :: String.t()
   @callback spec() :: map()
+  @doc "Optional: the spec for one turn, when it depends on who is asking (the accounts an agent may use)."
+  @callback spec(ctx :: ctx()) :: map()
   @callback run(args :: map(), ctx :: ctx()) :: {:ok, String.t()} | {:error, String.t()}
   @callback concurrent?() :: boolean()
   @callback offered?(ctx :: ctx()) :: boolean()
   @callback outside_content?() :: boolean()
 
-  @optional_callbacks concurrent?: 0, offered?: 1, outside_content?: 0
+  @optional_callbacks spec: 1, concurrent?: 0, offered?: 1, outside_content?: 0
 
   @doc """
   Whether an agent has anyone to message or hand a conversation to (a non-empty

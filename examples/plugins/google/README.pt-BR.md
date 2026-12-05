@@ -27,6 +27,20 @@ Uma resposta do tipo "não tenho interesse" ou "remova meu contato" não é spam
 
 É uma reserva temporária, e não uma garantia de que algo será feito uma única vez. Se a execução parar depois de enviar e antes do `done`, o e-mail volta a poder ser reservado. Por isso, o que agir sobre ele precisa poder ser repetido sem dano, ou conferir antes o que já foi enviado. O `gmail_reply` faz essa conferência sozinho e recusa responder um e-mail que já teve resposta.
 
+## Várias caixas de e-mail
+
+O que está em Configurar é a conta padrão. Crie outras, com nome, e escolha quais agentes usam cada uma (precisa de um Pepe com contas nomeadas de plugin):
+
+```bash
+pepe plugin account google set vendas --refresh-token '${GOOGLE_REFRESH_VENDAS}'
+pepe plugin account google allow vendas vendedor
+pepe plugin account google deny default vendedor
+```
+
+`${GOOGLE_REFRESH_VENDAS}` é uma referência: defina essa variável, com o token gerado no consentimento, no ambiente em que o Pepe roda. 
+
+Um agente que não recebeu nada usa só a conta padrão. Cada conta nomeada precisa do próprio refresh token (faça o consentimento logado naquela caixa) e aproveita o mesmo cliente OAuth. Com várias contas, as ferramentas recebem `account`; use a mesma de onde veio o id da mensagem. A reserva do `gmail_claim` é separada por conta.
+
 ## Instalação
 
 ```bash
