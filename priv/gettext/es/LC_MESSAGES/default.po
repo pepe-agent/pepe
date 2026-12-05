@@ -6,7 +6,7 @@ msgstr ""
 
 #: lib/pepe/gateways/telegram.ex:2311
 #: lib/pepe/gateways/tui.ex:342
-#: lib/pepe_web/live/agents_live.ex:232
+#: lib/pepe_web/live/agents_live.ex:239
 #: lib/pepe_web/live/channels_live.ex:287
 #: lib/pepe_web/live/channels_live.ex:323
 #: lib/pepe_web/live/connections_component.ex:119
@@ -325,8 +325,8 @@ msgid "Agent"
 msgstr "Agente"
 
 #: lib/pepe/gateways/tui.ex:75
-#: lib/pepe_web/live/agents_live.ex:338
-#: lib/pepe_web/live/agents_live.ex:706
+#: lib/pepe_web/live/agents_live.ex:345
+#: lib/pepe_web/live/agents_live.ex:713
 #: lib/pepe_web/live/chat_live.ex:258
 #: lib/pepe_web/live/hooks_live.ex:165
 #: lib/pepe_web/live/models_live.ex:396
@@ -525,12 +525,12 @@ msgstr "Guardar lo que aprendí en la memoria o en skills"
 msgid "🧠 Reviewing what I learned..."
 msgstr "🧠 Repasando lo que aprendí..."
 
-#: lib/pepe_web/live/agents_live.ex:232
+#: lib/pepe_web/live/agents_live.ex:239
 #, elixir-autogen, elixir-format
 msgid "%{count} tools"
 msgstr "%{count} herramientas"
 
-#: lib/pepe_web/live/agents_live.ex:392
+#: lib/pepe_web/live/agents_live.ex:399
 #: lib/pepe_web/live/dash_data.ex:164
 #, elixir-autogen, elixir-format
 msgid "(none)"
@@ -546,8 +546,8 @@ msgstr "(esta conexión)"
 msgid "+ Add a bot"
 msgstr "+ Agregar un bot"
 
-#: lib/pepe_web/live/agents_live.ex:210
-#: lib/pepe_web/live/agents_live.ex:252
+#: lib/pepe_web/live/agents_live.ex:217
+#: lib/pepe_web/live/agents_live.ex:259
 #, elixir-autogen, elixir-format
 msgid "+ New agent"
 msgstr "+ Nuevo agente"
@@ -573,7 +573,7 @@ msgstr "Clave de API"
 msgid "Add bot"
 msgstr "Agregar bot"
 
-#: lib/pepe_web/live/agents_live.ex:957
+#: lib/pepe_web/live/agents_live.ex:968
 #, elixir-autogen, elixir-format
 msgid "Agent %{name} saved."
 msgstr "Agente %{name} guardado."
@@ -669,7 +669,7 @@ msgstr "Crear tarea"
 msgid "Daily XML check"
 msgstr "Revisión diaria de XML"
 
-#: lib/pepe_web/live/agents_live.ex:244
+#: lib/pepe_web/live/agents_live.ex:251
 #, elixir-autogen, elixir-format
 msgid "Delete agent %{name}?"
 msgstr "¿Eliminar el agente %{name}?"
@@ -694,7 +694,7 @@ msgstr "¿Eliminar la sesión %{key}?"
 msgid "Disable"
 msgstr "Desactivar"
 
-#: lib/pepe_web/live/agents_live.ex:242
+#: lib/pepe_web/live/agents_live.ex:249
 #: lib/pepe_web/live/channels_live.ex:281
 #: lib/pepe_web/live/connections_component.ex:107
 #: lib/pepe_web/live/db_connections_live.ex:132
@@ -708,7 +708,7 @@ msgstr "Desactivar"
 msgid "Edit"
 msgstr "Editar"
 
-#: lib/pepe_web/live/agents_live.ex:252
+#: lib/pepe_web/live/agents_live.ex:259
 #: lib/pepe_web/live/channels_live.ex:397
 #: lib/pepe_web/live/db_connections_live.ex:159
 #: lib/pepe_web/live/models_live.ex:368
@@ -771,7 +771,7 @@ msgstr "Conexiones de modelo"
 msgid "Models"
 msgstr "Modelos"
 
-#: lib/pepe_web/live/agents_live.ex:291
+#: lib/pepe_web/live/agents_live.ex:298
 #: lib/pepe_web/live/board_live.ex:141
 #: lib/pepe_web/live/channels_live.ex:553
 #: lib/pepe_web/live/db_connections_live.ex:167
@@ -823,7 +823,7 @@ msgstr "¿Eliminar la tarea programada %{name}?"
 msgid "Run now"
 msgstr "Ejecutar ahora"
 
-#: lib/pepe_web/live/agents_live.ex:691
+#: lib/pepe_web/live/agents_live.ex:698
 #: lib/pepe_web/live/channels_live.ex:271
 #: lib/pepe_web/live/channels_live.ex:537
 #: lib/pepe_web/live/chat_live.ex:225
@@ -857,7 +857,7 @@ msgstr "Tareas programadas"
 msgid "Send"
 msgstr "Enviar"
 
-#: lib/pepe_web/live/agents_live.ex:243
+#: lib/pepe_web/live/agents_live.ex:250
 #: lib/pepe_web/live/models_live.ex:350
 #, elixir-autogen, elixir-format
 msgid "Set default"
@@ -908,7 +908,7 @@ msgstr "Este bot habla con"
 msgid "Timezone"
 msgstr "Zona horaria"
 
-#: lib/pepe_web/live/agents_live.ex:449
+#: lib/pepe_web/live/agents_live.ex:456
 #: lib/pepe_web/live/traces_live.ex:400
 #: lib/pepe_web/live/traces_live.ex:530
 #: lib/pepe_web/live/usage_live.ex:220
@@ -939,7 +939,7 @@ msgstr "Qué hacer"
 msgid "When"
 msgstr "Cuándo"
 
-#: lib/pepe_web/live/agents_live.ex:310
+#: lib/pepe_web/live/agents_live.ex:317
 #, elixir-autogen, elixir-format
 msgid "You are ..."
 msgstr "Eres ..."
@@ -963,17 +963,17 @@ msgstr "Agente:"
 msgid "all agents"
 msgstr "todos los agentes"
 
-#: lib/pepe_web/live/agents_live.ex:296
+#: lib/pepe_web/live/agents_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "assistant"
 msgstr "asistente"
 
-#: lib/pepe_web/live/agents_live.ex:574
+#: lib/pepe_web/live/agents_live.ex:581
 #, elixir-autogen, elixir-format
 msgid "blank"
 msgstr "vacío"
 
-#: lib/pepe_web/live/agents_live.ex:228
+#: lib/pepe_web/live/agents_live.ex:235
 #: lib/pepe_web/live/channels_live.ex:426
 #: lib/pepe_web/live/models_live.ex:338
 #, elixir-autogen, elixir-format
@@ -1001,12 +1001,12 @@ msgstr "inactivo"
 msgid "Loading models..."
 msgstr "Cargando modelos..."
 
-#: lib/pepe_web/live/agents_live.ex:238
+#: lib/pepe_web/live/agents_live.ex:245
 #, elixir-autogen, elixir-format
 msgid "Manages:"
 msgstr "Gestiona:"
 
-#: lib/pepe_web/live/agents_live.ex:237
+#: lib/pepe_web/live/agents_live.ex:244
 #, elixir-autogen, elixir-format
 msgid "Messages:"
 msgstr "Mensajes:"
@@ -1016,7 +1016,7 @@ msgstr "Mensajes:"
 msgid "model id (e.g. gpt-5)"
 msgstr "id del modelo (ej.: gpt-5)"
 
-#: lib/pepe_web/live/agents_live.ex:232
+#: lib/pepe_web/live/agents_live.ex:239
 #: lib/pepe_web/live/models_live.ex:355
 #, elixir-autogen, elixir-format
 msgid "Model:"
@@ -1292,7 +1292,7 @@ msgstr "en ello..."
 msgid "working with files..."
 msgstr "trabajando con archivos..."
 
-#: lib/pepe_web/live/agents_live.ex:244
+#: lib/pepe_web/live/agents_live.ex:251
 #: lib/pepe_web/live/plugin_accounts_component.ex:44
 #: lib/pepe_web/live/projects_live.ex:118
 #, elixir-autogen, elixir-format
@@ -1679,7 +1679,7 @@ msgstr "✓ Listo."
 msgid "+ New task"
 msgstr "+ Nueva tarea"
 
-#: lib/pepe_web/live/agents_live.ex:211
+#: lib/pepe_web/live/agents_live.ex:218
 #, elixir-autogen, elixir-format
 msgid "Back to agents"
 msgstr "Volver a agentes"
@@ -1732,7 +1732,7 @@ msgstr "Aún no hay servidores MCP. Agrega uno con \"+ Nuevo servidor\"."
 msgid "Invalid: %{msg}"
 msgstr "No válido: %{msg}"
 
-#: lib/pepe_web/live/agents_live.ex:254
+#: lib/pepe_web/live/agents_live.ex:261
 #: lib/pepe_web/live/channels_live.ex:551
 #: lib/pepe_web/live/connections_component.ex:172
 #: lib/pepe_web/live/connections_component.ex:422
@@ -2168,8 +2168,8 @@ msgstr "Plugins"
 msgid "Refused: the security scan flagged this plugin as dangerous."
 msgstr "Rechazado: el análisis de seguridad marcó este plugin como peligroso."
 
-#: lib/pepe_web/live/agents_live.ex:363
-#: lib/pepe_web/live/agents_live.ex:753
+#: lib/pepe_web/live/agents_live.ex:370
+#: lib/pepe_web/live/agents_live.ex:760
 #: lib/pepe_web/live/chat_live.ex:344
 #: lib/pepe_web/live/models_live.ex:420
 #: lib/pepe_web/live/plugins_live.ex:113
@@ -2223,7 +2223,7 @@ msgstr "Confirma que confías en la fuente antes de instalar."
 msgid "Load earlier messages"
 msgstr "Cargar mensajes anteriores"
 
-#: lib/pepe_web/live/agents_live.ex:547
+#: lib/pepe_web/live/agents_live.ex:554
 #: lib/pepe_web/live/chat_live.ex:163
 #: lib/pepe_web/live/traces_live.ex:310
 #, elixir-autogen, elixir-format
@@ -2674,13 +2674,13 @@ msgstr "Claro (predeterminado)"
 msgid "Logo URL"
 msgstr "URL del logo"
 
-#: lib/pepe_web/live/agents_live.ex:361
+#: lib/pepe_web/live/agents_live.ex:368
 #: lib/pepe_web/live/models_live.ex:418
 #, elixir-autogen, elixir-format
 msgid "Move earlier"
 msgstr "Subir"
 
-#: lib/pepe_web/live/agents_live.ex:362
+#: lib/pepe_web/live/agents_live.ex:369
 #: lib/pepe_web/live/models_live.ex:419
 #, elixir-autogen, elixir-format
 msgid "Move later"
@@ -2712,13 +2712,13 @@ msgstr "Título"
 msgid "Widget created"
 msgstr "Widget creado"
 
-#: lib/pepe_web/live/agents_live.ex:383
+#: lib/pepe_web/live/agents_live.ex:390
 #, elixir-autogen, elixir-format
 msgid "(off)"
 msgstr "(desactivado)"
 
-#: lib/pepe_web/live/agents_live.ex:524
-#: lib/pepe_web/live/agents_live.ex:708
+#: lib/pepe_web/live/agents_live.ex:531
+#: lib/pepe_web/live/agents_live.ex:715
 #, elixir-autogen, elixir-format
 msgid "Access"
 msgstr "Acceso"
@@ -2730,8 +2730,8 @@ msgstr "Acceso"
 msgid "Billing"
 msgstr "Facturación"
 
-#: lib/pepe_web/live/agents_live.ex:446
-#: lib/pepe_web/live/agents_live.ex:707
+#: lib/pepe_web/live/agents_live.ex:453
+#: lib/pepe_web/live/agents_live.ex:714
 #, elixir-autogen, elixir-format
 msgid "Capabilities"
 msgstr "Capacidades"
@@ -2749,7 +2749,7 @@ msgstr "Conexión"
 msgid "Security"
 msgstr "Seguridad"
 
-#: lib/pepe_web/live/agents_live.ex:390
+#: lib/pepe_web/live/agents_live.ex:397
 #, elixir-autogen, elixir-format
 msgid "Simple model"
 msgstr "Modelo simple"
@@ -2786,8 +2786,8 @@ msgstr ""
 "Este espacio de trabajo llegó a su límite mensual de mensajes. Se reanuda el"
 " mes que viene, o un administrador puede subir el límite."
 
-#: lib/pepe_web/live/agents_live.ex:569
-#: lib/pepe_web/live/agents_live.ex:709
+#: lib/pepe_web/live/agents_live.ex:576
+#: lib/pepe_web/live/agents_live.ex:716
 #, elixir-autogen, elixir-format
 msgid "Limits"
 msgstr "Límites"
@@ -3171,13 +3171,13 @@ msgstr "intento %{n}/%{max}"
 msgid "CPU"
 msgstr "CPU"
 
-#: lib/pepe_web/live/agents_live.ex:233
+#: lib/pepe_web/live/agents_live.ex:240
 #: lib/pepe_web/live/overview_live.ex:163
 #, elixir-autogen, elixir-format
 msgid "Conversations"
 msgstr "Conversaciones"
 
-#: lib/pepe_web/live/agents_live.ex:236
+#: lib/pepe_web/live/agents_live.ex:243
 #: lib/pepe_web/live/overview_live.ex:161
 #, elixir-autogen, elixir-format
 msgid "Memory"
@@ -3219,7 +3219,7 @@ msgstr ""
 "\n"
 "Corrige justo eso y entrega el resultado corregido.\n"
 
-#: lib/pepe_web/live/agents_live.ex:411
+#: lib/pepe_web/live/agents_live.ex:418
 #, elixir-autogen, elixir-format
 msgid "Complex model"
 msgstr "Modelo complejo"
@@ -3229,12 +3229,12 @@ msgstr "Modelo complejo"
 msgid "I couldn't make out any speech in that."
 msgstr "No pude entender ninguna voz en ese audio."
 
-#: lib/pepe_web/live/agents_live.ex:419
+#: lib/pepe_web/live/agents_live.ex:426
 #, elixir-autogen, elixir-format
 msgid "Chores"
 msgstr "Tareas auxiliares"
 
-#: lib/pepe_web/live/agents_live.ex:425
+#: lib/pepe_web/live/agents_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Utility model"
 msgstr "Modelo auxiliar"
@@ -3398,7 +3398,7 @@ msgstr "escribe fuera de su espacio de trabajo"
 msgid "Projects"
 msgstr "Proyectos"
 
-#: lib/pepe_web/live/agents_live.ex:967
+#: lib/pepe_web/live/agents_live.ex:978
 #, elixir-autogen, elixir-format
 msgid "Couldn't save %{name}: the name must be letters, digits, - or _."
 msgstr ""
@@ -3419,17 +3419,17 @@ msgstr "Esta ejecución ya está guardada como caso de eval."
 msgid "Unknown language."
 msgstr "Idioma desconocido."
 
-#: lib/pepe_web/live/agents_live.ex:346
+#: lib/pepe_web/live/agents_live.ex:353
 #, elixir-autogen, elixir-format
 msgid "Backup models"
 msgstr "Modelos de respaldo"
 
-#: lib/pepe_web/live/agents_live.ex:353
+#: lib/pepe_web/live/agents_live.ex:360
 #, elixir-autogen, elixir-format
 msgid "Set a custom list for this agent"
 msgstr "Usar una lista propia para este agente"
 
-#: lib/pepe_web/live/agents_live.ex:466
+#: lib/pepe_web/live/agents_live.ex:473
 #, elixir-autogen, elixir-format
 msgid "Auto-approve"
 msgstr "Aprobar automáticamente"
@@ -3439,39 +3439,39 @@ msgstr "Aprobar automáticamente"
 msgid "Error detail"
 msgstr "Detalle del error"
 
-#: lib/pepe_web/live/agents_live.ex:585
+#: lib/pepe_web/live/agents_live.ex:592
 #: lib/pepe_web/live/channels_live.ex:416
 #: lib/pepe_web/live/channels_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Ambient"
 msgstr "Resumido"
 
-#: lib/pepe_web/live/agents_live.ex:584
+#: lib/pepe_web/live/agents_live.ex:591
 #: lib/pepe_web/live/channels_live.ex:415
 #: lib/pepe_web/live/channels_live.ex:429
 #, elixir-autogen, elixir-format
 msgid "Detailed"
 msgstr "Detallado"
 
-#: lib/pepe_web/live/agents_live.ex:586
+#: lib/pepe_web/live/agents_live.ex:593
 #: lib/pepe_web/live/channels_live.ex:417
 #: lib/pepe_web/live/channels_live.ex:435
 #, elixir-autogen, elixir-format
 msgid "Nothing"
 msgstr "Nada"
 
-#: lib/pepe_web/live/agents_live.ex:583
+#: lib/pepe_web/live/agents_live.ex:590
 #: lib/pepe_web/live/channels_live.ex:426
 #, elixir-autogen, elixir-format
 msgid "React"
 msgstr "Reaccionar"
 
-#: lib/pepe_web/live/agents_live.ex:580
+#: lib/pepe_web/live/agents_live.ex:587
 #, elixir-autogen, elixir-format
 msgid "(while this agent works)"
 msgstr "(mientras el agente trabaja)"
 
-#: lib/pepe_web/live/agents_live.ex:571
+#: lib/pepe_web/live/agents_live.ex:578
 #, elixir-autogen, elixir-format
 msgid "Max steps"
 msgstr "Máx. de pasos"
@@ -3488,12 +3488,12 @@ msgstr ""
 "Este tema quedó vinculado al agente %{name} (se mantiene tras /new y "
 "reinicios)."
 
-#: lib/pepe_web/live/agents_live.ex:582
+#: lib/pepe_web/live/agents_live.ex:589
 #, elixir-autogen, elixir-format
 msgid "Use the channel's setting"
 msgstr "Usar el ajuste del canal"
 
-#: lib/pepe_web/live/agents_live.ex:572
+#: lib/pepe_web/live/agents_live.ex:579
 #, elixir-autogen, elixir-format
 msgid "no limit"
 msgstr "sin límite"
@@ -3596,7 +3596,7 @@ msgstr "Responsable"
 msgid "Auto-detect"
 msgstr "Detección automática"
 
-#: lib/pepe_web/live/agents_live.ex:690
+#: lib/pepe_web/live/agents_live.ex:697
 #: lib/pepe_web/live/board_live.ex:127
 #: lib/pepe_web/live/board_live.ex:130
 #: lib/pepe_web/live/learning_live.ex:79
@@ -3791,7 +3791,7 @@ msgstr "Esta card sigue en ejecución. ¿Archivarla igualmente?"
 msgid "%{n} runs"
 msgstr "%{n} ejecuciones"
 
-#: lib/pepe_web/live/agents_live.ex:936
+#: lib/pepe_web/live/agents_live.ex:944
 #, elixir-autogen, elixir-format
 msgid "An agent named %{name} already exists (maybe with different capitalization)."
 msgstr "Ya existe un agente llamado %{name} (quizá con otras mayúsculas)."
@@ -4146,12 +4146,12 @@ msgstr "debe ser \"project\" o \"bare\" en modo agent_field"
 msgid "project"
 msgstr "proyecto"
 
-#: lib/pepe_web/live/agents_live.ex:764
+#: lib/pepe_web/live/agents_live.ex:771
 #, elixir-autogen, elixir-format
 msgid "(builtin)"
 msgstr "(integrado)"
 
-#: lib/pepe_web/live/agents_live.ex:509
+#: lib/pepe_web/live/agents_live.ex:516
 #, elixir-autogen, elixir-format
 msgid "Default"
 msgstr "Predeterminado"
@@ -4195,7 +4195,7 @@ msgstr ""
 "El servidor de autorización de este servidor no permite registro dinámico. "
 "Fija un client_id en config.json."
 
-#: lib/pepe_web/live/agents_live.ex:514
+#: lib/pepe_web/live/agents_live.ex:521
 #, elixir-autogen, elixir-format
 msgid "not installed"
 msgstr "no instalado"
@@ -4234,7 +4234,7 @@ msgstr "%{n} verificaciones hasta ahora"
 msgid "%{n} tokens"
 msgstr "%{n} tokens"
 
-#: lib/pepe_web/live/agents_live.ex:757
+#: lib/pepe_web/live/agents_live.ex:764
 #, elixir-autogen, elixir-format
 msgid "+ Add an agent..."
 msgstr "+ Añadir un agente..."
@@ -4415,7 +4415,7 @@ msgstr "En 2 semanas"
 msgid "In 3 days"
 msgstr "En 3 días"
 
-#: lib/pepe_web/live/agents_live.ex:545
+#: lib/pepe_web/live/agents_live.ex:552
 #, elixir-autogen, elixir-format
 msgid "Itself only"
 msgstr "Solo él"
@@ -4445,7 +4445,7 @@ msgstr "Modelo..."
 msgid "Monday"
 msgstr "Lunes"
 
-#: lib/pepe_web/live/agents_live.ex:475
+#: lib/pepe_web/live/agents_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "Never ask"
 msgstr "No preguntar nunca"
@@ -4465,7 +4465,7 @@ msgstr "Próxima verificación %{at}"
 msgid "No"
 msgstr "No"
 
-#: lib/pepe_web/live/agents_live.ex:760
+#: lib/pepe_web/live/agents_live.ex:767
 #, elixir-autogen, elixir-format
 msgid "No other agent in this project to pick."
 msgstr "No hay otros agentes en este proyecto."
@@ -4477,7 +4477,7 @@ msgstr ""
 "Aún no hay tareas programadas en este proyecto. Crea una con \"+ Nueva "
 "tarea\"."
 
-#: lib/pepe_web/live/agents_live.ex:546
+#: lib/pepe_web/live/agents_live.ex:553
 #, elixir-autogen, elixir-format
 msgid "Nobody"
 msgstr "Nadie"
@@ -4522,7 +4522,7 @@ msgstr "Sábado"
 msgid "Server"
 msgstr "Servidor"
 
-#: lib/pepe_web/live/agents_live.ex:548
+#: lib/pepe_web/live/agents_live.ex:555
 #, elixir-autogen, elixir-format
 msgid "Specific agents"
 msgstr "Agentes concretos"
@@ -5588,38 +5588,38 @@ msgstr "Plan"
 msgid "Show the goal"
 msgstr "Mostrar el objetivo"
 
-#: lib/pepe_web/live/agents_live.ex:221
+#: lib/pepe_web/live/agents_live.ex:228
 #, elixir-autogen, elixir-format
 msgid "Continue editing"
 msgstr "Seguir editando"
 
-#: lib/pepe_web/live/agents_live.ex:688
+#: lib/pepe_web/live/agents_live.ex:695
 #, elixir-autogen, elixir-format
 msgid "Discard draft"
 msgstr "Descartar borrador"
 
-#: lib/pepe_web/live/agents_live.ex:687
+#: lib/pepe_web/live/agents_live.ex:694
 #, elixir-autogen, elixir-format
 msgid "Discard the draft and go back to the saved version?"
 msgstr "¿Descartar el borrador y volver a la versión guardada?"
 
-#: lib/pepe_web/live/agents_live.ex:219
-#: lib/pepe_web/live/agents_live.ex:229
+#: lib/pepe_web/live/agents_live.ex:226
+#: lib/pepe_web/live/agents_live.ex:236
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr "Borrador"
 
-#: lib/pepe_web/live/agents_live.ex:682
+#: lib/pepe_web/live/agents_live.ex:689
 #, elixir-autogen, elixir-format
 msgid "Draft saved. It is not live until you press Save."
 msgstr "Borrador guardado. No se aplica hasta que pulses Guardar."
 
-#: lib/pepe_web/live/agents_live.ex:218
+#: lib/pepe_web/live/agents_live.ex:225
 #, elixir-autogen, elixir-format
 msgid "New agent"
 msgstr "Nuevo agente"
 
-#: lib/pepe_web/live/agents_live.ex:684
+#: lib/pepe_web/live/agents_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "No unsaved changes."
 msgstr "No hay cambios sin guardar."
@@ -5674,7 +5674,7 @@ msgstr "Atención"
 msgid "Home"
 msgstr "Inicio"
 
-#: lib/pepe_web/live/agents_live.ex:234
+#: lib/pepe_web/live/agents_live.ex:241
 #, elixir-autogen, elixir-format
 msgid "%{count} live"
 msgstr "%{count} activas"
@@ -5914,19 +5914,19 @@ msgid_plural "%{count} agents"
 msgstr[0] "%{count} agente"
 msgstr[1] "%{count} agentes"
 
-#: lib/pepe_web/live/agents_live.ex:574
+#: lib/pepe_web/live/agents_live.ex:581
 #, elixir-autogen, elixir-format
 msgid "No limit: the agent keeps going until the task is done."
 msgstr "Sin límite: el agente sigue hasta terminar la tarea."
 
-#: lib/pepe_web/live/agents_live.ex:575
+#: lib/pepe_web/live/agents_live.ex:582
 #, elixir-autogen, elixir-format
 msgid "Set a number only to cap long tasks. A low cap can stop work halfway."
 msgstr ""
 "Pon un número solo para limitar tareas largas. Un límite bajo puede cortar "
 "el trabajo a la mitad."
 
-#: lib/pepe_web/live/agents_live.ex:637
+#: lib/pepe_web/live/agents_live.ex:644
 #, elixir-autogen, elixir-format
 msgid "The agent may add one short tip about a related feature when it fits."
 msgstr ""
@@ -6053,42 +6053,42 @@ msgstr ""
 "%{reminder} solo te envía un mensaje. %{promise} hace que el agente haga "
 "primero la tarea."
 
-#: lib/pepe_web/live/agents_live.ex:413
+#: lib/pepe_web/live/agents_live.ex:420
 #, elixir-autogen, elixir-format
 msgid "(Default model)"
 msgstr "(Modelo predeterminado)"
 
-#: lib/pepe_web/live/agents_live.ex:492
+#: lib/pepe_web/live/agents_live.ex:499
 #, elixir-autogen, elixir-format
 msgid "(Hide personal data in messages)"
 msgstr "(Ocultar datos personales en los mensajes)"
 
-#: lib/pepe_web/live/agents_live.ex:571
+#: lib/pepe_web/live/agents_live.ex:578
 #, elixir-autogen, elixir-format
 msgid "(Most tool uses per task)"
 msgstr "(Máximo de usos de herramientas por tarea)"
 
-#: lib/pepe_web/live/agents_live.ex:427
+#: lib/pepe_web/live/agents_live.ex:434
 #, elixir-autogen, elixir-format
 msgid "(Off: names conversations without an AI model)"
 msgstr "(Desactivado: pone nombre a las conversaciones sin un modelo de IA)"
 
-#: lib/pepe_web/live/agents_live.ex:414
+#: lib/pepe_web/live/agents_live.ex:421
 #, elixir-autogen, elixir-format
 msgid "(This agent's own model, chosen above)"
 msgstr "(El modelo propio de este agente, elegido arriba)"
 
-#: lib/pepe_web/live/agents_live.ex:466
+#: lib/pepe_web/live/agents_live.ex:473
 #, elixir-autogen, elixir-format
 msgid "(Tools it can use without asking you)"
 msgstr "(Herramientas que puede usar sin preguntarte)"
 
-#: lib/pepe_web/live/agents_live.ex:340
+#: lib/pepe_web/live/agents_live.ex:347
 #, elixir-autogen, elixir-format
 msgid "(Use the default model)"
 msgstr "(Usar el modelo predeterminado)"
 
-#: lib/pepe_web/live/agents_live.ex:449
+#: lib/pepe_web/live/agents_live.ex:456
 #, elixir-autogen, elixir-format
 msgid "(What this agent can do)"
 msgstr "(Qué puede hacer este agente)"
@@ -6123,7 +6123,7 @@ msgstr "(empieza de cero cada vez, no recuerda conversaciones anteriores)"
 msgid "(tidied up, waiting for your OK)"
 msgstr "(ordenado, esperando tu visto bueno)"
 
-#: lib/pepe_web/live/agents_live.ex:367
+#: lib/pepe_web/live/agents_live.ex:374
 #: lib/pepe_web/live/models_live.ex:424
 #, elixir-autogen, elixir-format
 msgid "+ Add a backup model..."
@@ -6174,7 +6174,7 @@ msgstr ""
 "Ya existe una conexión de modelo llamada %{name}, así que esta se guardó "
 "como %{final}."
 
-#: lib/pepe_web/live/agents_live.ex:783
+#: lib/pepe_web/live/agents_live.ex:790
 #, elixir-autogen, elixir-format
 msgid "A model on your machine hides names and free text, and can put them back in the reply."
 msgstr ""
@@ -6263,14 +6263,14 @@ msgstr ""
 "conversaciones, funcionan comandos como /new y lo que hablas se puede "
 "guardar en la memoria."
 
-#: lib/pepe_web/live/agents_live.ex:645
+#: lib/pepe_web/live/agents_live.ex:652
 #, elixir-autogen, elixir-format
 msgid "After a multi-step task, it may offer to save it as a reusable skill. It never saves without your yes."
 msgstr ""
 "Tras una tarea de varios pasos, puede ofrecer guardarla como skill "
 "reutilizable. Nunca guarda sin tu visto bueno."
 
-#: lib/pepe_web/live/agents_live.ex:543
+#: lib/pepe_web/live/agents_live.ex:550
 #, elixir-autogen, elixir-format
 msgid "Agents it can manage"
 msgstr "Agentes que puede gestionar"
@@ -6281,7 +6281,7 @@ msgstr "Agentes que puede gestionar"
 msgid "Allowed website"
 msgstr "Sitio web permitido"
 
-#: lib/pepe_web/live/agents_live.ex:667
+#: lib/pepe_web/live/agents_live.ex:674
 #, elixir-autogen, elixir-format
 msgid "Also back up for terminal commands"
 msgstr "Hacer copia también para los comandos de terminal"
@@ -6318,7 +6318,7 @@ msgstr ""
 "Un agente hace el mismo trabajo según un horario y te informa del resultado."
 " Solo funciona mientras Pepe está en marcha."
 
-#: lib/pepe_web/live/agents_live.ex:208
+#: lib/pepe_web/live/agents_live.ex:215
 #, elixir-autogen, elixir-format
 msgid "An agent is an assistant with its own instructions, AI model and tools. Set who it is and what it can do."
 msgstr ""
@@ -6349,7 +6349,7 @@ msgstr ""
 "Cualquiera puede verlo en el código de tu página, por eso va ligado a un "
 "agente y a un sitio web."
 
-#: lib/pepe_web/live/agents_live.ex:469
+#: lib/pepe_web/live/agents_live.ex:476
 #, elixir-autogen, elixir-format
 msgid "Approval comes back after the agent reads outside files or web pages, in case they hide harmful instructions."
 msgstr ""
@@ -6380,7 +6380,7 @@ msgstr ""
 "Automático elige el adecuado. Elige uno concreto solo si el servidor admite "
 "únicamente ese."
 
-#: lib/pepe_web/live/agents_live.ex:659
+#: lib/pepe_web/live/agents_live.ex:666
 #, elixir-autogen, elixir-format
 msgid "Back up files before changing them"
 msgstr "Hacer copia de los archivos antes de cambiarlos"
@@ -6391,7 +6391,7 @@ msgstr "Hacer copia de los archivos antes de cambiarlos"
 msgid "Billable: with your project markup (what the client pays)"
 msgstr "Facturable: con el margen de tu proyecto (lo que paga el cliente)"
 
-#: lib/pepe_web/live/agents_live.ex:315
+#: lib/pepe_web/live/agents_live.ex:322
 #, elixir-autogen, elixir-format
 msgid "Blank = use the instructions above"
 msgstr "Vacío = usar las instrucciones de arriba"
@@ -6411,7 +6411,7 @@ msgstr "Identificación fiscal de persona en Brasil (CPF)"
 msgid "Brazilian postal code (CEP)"
 msgstr "Código postal de Brasil (CEP)"
 
-#: lib/pepe_web/live/agents_live.ex:527
+#: lib/pepe_web/live/agents_live.ex:534
 #, elixir-autogen, elixir-format
 msgid "Can message other agents"
 msgstr "Puede enviar mensajes a otros agentes"
@@ -6421,7 +6421,7 @@ msgstr "Puede enviar mensajes a otros agentes"
 msgid "Cancelled. It will not check again."
 msgstr "Cancelado. No volverá a comprobar."
 
-#: lib/pepe_web/live/agents_live.ex:437
+#: lib/pepe_web/live/agents_live.ex:444
 #, elixir-autogen, elixir-format
 msgid "Catches requests like \"remind me Friday\" and follows up on time."
 msgstr "Detecta peticiones como \"recuérdame el viernes\" y responde a tiempo."
@@ -6441,7 +6441,7 @@ msgstr "Cambia en cuanto eliges una."
 msgid "Check every (hours)"
 msgstr "Comprobar cada (horas)"
 
-#: lib/pepe_web/live/agents_live.ex:487
+#: lib/pepe_web/live/agents_live.ex:494
 #, elixir-autogen, elixir-format
 msgid "Check some tools above first. Until then there is nothing to approve."
 msgstr ""
@@ -6461,7 +6461,7 @@ msgstr ""
 msgid "Choose when it is due"
 msgstr "Elige cuándo vence"
 
-#: lib/pepe_web/live/agents_live.ex:528
+#: lib/pepe_web/live/agents_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "Choose which agents this one can send messages to. If none, it can't contact any."
 msgstr ""
@@ -6490,7 +6490,7 @@ msgstr "Conectado. Los datos de acceso funcionan."
 msgid "Connection %{s} removed."
 msgstr "Conexión %{s} eliminada."
 
-#: lib/pepe_web/live/agents_live.ex:669
+#: lib/pepe_web/live/agents_live.ex:676
 #, elixir-autogen, elixir-format
 msgid "Copies the folder around terminal commands too, so /rewind can undo them."
 msgstr ""
@@ -6537,7 +6537,7 @@ msgstr ""
 msgid "Due, being sent"
 msgstr "Vence, enviándose"
 
-#: lib/pepe_web/live/agents_live.ex:503
+#: lib/pepe_web/live/agents_live.ex:510
 #, elixir-autogen, elixir-format
 msgid "Each one lets an add-on replace a part of how the agent works. Default uses the project's setting."
 msgstr ""
@@ -6550,7 +6550,7 @@ msgid "Each set covers the usual data types for one country or region."
 msgstr ""
 "Cada conjunto cubre los tipos de datos habituales de un país o región."
 
-#: lib/pepe_web/live/agents_live.ex:375
+#: lib/pepe_web/live/agents_live.ex:382
 #, elixir-autogen, elixir-format
 msgid "Easy vs hard messages"
 msgstr "Mensajes fáciles y difíciles"
@@ -6575,7 +6575,7 @@ msgstr "Costo estimado del proveedor para esta tarea, según su uso."
 msgid "Every model call this message needed, in order"
 msgstr "Cada llamada al modelo que necesitó este mensaje, en orden"
 
-#: lib/pepe_web/live/agents_live.ex:480
+#: lib/pepe_web/live/agents_live.ex:487
 #, elixir-autogen, elixir-format
 msgid "Every tool this agent has will run without asking you."
 msgstr "Todas las herramientas de este agente se ejecutarán sin preguntarte."
@@ -6592,7 +6592,7 @@ msgid "Fill in the details, then paste the Webhook URL into the provider's setti
 msgstr ""
 "Completa los datos y pega la URL del webhook en los ajustes del proveedor."
 
-#: lib/pepe_web/live/agents_live.ex:782
+#: lib/pepe_web/live/agents_live.ex:789
 #, elixir-autogen, elixir-format
 msgid "Finds CPF, emails, card and phone numbers"
 msgstr "Encuentra CPF, correos, tarjetas y teléfonos"
@@ -6609,7 +6609,7 @@ msgstr ""
 msgid "Fixed key in a header"
 msgstr "Clave fija en un encabezado"
 
-#: lib/pepe_web/live/agents_live.ex:435
+#: lib/pepe_web/live/agents_live.ex:442
 #, elixir-autogen, elixir-format
 msgid "Follow up on promises"
 msgstr "Seguimiento de promesas"
@@ -6626,7 +6626,7 @@ msgstr ""
 msgid "For another setup"
 msgstr "Para otra configuración"
 
-#: lib/pepe_web/live/agents_live.ex:322
+#: lib/pepe_web/live/agents_live.ex:329
 #, elixir-autogen, elixir-format
 msgid "Full instructions"
 msgstr "Instrucciones completas"
@@ -6660,7 +6660,7 @@ msgstr ""
 "GitHub, ...). Escribe las claves como ${ENV_VAR} para que no queden en el "
 "archivo de ajustes."
 
-#: lib/pepe_web/live/agents_live.ex:370
+#: lib/pepe_web/live/agents_live.ex:377
 #, elixir-autogen, elixir-format
 msgid "Go back to the connection's backup list"
 msgstr "Volver a la lista de respaldo de la conexión"
@@ -6726,21 +6726,21 @@ msgid "I trust this source and understand it gets full access to this machine."
 msgstr ""
 "Confío en esta fuente y entiendo que tendrá acceso total a este equipo."
 
-#: lib/pepe_web/live/agents_live.ex:468
+#: lib/pepe_web/live/agents_live.ex:475
 #, elixir-autogen, elixir-format
 msgid "If nothing is checked, it asks you before every risky action. This is the safest option."
 msgstr ""
 "Si no marcas nada, te pregunta antes de cada acción riesgosa. Es la opción "
 "más segura."
 
-#: lib/pepe_web/live/agents_live.ex:402
+#: lib/pepe_web/live/agents_live.ex:409
 #, elixir-autogen, elixir-format
 msgid "If you send another message while the agent is still working, it checks whether it changes the task and uses it right away. If unsure, it answers after."
 msgstr ""
 "Si envías otro mensaje mientras el agente trabaja, comprueba si cambia la "
 "tarea y lo aplica enseguida. Si no está seguro, responde después."
 
-#: lib/pepe_web/live/agents_live.ex:594
+#: lib/pepe_web/live/agents_live.ex:601
 #, elixir-autogen, elixir-format
 msgid "Ignore the monthly message limit"
 msgstr "Ignorar el límite mensual de mensajes"
@@ -6751,14 +6751,14 @@ msgid "Install is locked until you tick the box above."
 msgstr ""
 "La instalación sigue bloqueada hasta que marques la casilla de arriba."
 
-#: lib/pepe_web/live/agents_live.ex:309
+#: lib/pepe_web/live/agents_live.ex:316
 #: lib/pepe_web/live/scheduled_live.ex:219
 #: lib/pepe_web/live/traces_live.ex:538
 #, elixir-autogen, elixir-format
 msgid "Instructions"
 msgstr "Instrucciones"
 
-#: lib/pepe_web/live/agents_live.ex:314
+#: lib/pepe_web/live/agents_live.ex:321
 #, elixir-autogen, elixir-format
 msgid "Instructions from Langfuse (optional)"
 msgstr "Instrucciones desde Langfuse (opcional)"
@@ -6768,14 +6768,14 @@ msgstr "Instrucciones desde Langfuse (opcional)"
 msgid "It is shown only once. Keep it somewhere safe."
 msgstr "Se muestra una sola vez. Guárdalo en un lugar seguro."
 
-#: lib/pepe_web/live/agents_live.ex:596
+#: lib/pepe_web/live/agents_live.ex:603
 #, elixir-autogen, elixir-format
 msgid "Keeps answering after the project reaches its monthly message limit. The spending limit still applies."
 msgstr ""
 "Sigue respondiendo cuando el proyecto llega a su límite mensual de mensajes."
 " El límite de gasto sigue aplicándose."
 
-#: lib/pepe_web/live/agents_live.ex:661
+#: lib/pepe_web/live/agents_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Keeps copies for about two weeks so you can undo changes with /rewind."
 msgstr ""
@@ -6876,7 +6876,7 @@ msgstr ""
 msgid "Mark unused after (days)"
 msgstr "Marcar sin uso después de (días)"
 
-#: lib/pepe_web/live/agents_live.ex:785
+#: lib/pepe_web/live/agents_live.ex:792
 #, elixir-autogen, elixir-format
 msgid "Microsoft Presidio service, reached over HTTP"
 msgstr "Servicio Microsoft Presidio, al que se accede por HTTP"
@@ -6900,7 +6900,7 @@ msgstr ""
 "La confianza mínima debe ser un número entre 0 y 1, como 0.5. No se guardó "
 "nada."
 
-#: lib/pepe_web/live/agents_live.ex:336
+#: lib/pepe_web/live/agents_live.ex:343
 #: lib/pepe_web/live/models_live.ex:394
 #, elixir-autogen, elixir-format
 msgid "Model and backups"
@@ -6942,7 +6942,7 @@ msgstr "Mi widget web"
 msgid "Next check soon"
 msgstr "Próxima revisión pronto"
 
-#: lib/pepe_web/live/agents_live.ex:561
+#: lib/pepe_web/live/agents_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "No agent chosen yet, so it can't manage anyone."
 msgstr "Aún no hay un agente elegido, así que no puede gestionar a nadie."
@@ -7018,7 +7018,7 @@ msgstr "No se registró uso para esta tarea."
 msgid "No watches. Ask an agent in chat to \"notify me when ...\"."
 msgstr "No hay watches. Pídele a un agente en el chat: \"avísame cuando ...\"."
 
-#: lib/pepe_web/live/agents_live.ex:607
+#: lib/pepe_web/live/agents_live.ex:614
 #, elixir-autogen, elixir-format
 msgid "Normally approval comes back after the agent reads a file or web page, since it could hide harmful instructions. Turn on only for agents you trust."
 msgstr ""
@@ -7049,14 +7049,14 @@ msgstr ""
 "Desactivado por defecto. Si lo activas, el detalle de la tarea incluye "
 "también los mensajes y lo que devolvieron las herramientas."
 
-#: lib/pepe_web/live/agents_live.ex:621
+#: lib/pepe_web/live/agents_live.ex:628
 #, elixir-autogen, elixir-format
 msgid "Off: it only looks in the current conversation. On: it can look in every conversation in this project, including other people's."
 msgstr ""
 "Desactivado: solo busca en la conversación actual. Activado: puede buscar en"
 " todas las conversaciones de este proyecto, incluidas las de otras personas."
 
-#: lib/pepe_web/live/agents_live.ex:643
+#: lib/pepe_web/live/agents_live.ex:650
 #, elixir-autogen, elixir-format
 msgid "Offer to save what it learns"
 msgstr "Ofrecer guardar lo que aprende"
@@ -7130,14 +7130,14 @@ msgstr ""
 msgid "Open this link to allow access, then come back:"
 msgstr "Abre este enlace para permitir el acceso y vuelve:"
 
-#: lib/pepe_web/live/agents_live.ex:421
+#: lib/pepe_web/live/agents_live.ex:428
 #, elixir-autogen, elixir-format
 msgid "Optional cheaper model for small jobs, like naming conversations."
 msgstr ""
 "Modelo opcional y más barato para trabajos pequeños, como poner nombre a las"
 " conversaciones."
 
-#: lib/pepe_web/live/agents_live.ex:377
+#: lib/pepe_web/live/agents_live.ex:384
 #, elixir-autogen, elixir-format
 msgid "Optional. Easy messages go to the model below, hard ones to this agent's own model."
 msgstr ""
@@ -7199,7 +7199,7 @@ msgstr "Datos personales son los que identifican a una persona"
 msgid "Pick a day, or type something like \"in 5 days\". What you type is used."
 msgstr "Elige un día o escribe algo como \"en 5 días\". Se usa lo que escribas."
 
-#: lib/pepe_web/live/agents_live.ex:439
+#: lib/pepe_web/live/agents_live.ex:446
 #, elixir-autogen, elixir-format
 msgid "Pick a model for small jobs above, or this does nothing."
 msgstr "Elige arriba un modelo para trabajos pequeños, o esto no hace nada."
@@ -7286,7 +7286,7 @@ msgstr ""
 "Al renombrar se actualizan todos los agentes, tareas programadas, reglas de "
 "privacidad y valores predeterminados que usan esta conexión."
 
-#: lib/pepe_web/live/agents_live.ex:588
+#: lib/pepe_web/live/agents_live.ex:595
 #, elixir-autogen, elixir-format
 msgid "Replaces the channel's setting for this agent only."
 msgstr "Reemplaza el ajuste del canal solo para este agente."
@@ -7341,7 +7341,7 @@ msgstr ""
 "Guardado en el grupo de pruebas \"recorded\". Desde ahora se comprueba cada "
 "vez que ejecutes tus pruebas."
 
-#: lib/pepe_web/live/agents_live.ex:619
+#: lib/pepe_web/live/agents_live.ex:626
 #, elixir-autogen, elixir-format
 msgid "Search all conversations in this project"
 msgstr "Buscar en todas las conversaciones de este proyecto"
@@ -7387,7 +7387,7 @@ msgstr ""
 msgid "Separating customers' data"
 msgstr "Separar los datos de los clientes"
 
-#: lib/pepe_web/live/agents_live.ex:497
+#: lib/pepe_web/live/agents_live.ex:504
 #, elixir-autogen, elixir-format
 msgid "Set up each option under Privacy. If none is checked, nothing is hidden."
 msgstr ""
@@ -7399,12 +7399,12 @@ msgstr ""
 msgid "Settings saved."
 msgstr "Ajustes guardados."
 
-#: lib/pepe_web/live/agents_live.ex:627
+#: lib/pepe_web/live/agents_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "Shorten old messages gradually"
 msgstr "Resumir poco a poco los mensajes antiguos"
 
-#: lib/pepe_web/live/agents_live.ex:580
+#: lib/pepe_web/live/agents_live.ex:587
 #, elixir-autogen, elixir-format
 msgid "Show progress"
 msgstr "Mostrar progreso"
@@ -7432,7 +7432,7 @@ msgstr ""
 "Las skills que un agente escribió y no se usan se marcan como sin uso y "
 "luego se archivan. No se elimina nada."
 
-#: lib/pepe_web/live/agents_live.ex:605
+#: lib/pepe_web/live/agents_live.ex:612
 #, elixir-autogen, elixir-format
 msgid "Skip approval after reading files or web pages"
 msgstr "Omitir la aprobación tras leer archivos o páginas web"
@@ -7454,12 +7454,12 @@ msgstr ""
 "Se detuvo mientras se enviaba. No lo intentará de nuevo solo, así que "
 "cancélalo."
 
-#: lib/pepe_web/live/agents_live.ex:635
+#: lib/pepe_web/live/agents_live.ex:642
 #, elixir-autogen, elixir-format
 msgid "Suggest other features after a task"
 msgstr "Sugerir otras funciones tras una tarea"
 
-#: lib/pepe_web/live/agents_live.ex:629
+#: lib/pepe_web/live/agents_live.ex:636
 #, elixir-autogen, elixir-format
 msgid "Summarizes only the oldest messages each time, not everything at once. This can raise cost slightly."
 msgstr ""
@@ -7479,12 +7479,12 @@ msgstr ""
 "nada entre chats ni se guarda en la memoria, y comandos como /new se leen "
 "como texto normal."
 
-#: lib/pepe_web/live/agents_live.ex:501
+#: lib/pepe_web/live/agents_live.ex:508
 #, elixir-autogen, elixir-format
 msgid "Swappable parts"
 msgstr "Piezas intercambiables"
 
-#: lib/pepe_web/live/agents_live.ex:400
+#: lib/pepe_web/live/agents_live.ex:407
 #, elixir-autogen, elixir-format
 msgid "Take corrections while working"
 msgstr "Aceptar correcciones mientras trabaja"
@@ -7533,14 +7533,14 @@ msgstr "No se pudo hacer la limpieza."
 msgid "The color must be a hex code like #ea580c."
 msgstr "El color debe ser un código hexadecimal como #ea580c."
 
-#: lib/pepe_web/live/agents_live.ex:452
+#: lib/pepe_web/live/agents_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "The description under each tool is read by the AI, so it is always in English."
 msgstr ""
 "La descripción de cada herramienta la lee la IA, por eso siempre está en "
 "inglés."
 
-#: lib/pepe_web/live/agents_live.ex:328
+#: lib/pepe_web/live/agents_live.ex:335
 #, elixir-autogen, elixir-format
 msgid "The full text sent to the AI in every chat. The instructions above are only part of it."
 msgstr ""
@@ -7577,7 +7577,7 @@ msgid "The swap back happens on your machine, so the model only ever sees the pl
 msgstr ""
 "La restitución ocurre en tu equipo, así que el modelo solo ve el marcador."
 
-#: lib/pepe_web/live/agents_live.ex:679
+#: lib/pepe_web/live/agents_live.ex:686
 #, elixir-autogen, elixir-format
 msgid "This agent was edited after you started this draft. Saving will replace those edits."
 msgstr ""
@@ -7683,7 +7683,7 @@ msgstr ""
 "Se usa para mensajes en ambos sentidos, salvo que pongas direcciones "
 "separadas abajo."
 
-#: lib/pepe_web/live/agents_live.ex:348
+#: lib/pepe_web/live/agents_live.ex:355
 #, elixir-autogen, elixir-format
 msgid "Used in order if the main model fails. Most people can skip this."
 msgstr ""
@@ -7702,21 +7702,21 @@ msgstr ""
 "Usa por defecto la variable de entorno %{env} (%{status}). Pega una clave "
 "para cargar sus modelos ahora."
 
-#: lib/pepe_web/live/agents_live.ex:404
+#: lib/pepe_web/live/agents_live.ex:411
 #, elixir-autogen, elixir-format
 msgid "Uses the agent's own model for this check unless you pick a cheaper one above."
 msgstr ""
 "Usa el modelo propio del agente para esta comprobación, salvo que elijas uno"
 " más barato arriba."
 
-#: lib/pepe_web/live/agents_live.ex:317
+#: lib/pepe_web/live/agents_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Uses the instructions stored in Langfuse. If they can't be loaded, uses the ones above."
 msgstr ""
 "Usa las instrucciones guardadas en Langfuse. Si no se pueden cargar, usa las"
 " de arriba."
 
-#: lib/pepe_web/live/agents_live.ex:352
+#: lib/pepe_web/live/agents_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Using the backup list from the model connection."
 msgstr "Usando la lista de respaldo de la conexión de modelo."
@@ -7731,7 +7731,7 @@ msgstr "Transcripción de mensajes de voz"
 msgid "Waiting for your OK"
 msgstr "Esperando tu visto bueno"
 
-#: lib/pepe_web/live/agents_live.ex:325
+#: lib/pepe_web/live/agents_live.ex:332
 #, elixir-autogen, elixir-format
 msgid "What the AI really receives, not just the instructions above"
 msgstr "Lo que la IA recibe de verdad, no solo las instrucciones de arriba"
@@ -7771,7 +7771,7 @@ msgstr ""
 "Al vencer, recibes un mensaje donde hiciste la petición. El agente no hace "
 "nada."
 
-#: lib/pepe_web/live/agents_live.ex:550
+#: lib/pepe_web/live/agents_live.ex:557
 #, elixir-autogen, elixir-format
 msgid "Which agents this one can change settings for and teach."
 msgstr "Los agentes cuyos ajustes puede cambiar y a los que puede enseñar."
@@ -7839,7 +7839,7 @@ msgstr "Ya tienes la última versión."
 msgid "Your own patterns"
 msgstr "Tus propios patrones"
 
-#: lib/pepe_web/live/agents_live.ex:784
+#: lib/pepe_web/live/agents_live.ex:791
 #, elixir-autogen, elixir-format
 msgid "Your own service that hides personal data"
 msgstr "Tu propio servicio que oculta datos personales"
@@ -7929,13 +7929,13 @@ msgstr "Volver atrás varios mensajes: N"
 msgid "How customers are separated"
 msgstr "Cómo se separan los clientes"
 
-#: lib/pepe_web/live/agents_live.ex:289
-#: lib/pepe_web/live/agents_live.ex:705
+#: lib/pepe_web/live/agents_live.ex:296
+#: lib/pepe_web/live/agents_live.ex:712
 #, elixir-autogen, elixir-format
 msgid "Identity"
 msgstr "Identidad"
 
-#: lib/pepe_web/live/agents_live.ex:381
+#: lib/pepe_web/live/agents_live.ex:388
 #, elixir-autogen, elixir-format
 msgid "Model that sorts messages"
 msgstr "Modelo que clasifica los mensajes"
@@ -7950,7 +7950,7 @@ msgstr "Conversaciones abiertas"
 msgid "Privacy rule"
 msgstr "Regla de privacidad"
 
-#: lib/pepe_web/live/agents_live.ex:492
+#: lib/pepe_web/live/agents_live.ex:499
 #, elixir-autogen, elixir-format
 msgid "Privacy rules"
 msgstr "Reglas de privacidad"
@@ -8002,17 +8002,17 @@ msgstr "se inicia solo"
 msgid "taken by"
 msgstr "asumido por"
 
-#: lib/pepe_web/live/agents_live.ex:653
+#: lib/pepe_web/live/agents_live.ex:660
 #, elixir-autogen, elixir-format
 msgid "If the user moves to a topic it does not cover, it asks yes or no before passing the chat to the right agent."
 msgstr "Si el usuario pasa a un tema que no cubre, pregunta sí o no antes de pasar el chat al agente correcto."
 
-#: lib/pepe_web/live/agents_live.ex:651
+#: lib/pepe_web/live/agents_live.ex:658
 #, elixir-autogen, elixir-format
 msgid "Offer to switch agent when the subject changes"
 msgstr "Ofrecer cambiar de agente cuando cambia el tema"
 
-#: lib/pepe_web/live/agents_live.ex:386
+#: lib/pepe_web/live/agents_live.ex:393
 #, elixir-autogen, elixir-format
 msgid "A decision-only connection is the cheapest way to sort. Give it a backup model on the Models page, used when it has no credit or is unsure."
 msgstr "Una conexión solo de decisiones es la forma más barata de clasificar. Dale un modelo de respaldo en la página Modelos, que se usa cuando no tiene crédito o no está seguro."
@@ -8470,7 +8470,7 @@ msgstr "Tus conexiones de WhatsApp se conservan, pero nadie las atiende hasta qu
 msgid "Account name"
 msgstr "Nombre de la cuenta"
 
-#: lib/pepe_web/live/plugin_accounts_picker.ex:40
+#: lib/pepe_web/live/plugin_accounts_picker.ex:64
 #, elixir-autogen, elixir-format
 msgid "Accounts of %{plugin}"
 msgstr "Cuentas de %{plugin}"
@@ -8480,7 +8480,7 @@ msgstr "Cuentas de %{plugin}"
 msgid "Add an account"
 msgstr "Añadir una cuenta"
 
-#: lib/pepe_web/live/plugin_accounts_picker.ex:53
+#: lib/pepe_web/live/plugin_accounts_picker.ex:79
 #, elixir-autogen, elixir-format
 msgid "All, including ones added later"
 msgstr "Todas, incluidas las que se añadan después"
@@ -8510,12 +8510,12 @@ msgstr "Otras cuentas"
 msgid "Save account"
 msgstr "Guardar cuenta"
 
-#: lib/pepe_web/live/plugin_accounts_component.ex:95
+#: lib/pepe_web/live/plugin_accounts_component.ex:104
 #, elixir-autogen, elixir-format
 msgid "That account already exists."
 msgstr "Esa cuenta ya existe."
 
-#: lib/pepe_web/live/plugin_accounts_picker.ex:41
+#: lib/pepe_web/live/plugin_accounts_picker.ex:65
 #, elixir-autogen, elixir-format
 msgid "The agent can only act on the accounts checked here."
 msgstr "El agente solo actúa en las cuentas marcadas aquí."
@@ -8525,7 +8525,12 @@ msgstr "El agente solo actúa en las cuentas marcadas aquí."
 msgid "The settings above are the default account. Add one for each other account, then choose on each agent which it may use."
 msgstr "Los campos de arriba son la cuenta predeterminada. Añade una por cada otra cuenta y elige después en cada agente cuáles puede usar."
 
-#: lib/pepe_web/live/plugin_accounts_component.ex:98
+#: lib/pepe_web/live/plugin_accounts_component.ex:106
 #, elixir-autogen, elixir-format
 msgid "Use lowercase letters, digits, - or _ for the name, and not \"default\"."
 msgstr "Usa letras minúsculas, números, - o _ en el nombre, y no \"default\"."
+
+#: lib/pepe_web/live/plugin_accounts_component.ex:105
+#, elixir-autogen, elixir-format
+msgid "That account was deleted in the meantime."
+msgstr "Esa cuenta se eliminó mientras tanto."

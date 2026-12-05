@@ -663,6 +663,8 @@ pepe plugin account google deny default seller     # seller: only sales
 pepe plugin account google list
 ```
 
+`${GOOGLE_REFRESH_SALES}` is a reference: set that variable in the environment Pepe runs in.
+
 On the dashboard, accounts are added in the plugin's Configure dialog and checked on each agent, under Access.
 
 - An agent nobody gave anything uses the default account only, so nothing changes until you grant one.

@@ -1418,7 +1418,8 @@ defmodule Pepe.Config do
   defp keep_granted_accounts(config, _agents), do: config
 
   defp granted_accounts_only({plugin, %{"accounts" => accounts} = settings}, agents) when is_map(accounts) do
-    granted = Enum.flat_map(agents, &(get_in(&1, ["plugin_accounts", plugin]) |> List.wrap()))
+    # Read as the runtime reads them, so an entry that grants nothing takes nothing along.
+    granted = Enum.flat_map(agents, &Pepe.Plugins.Accounts.granted(Pepe.Config.Agent.from_map(&1), plugin))
     kept = if "*" in granted, do: accounts, else: Map.take(accounts, granted)
     {plugin, Map.put(settings, "accounts", kept)}
   end
@@ -2088,9 +2089,8 @@ defmodule Pepe.Config do
       else: granted
   end
 
-  # "Only the default" is what no entry means, so it is not written down.
-  defp put_grant(agent, plugin, ["default"]), do: %{agent | plugin_accounts: Map.delete(agent.plugin_accounts, plugin)}
-  defp put_grant(agent, plugin, list), do: %{agent | plugin_accounts: Map.put(agent.plugin_accounts, plugin, list)}
+  defp put_grant(agent, plugin, list),
+    do: %{agent | plugin_accounts: Pepe.Plugins.Accounts.write_grant(agent.plugin_accounts, plugin, list)}
 
   @doc """
   May `admin` administer the agent named `target`? Authority defaults to CLOSED:
@@ -3707,19 +3707,35 @@ defmodule Pepe.Config do
     end)
   end
 
-  @doc "Create or change a named account of a plugin. Use `Pepe.Plugins.Accounts.put/3`, which checks the name."
-  def put_plugin_account(plugin, account, changes) do
-    update(fn config ->
-      current = get_in(config, ["plugins", plugin, "accounts", account]) || %{}
-      settings = current |> Map.merge(changes) |> Map.reject(fn {_key, value} -> value in [nil, ""] end)
+  @doc """
+  Create or change a named account of a plugin. Use `Pepe.Plugins.Accounts`, which checks the
+  name. `mode` is `:upsert`, `:create` (refuse one that exists) or `:change` (refuse one that
+  does not), decided in the same write that stores it.
+  """
+  def put_plugin_account(plugin, account, changes, mode \\ :upsert) do
+    case update_cas(&write_plugin_account(&1, plugin, account, changes, mode)) do
+      {:ok, _config} -> :ok
+      {:error, _} = error -> error
+    end
+  end
 
-      config
-      |> update_in(["plugins"], &(&1 || %{}))
-      |> update_in(["plugins", plugin], &(&1 || %{}))
-      |> update_in(["plugins", plugin, "accounts"], &Map.put(&1 || %{}, account, settings))
-    end)
+  defp write_plugin_account(config, plugin, account, changes, mode) do
+    current = get_in(config, ["plugins", plugin, "accounts", account])
 
-    :ok
+    cond do
+      mode == :create and current != nil -> {:error, :already_exists}
+      mode == :change and current == nil -> {:error, :unknown_account}
+      true -> {:ok, store_plugin_account(config, plugin, account, Map.merge(current || %{}, changes))}
+    end
+  end
+
+  defp store_plugin_account(config, plugin, account, settings) do
+    settings = Map.reject(settings, fn {_key, value} -> value in [nil, ""] end)
+
+    config
+    |> update_in(["plugins"], &(&1 || %{}))
+    |> update_in(["plugins", plugin], &(&1 || %{}))
+    |> update_in(["plugins", plugin, "accounts"], &Map.put(&1 || %{}, account, settings))
   end
 
   @doc "Delete a named account of a plugin and every agent's grant of it, in one write."

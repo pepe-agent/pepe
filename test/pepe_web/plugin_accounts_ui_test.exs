@@ -60,6 +60,29 @@ defmodule PepeWeb.PluginAccountsUiTest do
     assert Accounts.list("google") == []
   end
 
+  test "saving an editor left open does not give back an account taken away meanwhile" do
+    :ok = Accounts.put("google", "sales", %{"refresh_token" => "r"})
+    Config.allow_account("assistant", "google", "sales")
+    {:ok, view, _html} = live(conn(), "/agents")
+    render_click(view, "agent_edit", %{"name" => "assistant"})
+
+    Config.deny_account("assistant", "google", "sales")
+    view |> form("#agent-form") |> render_submit()
+
+    assert Config.get_agent("assistant").plugin_accounts == %{}
+  end
+
+  test "an agent left with no account can still be given the default back" do
+    :ok = Accounts.put("google", "sales", %{"refresh_token" => "r"})
+    Config.deny_account("assistant", "google", "default")
+    :ok = Accounts.delete("google", "sales")
+    {:ok, view, _html} = live(conn(), "/agents")
+    render_click(view, "agent_edit", %{"name" => "assistant"})
+
+    view |> form("#agent-form", %{"plugin_accounts" => %{"google" => ["", "default"]}}) |> render_submit()
+    assert Config.get_agent("assistant").plugin_accounts == %{}
+  end
+
   test "the agent form gives accounts to an agent, and saving it unchanged grants nothing" do
     {:ok, view, html} = live(conn(), "/agents")
     refute html =~ "agent-accounts-google"

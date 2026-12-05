@@ -86,11 +86,21 @@ defmodule Pepe.Plugins.Accounts do
   `nil` value removes its key.
   """
   @spec put(String.t(), String.t(), map()) :: :ok | {:error, :invalid_name | :unsupported}
-  def put(plugin, account, changes) when is_map(changes) do
+  def put(plugin, account, changes) when is_map(changes), do: write(plugin, account, changes, :upsert)
+
+  @doc "Like `put/3`, but refuses a name that is already taken."
+  @spec create(String.t(), String.t(), map()) :: :ok | {:error, :invalid_name | :unsupported | :already_exists}
+  def create(plugin, account, changes) when is_map(changes), do: write(plugin, account, changes, :create)
+
+  @doc "Like `put/3`, but refuses an account that does not exist (any more)."
+  @spec change(String.t(), String.t(), map()) :: :ok | {:error, :invalid_name | :unsupported | :unknown_account}
+  def change(plugin, account, changes) when is_map(changes), do: write(plugin, account, changes, :change)
+
+  defp write(plugin, account, changes, mode) do
     cond do
       not valid_name?(account) -> {:error, :invalid_name}
       not supported?(plugin) -> {:error, :unsupported}
-      true -> Config.put_plugin_account(plugin, account, changes)
+      true -> Config.put_plugin_account(plugin, account, changes, mode)
     end
   end
 
@@ -125,6 +135,20 @@ defmodule Pepe.Plugins.Accounts do
   end
 
   def granted(_agent, _plugin), do: [@default]
+
+  @doc """
+  An agent's grants with one plugin's list replaced. "Only the default" is what no entry
+  means, so it is not written down, except on an agent whose grants could not be read, where no
+  entry means nothing.
+  """
+  @spec write_grant(map(), String.t(), [String.t()]) :: map()
+  def write_grant(grants, plugin, [@default]) do
+    if Map.has_key?(grants, unreadable()),
+      do: Map.put(grants, plugin, [@default]),
+      else: Map.delete(grants, plugin)
+  end
+
+  def write_grant(grants, plugin, list), do: Map.put(grants, plugin, list)
 
   defp expand(plugin, granted) do
     existing = [@default | list(plugin)]

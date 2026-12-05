@@ -37,6 +37,8 @@ pepe plugin account google allow vendas vendedor
 pepe plugin account google deny default vendedor
 ```
 
+`${GOOGLE_REFRESH_VENDAS}` é uma referência: defina essa variável, com o token gerado no consentimento, no ambiente em que o Pepe roda. 
+
 Um agente que não recebeu nada usa só a conta padrão. Cada conta nomeada precisa do próprio refresh token (faça o consentimento logado naquela caixa) e aproveita o mesmo cliente OAuth. Com várias contas, as ferramentas recebem `account`; use a mesma de onde veio o id da mensagem. A reserva do `gmail_claim` é separada por conta.
 
 ## Instalação

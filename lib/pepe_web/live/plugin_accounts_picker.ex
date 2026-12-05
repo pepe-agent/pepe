@@ -10,29 +10,54 @@ defmodule PepeWeb.PluginAccountsPicker do
 
   alias Pepe.Plugins.Accounts
 
-  @doc "The plugins that have accounts to choose from."
-  def plugins do
-    for %{name: name} <- Pepe.Plugins.packages(), accounts = Accounts.list(name), accounts != [], do: {name, accounts}
+  @doc """
+  The plugins with something to choose: named accounts, or a list on the agent (so that one
+  left with no account can still be given the default back).
+  """
+  def plugins(grants) do
+    for %{name: name} <- Pepe.Plugins.packages(),
+        Accounts.supported?(name),
+        accounts = Accounts.list(name),
+        accounts != [] or Map.has_key?(grants, name),
+        do: {name, accounts}
   end
 
   @doc """
-  The agent's grants after a form change. Only the plugins the form showed are rewritten;
-  "only the default" is what no entry means, so it is not written down.
+  The agent's grants after a form change. Only the plugins the form showed are rewritten.
   """
   def merge(grants, params) when is_map(params), do: Enum.reduce(params, grants || %{}, &put_checked/2)
   def merge(grants, _params), do: grants || %{}
 
-  defp put_checked({plugin, values}, grants) do
-    case Enum.reject(List.wrap(values), &(&1 == "")) do
-      ["default"] -> Map.delete(grants, plugin)
-      list -> Map.put(grants, plugin, if("*" in list, do: ["*"], else: list))
+  @doc """
+  The grants to save: `live` (as stored right now) with only the plugins the operator actually
+  changed since the editor `opened`. A box that is merely still checked on an old screen must
+  not give back an account taken away in the meantime.
+  """
+  def changes(live, opened, params) when is_map(params), do: Enum.reduce(params, live || %{}, &put_changed(&1, &2, opened || %{}))
+  def changes(live, _opened, _params), do: live || %{}
+
+  defp put_changed({plugin, _values} = posted, live, opened) do
+    chosen = put_checked(posted, opened)
+
+    cond do
+      same?(chosen[plugin], opened[plugin]) -> live
+      Map.has_key?(chosen, plugin) -> Map.put(live, plugin, chosen[plugin])
+      true -> Map.delete(live, plugin)
     end
+  end
+
+  defp same?(a, b) when is_list(a) and is_list(b), do: Enum.sort(a) == Enum.sort(b)
+  defp same?(a, b), do: a == b
+
+  defp put_checked({plugin, values}, grants) do
+    list = values |> List.wrap() |> Enum.reject(&(&1 == ""))
+    Accounts.write_grant(grants, plugin, if("*" in list, do: ["*"], else: list))
   end
 
   attr :grants, :map, required: true
 
   def picker(assigns) do
-    assigns = assign(assigns, :plugins, plugins())
+    assigns = assign(assigns, :plugins, plugins(assigns.grants || %{}))
 
     ~H"""
     <div :for={{plugin, accounts} <- @plugins} id={"agent-accounts-#{plugin}"}>

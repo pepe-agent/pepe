@@ -85,22 +85,25 @@ defmodule PepeWeb.PluginAccountsComponent do
   end
 
   def handle_event("save", params, socket) do
-    %{plugin: plugin, editing: editing, accounts: accounts, schema: schema} = socket.assigns
-    name = String.trim(params["account"] || "")
+    %{plugin: plugin, editing: editing, schema: schema} = socket.assigns
+    name = if editing == :new, do: String.trim(params["account"] || ""), else: editing
     # Only the fields the form shows; an emptied one is removed from the account.
     changes = Map.new(schema, &{&1["key"], String.trim(to_string(get_in(params, ["cfg", &1["key"]])))})
 
-    cond do
-      editing == :new and name in accounts ->
-        refuse(socket, changes, gettext("That account already exists."))
+    result =
+      if editing == :new,
+        do: Accounts.create(plugin, name, changes),
+        else: Accounts.change(plugin, name, changes)
 
-      Accounts.put(plugin, name, changes) == {:error, :invalid_name} ->
-        refuse(socket, changes, gettext("Use lowercase letters, digits, - or _ for the name, and not \"default\"."))
-
-      true ->
-        {:noreply, socket |> assign(editing: nil, error: nil) |> load()}
+    case result do
+      :ok -> {:noreply, socket |> assign(editing: nil, error: nil) |> load()}
+      {:error, reason} -> refuse(load(socket), changes, reason(reason))
     end
   end
+
+  defp reason(:already_exists), do: gettext("That account already exists.")
+  defp reason(:unknown_account), do: gettext("That account was deleted in the meantime.")
+  defp reason(_), do: gettext("Use lowercase letters, digits, - or _ for the name, and not \"default\".")
 
   # Keep what was typed on screen next to the reason.
   defp refuse(socket, values, error), do: {:noreply, assign(socket, values: values, error: error)}

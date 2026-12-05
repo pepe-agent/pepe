@@ -484,6 +484,8 @@ pepe plugin account google deny default vendedor     # vendedor: solo ventas
 pepe plugin account google list
 ```
 
+`${GOOGLE_REFRESH_VENTAS}` es una referencia: define esa variable en el entorno donde se ejecuta Pepe.
+
 En el panel, las cuentas se crean en el diálogo Configurar del plugin y se marcan en cada agente, en la pestaña de acceso.
 
 - Un agente al que no se le ha dado nada usa solo la cuenta predeterminada: nada cambia hasta que concedas alguna.

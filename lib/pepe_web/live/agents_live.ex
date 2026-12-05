@@ -53,6 +53,9 @@ defmodule PepeWeb.AgentsLive do
   # the agent as it stands now; the draft remembers what it started from, so a change made
   # elsewhere in the meantime (the CLI, another tab) is flagged instead of silently overwritten.
   defp open_editor(socket, edit, key) do
+    # What the account boxes showed before any draft: the baseline for telling what the operator changed.
+    opened = Map.get(edit, :plugin_accounts, %{})
+
     live = if edit.new?, do: nil, else: snapshot(edit)
 
     {edit, draft} =
@@ -72,6 +75,7 @@ defmodule PepeWeb.AgentsLive do
 
     assign(socket,
       edit_agent: edit,
+      opened_grants: opened,
       form: agent_form(if(edit.new?, do: "", else: edit.name)),
       agent_tab: "persona",
       draft: draft
@@ -836,6 +840,7 @@ defmodule PepeWeb.AgentsLive do
     {:noreply,
      socket
      |> assign(edit_agent: fresh, form: agent_form(if(edit.new?, do: "", else: edit.name)), draft: nil)
+     |> assign(opened_grants: Map.get(fresh, :plugin_accounts, %{}))
      |> assign(draft_keys: Drafts.keys(@draft_kind))}
   end
 
@@ -940,7 +945,10 @@ defmodule PepeWeb.AgentsLive do
   end
 
   defp save_agent(socket, params, name, existing) do
-    case Config.put_agent(agent_from_params(existing, params, name, socket.assigns.edit_agent)) do
+    grants = PepeWeb.PluginAccountsPicker.changes(existing.plugin_accounts, socket.assigns[:opened_grants], params["plugin_accounts"])
+    agent = %{agent_from_params(existing, params, name, socket.assigns.edit_agent) | plugin_accounts: grants}
+
+    case Config.put_agent(agent) do
       :ok ->
         # Published: the form's state is now the real config, so the draft has nothing left to
         # hold. The next change starts a new one.
@@ -983,7 +991,6 @@ defmodule PepeWeb.AgentsLive do
         auto_approve: form_auto_approve(params),
         hooks: Map.get(params, "hooks", []),
         slots: parse_slots(params["slots"]),
-        plugin_accounts: PepeWeb.PluginAccountsPicker.merge(existing.plugin_accounts, params["plugin_accounts"]),
         max_iterations: parse_iterations(params["max_iterations"]),
         tool_progress: blank(params["tool_progress"]),
         fallbacks: edit_agent[:fallbacks],

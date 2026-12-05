@@ -39,6 +39,8 @@ pepe plugin account google allow sales seller
 pepe plugin account google deny default seller
 ```
 
+`${GOOGLE_REFRESH_SALES}` is a reference: set that variable, with the token from the consent flow, in the environment Pepe runs in. 
+
 An agent nobody gave anything uses the default account only. A named account needs its own refresh token (run the consent flow signed in to that mailbox) and shares the OAuth client. With several accounts, the tools take an `account`; use the same one a message id came from. `gmail_claim` leases are kept per account.
 
 ## Install

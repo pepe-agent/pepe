@@ -119,6 +119,22 @@ defmodule Pepe.PluginAccountsTest do
     end
   end
 
+  test "creating never overwrites, and changing never brings a deleted account back" do
+    :ok = Accounts.create("mail", "sales", %{"token" => "s"})
+    assert Accounts.create("mail", "sales", %{"token" => "other"}) == {:error, :already_exists}
+    assert Accounts.config("mail", "sales", "token") == "s"
+    assert Accounts.change("mail", "gone", %{"token" => "t"}) == {:error, :unknown_account}
+    assert Accounts.list("mail") == ["sales"]
+  end
+
+  test "giving the default back works on an agent whose grants were unreadable" do
+    Config.put_agent(%{Config.get_agent("helper") | plugin_accounts: %{Accounts.unreadable() => []}})
+    Config.allow_account("helper", "mail", "default")
+
+    assert Accounts.allowed("mail", ctx()) == ["default"]
+    assert Accounts.allowed("other", ctx()) == []
+  end
+
   test "changing an account merges, and an empty value removes" do
     :ok = Accounts.put("mail", "sales", %{"token" => "s", "client" => "own"})
     :ok = Accounts.put("mail", "sales", %{"client" => ""})
