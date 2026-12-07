@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-07
+
 ### Added
 
 - **Several accounts for one plugin, chosen per agent.** A plugin can keep named accounts next to its settings (`pepe plugin account NAME set|allow|deny`, the plugin's Configure dialog, the agent's Access tab). An agent uses only the default one until it is given others, and what makes an account different is never borrowed from the default.
@@ -1039,6 +1041,7 @@ stack. No database - configuration lives in a JSON file, working state in Mnesia
   (en, pt-BR, pt-PT, es) and validates required channel credentials before
   saving a connection.
 
+[0.25.0]: https://github.com/pepe-agent/pepe/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/pepe-agent/pepe/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/pepe-agent/pepe/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/pepe-agent/pepe/compare/v0.21.2...v0.22.0
