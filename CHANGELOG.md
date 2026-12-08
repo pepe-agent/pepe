@@ -10,6 +10,10 @@ All notable changes to this project are documented here. Format follows
 - **A board card can no longer reach an agent its author may not message.** An agent could create or start a card for any agent, in any project, which then ran it. It now takes the same permission as messaging that agent. A card assigned to a name that is no agent no longer runs on the default agent.
 - **Telegram's `/agent` stays inside the bot's project**, as it already did on other channels.
 
+### Fixed
+
+- **The Traces screen opens fast on busy installs.** The list no longer loads every run's full tool output just to count tools and tokens, and prices each model once instead of once per model call. Turning a page now starts at the top, and the grouped view only looks up the titles it shows.
+
 ## [0.25.0] - 2026-12-07
 
 ### Added

@@ -255,8 +255,7 @@ defmodule Pepe.Trace do
   """
   def recent(scope, limit \\ 50) do
     from(t in Trace, where: t.scope == ^scope, order_by: [desc: t.at], limit: ^limit)
-    |> Repo.all()
-    |> Enum.map(&summarize/1)
+    |> light_summaries()
   end
 
   @doc "Load one full trace (with its events) by id, or `nil` if it is gone."
@@ -276,8 +275,7 @@ defmodule Pepe.Trace do
   @spec for_session(String.t(), String.t(), pos_integer()) :: [map()]
   def for_session(scope, session, limit \\ 200) do
     from(t in Trace, where: t.scope == ^scope and t.session == ^session, order_by: [asc: t.at], limit: ^limit)
-    |> Repo.all()
-    |> Enum.map(&summarize/1)
+    |> light_summaries()
   end
 
   @doc """
@@ -361,6 +359,33 @@ defmodule Pepe.Trace do
       "outcome" => e.outcome,
       "events" => e.events
     }
+  end
+
+  # A list never loads the whole event stream: tool outputs make it by far the biggest part
+  # of a row, and decoding hundreds of them kept the dashboard from opening. SQLite hands
+  # back only the fields `summarize/1` reads.
+  defp light_summaries(query) do
+    fields = Trace.__schema__(:fields) -- [:events]
+
+    from(t in query,
+      select:
+        {map(t, ^fields),
+         fragment(
+           """
+           (SELECT json_group_array(json_object(
+              't', json_extract(value, '$.t'),
+              'name', json_extract(value, '$.name'),
+              'model', json_extract(value, '$.model'),
+              'in', json_extract(value, '$.in'),
+              'out', json_extract(value, '$.out')))
+            FROM json_each(?)
+            WHERE json_extract(value, '$.t') IN ('tool_call', 'usage'))
+           """,
+           t.events
+         )}
+    )
+    |> Repo.all()
+    |> Enum.map(fn {row, events} -> summarize(struct(Trace, Map.put(row, :events, Jason.decode!(events)))) end)
   end
 
   defp summarize(%Trace{} = e) do

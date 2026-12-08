@@ -67,8 +67,7 @@ defmodule PepeWeb.TracesLive do
       all_traces: traces,
       agents: agent_options(traces),
       sources: source_options(traces),
-      models: Config.models() |> Map.new(&{&1.name, &1}),
-      price_cache: Pricing.load_cache()
+      prices: prices(traces)
     )
     |> apply_view()
   end
@@ -78,10 +77,21 @@ defmodule PepeWeb.TracesLive do
     Enum.reduce(t["usage"] || [], {0, 0}, fn u, {i, o} -> {i + (u["in"] || 0), o + (u["out"] || 0)} end)
   end
 
+  # Each model's price, looked up once: a lookup scans the whole price book, so doing it per
+  # model call took seconds to draw one page.
+  defp prices(traces) do
+    models = Config.models() |> Map.new(&{&1.name, &1})
+    cache = Pricing.load_cache()
+
+    for t <- traces, u <- t["usage"] || [], uniq: true, into: %{} do
+      {u["model"], Usage.price_for(u["model"], models, cache)}
+    end
+  end
+
   # Provider cost of a run, summing each model call at its price (missing price -> 0).
-  defp run_cost(t, models, cache) do
+  defp run_cost(t, prices) do
     Enum.reduce(t["usage"] || [], 0.0, fn u, acc ->
-      {ip, op, cp} = Usage.price_for(u["model"], models, cache)
+      {ip, op, cp} = Map.get(prices, u["model"], {nil, nil, nil})
       acc + Pricing.cost(u["in"] || 0, u["out"] || 0, u["cached"] || 0, ip, op, cp)
     end)
   end
@@ -116,7 +126,7 @@ defmodule PepeWeb.TracesLive do
 
   defp apply_grouped_view(socket, filtered) do
     a = socket.assigns
-    groups = session_groups(filtered, a.models, a.price_cache)
+    groups = session_groups(filtered, a.prices)
     total = length(groups)
     pages = max(1, ceil(total / @per_page))
     page = a.page |> min(pages) |> max(1)
@@ -127,7 +137,8 @@ defmodule PepeWeb.TracesLive do
       page: page,
       page_from: (total == 0 && 0) || (page - 1) * @per_page + 1,
       page_to: min(page * @per_page, total),
-      session_groups: Enum.slice(groups, (page - 1) * @per_page, @per_page),
+      # Titles only for what is on screen: each lookup reads the titles file.
+      session_groups: groups |> Enum.slice((page - 1) * @per_page, @per_page) |> Enum.map(&%{&1 | title: SessionTitles.get(&1.id)}),
       traces: []
     )
   end
@@ -136,10 +147,10 @@ defmodule PepeWeb.TracesLive do
   # "how much did this conversation cost" doesn't require adding up rows by hand. Runs with no
   # session (older traces, one-shot calls) aren't conversations, so each stays its own group
   # rather than getting lumped into a misleading catch-all bucket.
-  defp session_groups(traces, models, cache) do
+  defp session_groups(traces, prices) do
     traces
     |> Enum.group_by(&group_key/1)
-    |> Enum.map(fn {key, ts} -> build_group(key, ts, models, cache) end)
+    |> Enum.map(fn {key, ts} -> build_group(key, ts, prices) end)
     |> Enum.sort_by(& &1.last_at, :desc)
   end
 
@@ -150,7 +161,7 @@ defmodule PepeWeb.TracesLive do
     end
   end
 
-  defp build_group(key, ts, models, cache) do
+  defp build_group(key, ts, prices) do
     sorted = Enum.sort_by(ts, & &1["at"], :desc)
     last = List.first(sorted)
     first = List.last(sorted)
@@ -163,7 +174,7 @@ defmodule PepeWeb.TracesLive do
 
     %{
       id: key,
-      title: SessionTitles.get(key),
+      title: nil,
       count: length(ts),
       agents: ts |> Enum.map(& &1["agent"]) |> Enum.reject(&(&1 in [nil, ""])) |> Enum.uniq(),
       source: trace_source(last),
@@ -171,7 +182,7 @@ defmodule PepeWeb.TracesLive do
       first_at: first["at"],
       tokens_in: tin,
       tokens_out: tout,
-      cost: Enum.reduce(ts, 0.0, &(run_cost(&1, models, cache) + &2)),
+      cost: Enum.reduce(ts, 0.0, &(run_cost(&1, prices) + &2)),
       traces: sorted
     }
   end
@@ -267,17 +278,17 @@ defmodule PepeWeb.TracesLive do
             f_from={@f_from}
             f_to={@f_to}
           />
-          <div class="page-body flex-1 overflow-y-auto px-4 pb-8 pt-1 sm:px-8 xl:px-14">
-            <.trace_list :if={!@selected and !@group_by_session} traces={@traces} total={@total} models={@models} cache={@price_cache} />
+          <%!-- A new id per page makes it a new scroll box, so turning a page starts at the top. --%>
+          <div id={"traces-page-#{@page}"} class="page-body flex-1 overflow-y-auto px-4 pb-8 pt-1 sm:px-8 xl:px-14">
+            <.trace_list :if={!@selected and !@group_by_session} traces={@traces} total={@total} prices={@prices} />
             <.session_list
               :if={!@selected and @group_by_session}
               groups={@session_groups}
               total={@total}
               expanded={@expanded_group}
-              models={@models}
-              cache={@price_cache}
+              prices={@prices}
             />
-            <.detail :if={@selected} trace={@selected} models={@models} cache={@price_cache} />
+            <.detail :if={@selected} trace={@selected} prices={@prices} />
           </div>
           <.pager
             :if={!@selected and @total > 0}
@@ -374,8 +385,7 @@ defmodule PepeWeb.TracesLive do
 
   attr :traces, :list, required: true
   attr :total, :integer, required: true
-  attr :models, :map, required: true
-  attr :cache, :map, required: true
+  attr :prices, :map, required: true
   # Rendered inside another card (a session group's expanded body), which already draws the
   # border and rounding - drawing our own too gives a double border with dead space between.
   attr :nested, :boolean, default: false
@@ -418,7 +428,7 @@ defmodule PepeWeb.TracesLive do
             <td class="px-3 py-2 text-sm text-zinc-400">{tools_label(t["tools"])}</td>
             <td class="whitespace-nowrap px-3 py-2 text-right">
               <% {ti, to} = run_tokens(t) %>
-              <% cost = run_cost(t, @models, @cache) %>
+              <% cost = run_cost(t, @prices) %>
               <div :if={cost > 0} class="text-sm text-zinc-300" title={gettext("Estimated provider cost of this task, based on its usage.")}>
                 {fmt_cost(cost)}
               </div>
@@ -446,8 +456,7 @@ defmodule PepeWeb.TracesLive do
   attr :groups, :list, required: true
   attr :total, :integer, required: true
   attr :expanded, :string, default: nil
-  attr :models, :map, required: true
-  attr :cache, :map, required: true
+  attr :prices, :map, required: true
 
   defp session_list(assigns) do
     ~H"""
@@ -480,7 +489,7 @@ defmodule PepeWeb.TracesLive do
           </div>
         </button>
         <div :if={@expanded == g.id} class="border-t border-zinc-800">
-          <.trace_list traces={g.traces} total={length(g.traces)} models={@models} cache={@cache} nested />
+          <.trace_list traces={g.traces} total={length(g.traces)} prices={@prices} nested />
         </div>
       </div>
     </div>
@@ -488,8 +497,7 @@ defmodule PepeWeb.TracesLive do
   end
 
   attr :trace, :map, required: true
-  attr :models, :map, required: true
-  attr :cache, :map, required: true
+  attr :prices, :map, required: true
 
   defp detail(assigns) do
     {tin, tout} = run_tokens(assigns.trace)
@@ -499,7 +507,7 @@ defmodule PepeWeb.TracesLive do
       assign(assigns,
         tokens_in: tin,
         tokens_out: tout,
-        cost: run_cost(assigns.trace, assigns.models, assigns.cache),
+        cost: run_cost(assigns.trace, assigns.prices),
         run: Enum.find(events, &(&1["t"] == "run")),
         events: Enum.reject(events, &(&1["t"] == "run"))
       )
