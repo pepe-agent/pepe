@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-08
+
 ### Security
 
 - **A board card can no longer reach an agent its author may not message.** An agent could create or start a card for any agent, in any project, which then ran it. It now takes the same permission as messaging that agent. A card assigned to a name that is no agent no longer runs on the default agent.
@@ -13,6 +15,10 @@ All notable changes to this project are documented here. Format follows
 ### Added
 
 - **Agent map.** A dashboard page that draws how agents are wired: where each gets messages from, whom it can message and edit, what it can do. It warns when somebody outside the team can get to an agent with a terminal, a database or settings access. A side panel shows every tool on and off, and a comparison tab puts all agents side by side. An agent that opens such a path by chat is now told to say so.
+
+### Changed
+
+- **Agents are named as project and agent.** The dashboard and chat replies show "Project: acme, Agent: sales" instead of `acme/sales`. Commands and the API still take the handle.
 
 ### Fixed
 
@@ -1054,6 +1060,7 @@ stack. No database - configuration lives in a JSON file, working state in Mnesia
   (en, pt-BR, pt-PT, es) and validates required channel credentials before
   saving a connection.
 
+[0.26.0]: https://github.com/pepe-agent/pepe/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/pepe-agent/pepe/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/pepe-agent/pepe/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/pepe-agent/pepe/compare/v0.22.0...v0.23.0
