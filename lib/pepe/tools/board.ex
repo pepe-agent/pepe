@@ -58,8 +58,8 @@ defmodule Pepe.Tools.Board do
         for the default).
       - list_cards: needs `board_id`; optional `status` to filter.
       - show_card: needs `card_id`.
-      - create_card (an `assignee` other than yourself must be an agent you may message): \
-        needs `board_id`, `title`; optional `body`, `assignee` (an agent \
+      - create_card (if the `assignee` is an agent other than yourself, it must be one you may \
+        message; a person's name is fine too, nothing runs for it): needs `board_id`, `title`; optional `body`, `assignee` (an agent \
         handle), `priority` (higher = dispatched first), `depends_on` (card ids on the \
         SAME board that must be `done` first), `auto_dispatch` (overrides the board's own \
         setting for just this card: true/false; omit to inherit the board's setting).
@@ -312,12 +312,21 @@ defmodule Pepe.Tools.Board do
       Enum.any?(from.can_message || [], &match?(%{name: ^name}, Config.get_agent(&1)))
   end
 
-  # The same rule for setting an existing card in motion.
+  # The same rule for setting an existing card in motion. Its stored assignee is resolved the
+  # way the scheduler will resolve it, not relative to whoever is asking.
   defp authorize_start(card_id, from) do
     case Config.get_board_card(card_id) do
-      %BoardCard{assignee: assignee} -> with {:ok, _} <- authorize_assignee(blank(assignee), from), do: :ok
+      %BoardCard{assignee: assignee} -> authorize_run(blank(assignee) && Config.get_agent(assignee), from)
       nil -> {:error, "no such card"}
     end
+  end
+
+  defp authorize_run(nil, _from), do: :ok
+
+  defp authorize_run(%{name: name}, from) do
+    if name == from.name or reachable?(from, name),
+      do: :ok,
+      else: {:error, "Agent #{name} isn't available to you."}
   end
 
   defp auto_dispatch_label(nil), do: "(inherits board setting)"

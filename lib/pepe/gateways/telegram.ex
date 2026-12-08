@@ -2288,21 +2288,26 @@ defmodule Pepe.Gateways.Telegram do
   # Only within the bot's own project: another tenant's agent is refused like an unknown
   # one, never confirmed as real, the same as on webhook channels.
   defp run_command(chat_id, "agent", name) do
-    own = bot()["agent"] || Config.default_agent_name() || ""
-    qualified = Pepe.Project.qualify(name, own)
+    # Resolved first: the bot may store a bare name, which says nothing about its project.
+    configured = bot()["agent"] || Config.default_agent_name()
+    own = with %{name: handle} <- configured && Config.get_agent(configured), do: handle
+    # And the target is judged by what it resolves to, not by how it was typed.
+    agent = own && Config.get_agent(Pepe.Project.qualify(name, own))
 
     cond do
       bot()["agent_switch_locked"] == true ->
         send_message(chat_id, gettext("Agent switching is locked on this bot."))
 
-      agent = Pepe.Project.same_scope?(qualified, own) && Config.get_agent(qualified) ->
+      agent && Pepe.Project.same_scope?(agent.name, own) ->
         ensure_session(chat_id)
         Pepe.Agent.Session.set_agent(session_key(chat_id), agent.name)
         send_message(chat_id, bind_agent(chat_id, agent.name))
 
       true ->
         available =
-          Config.agents() |> Enum.filter(&Pepe.Project.same_scope?(&1.name, own)) |> Enum.map_join(", ", &Pepe.Project.name_of(&1.name))
+          Config.agents()
+          |> Enum.filter(&(own && Pepe.Project.same_scope?(&1.name, own)))
+          |> Enum.map_join(", ", &Pepe.Project.name_of(&1.name))
 
         send_message(chat_id, gettext("Unknown agent: %{name}", name: name) <> " (#{available})")
     end

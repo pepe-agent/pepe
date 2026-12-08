@@ -48,6 +48,18 @@ defmodule Pepe.Tools.BoardTest do
     assert {:ok, _} = BoardTool.run(%{"action" => "force_ready", "card_id" => card.id}, allowed)
   end
 
+  test "a stored bare assignee is judged as the agent that would actually run" do
+    :ok = Config.put_agent(%Agent{name: "default/ops"})
+    :ok = Config.put_agent(%Agent{name: "acme/ops"})
+    :ok = Config.put_agent(%Agent{name: "acme/front", can_message: ["acme/ops"]})
+    {:ok, board} = Board.create_board(%{project: nil, name: "bare", auto_dispatch: false})
+    # As the CLI stores it: runs `default/ops`.
+    {:ok, card} = Board.create_card(%{board: board.id, title: "x", assignee: "ops"})
+
+    front = %{agent: Config.get_agent("acme/front"), session_key: nil}
+    assert {:error, _} = BoardTool.run(%{"action" => "set_auto_dispatch", "card_id" => card.id, "value" => "on"}, front)
+  end
+
   test "refuses without a calling agent in context" do
     assert BoardTool.run(%{"action" => "list_boards"}, %{}) == {:error, "no calling agent in context"}
   end
