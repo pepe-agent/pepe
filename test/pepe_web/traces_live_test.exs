@@ -41,6 +41,37 @@ defmodule PepeWeb.TracesLiveTest do
     assert html =~ "read_file"
   end
 
+  test "prices each run from its model calls, flat and grouped" do
+    Trace.start("assistant", "api:cost", "expensive question")
+    Trace.event({:usage, "gpt-4o", %{prompt_tokens: 1_000_000, completion_tokens: 0}})
+    Trace.event({:usage, "gpt-4o", %{prompt_tokens: 1_000_000, completion_tokens: 0}})
+    Trace.finish({:ok, "answer", []})
+
+    {:ok, view, html} = live(conn(), "/traces")
+    assert html =~ "5.00"
+    assert render_click(view, "toggle_grouping", %{}) =~ "5.00"
+  end
+
+  test "pages through the list, 25 runs at a time" do
+    for n <- 1..30 do
+      Trace.start("assistant", "api:#{n}", "question #{n}.")
+      Trace.finish({:ok, "answer", []})
+    end
+
+    {:ok, view, html} = live(conn(), "/traces")
+    assert html =~ "1-25 of 31"
+    assert html =~ "question 30."
+    refute html =~ "read the readme"
+
+    html = render_click(view, "page", %{"page" => "2"})
+    assert html =~ "26-31 of 31"
+    assert html =~ "read the readme"
+    refute html =~ "question 30."
+
+    # Out of range is clamped to the last page.
+    assert render_click(view, "page", %{"page" => "9"}) =~ "26-31 of 31"
+  end
+
   test "replays a run step by step" do
     {:ok, view, _html} = live(conn(), "/traces")
     id = Trace.recent("default") |> hd() |> Map.fetch!("id")
