@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-08
+
 ### Fixed
 
 - **Agent map cards no longer cut off.** A card grows to fit its badges and channel lines, conversations bound to the same agent are one line, and hovering "runs unasked" says what it means.
@@ -1064,6 +1066,7 @@ stack. No database - configuration lives in a JSON file, working state in Mnesia
   (en, pt-BR, pt-PT, es) and validates required channel credentials before
   saving a connection.
 
+[0.26.1]: https://github.com/pepe-agent/pepe/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/pepe-agent/pepe/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/pepe-agent/pepe/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/pepe-agent/pepe/compare/v0.23.0...v0.24.0
