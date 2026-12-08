@@ -154,6 +154,8 @@ And the operator commands, which only the bot's trainers can run:
 | `/approve` | Manage saved tool permissions |
 | `/usage` | Show this month's spend and message count |
 
+`/agent` only reaches agents in the bot's own project.
+
 Installed skills become their own slash commands too, so a skill named `weather`
 answers to `/weather` as well as to `/skill weather`, and it is discoverable from
 the "/" menu. A skill command counts as an operator command, because a skill runs

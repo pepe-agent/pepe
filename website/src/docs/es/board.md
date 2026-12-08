@@ -67,6 +67,8 @@ Con la herramienta `board` en su caja de herramientas, un agente gestiona boards
 
 Cuando el propio agente es quien queda despachado a trabajar una tarjeta (un board con `auto_dispatch` que la reclama y lanza a su responsable), no hace falta pasarle el id a `complete`, `block` ni a `comment`: Pepe ya lo sabe, porque lo deduce solo de esa sesión.
 
+Un agente solo puede dar trabajo a sí mismo o a un agente al que tiene permiso de escribir (`can_message`, en el mismo proyecto), la misma regla que para hablarle, porque la tarjeta ejecuta a su responsable. También puedes poner el nombre de una persona: nada se ejecuta por él.
+
 <div class="note"><strong>Un responsable despachado por auto-dispatch necesita <code>board</code> en su <code>auto_approve</code>.</strong> Una tarjeta que lanza un board con auto-dispatch no tiene a ningún humano detrás para aprobar nada, igual que pasa con la corrida desatendida de una tarea programada. Si el agente responsable no trae <code>board</code> en su lista de <code>auto_approve</code>, cada llamada a <code>complete</code>, <code>block</code> o <code>comment</code> se rechaza en silencio, y la tarjeta se queda ahí parada hasta que el tiempo límite de reclamación del board termine bloqueándola.</div>
 
 ## Dependencias y ciclos

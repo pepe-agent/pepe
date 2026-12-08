@@ -161,6 +161,8 @@ E os comandos de operador, liberados só para os treinadores do bot:
 | `/approve` | Gerencia as permissões de ferramenta salvas |
 | `/usage` | Mostra o gasto e a contagem de mensagens do mês |
 
+O `/agent` só alcança agentes do mesmo projeto do bot.
+
 Skills instaladas ganham comando de barra próprio: uma skill chamada
 `weather` responde tanto a `/weather` quanto a `/skill weather`, e aparece no
 menu "/". Um comando de skill conta como comando de operador, porque uma

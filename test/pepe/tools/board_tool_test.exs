@@ -25,6 +25,41 @@ defmodule Pepe.Tools.BoardTest do
 
   defp ctx(name \\ "worker", session_key \\ nil), do: %{agent: %Agent{name: name}, session_key: session_key}
 
+  test "work only goes to yourself or to an agent you may message" do
+    :ok = Config.put_agent(%Agent{name: "default/front"})
+    :ok = Config.put_agent(%Agent{name: "default/ops"})
+    {:ok, board} = Board.create_board(%{project: nil, name: "reach", auto_dispatch: true})
+    front = %{agent: Config.get_agent("default/front"), session_key: nil}
+    create = &BoardTool.run(%{"action" => "create_card", "board_id" => board.id, "title" => "do it", "assignee" => &1}, front)
+
+    assert {:error, "Agent ops isn't available to you."} = create.("ops")
+    assert {:error, _} = create.(Config.get_agent("default/ops").id)
+    assert {:ok, _} = create.("front")
+    assert {:ok, _} = create.("Maria from finance")
+
+    # A card somebody else made for it cannot be set in motion either.
+    {:ok, card} = Board.create_card(%{board: board.id, title: "x", assignee: "default/ops"})
+
+    for args <- [%{"action" => "force_ready"}, %{"action" => "set_auto_dispatch", "value" => "on"}] do
+      assert {:error, _} = BoardTool.run(Map.put(args, "card_id", card.id), front)
+    end
+
+    allowed = %{front | agent: %{front.agent | can_message: ["default/ops"]}}
+    assert {:ok, _} = BoardTool.run(%{"action" => "force_ready", "card_id" => card.id}, allowed)
+  end
+
+  test "a stored bare assignee is judged as the agent that would actually run" do
+    :ok = Config.put_agent(%Agent{name: "default/ops"})
+    :ok = Config.put_agent(%Agent{name: "acme/ops"})
+    :ok = Config.put_agent(%Agent{name: "acme/front", can_message: ["acme/ops"]})
+    {:ok, board} = Board.create_board(%{project: nil, name: "bare", auto_dispatch: false})
+    # As the CLI stores it: runs `default/ops`.
+    {:ok, card} = Board.create_card(%{board: board.id, title: "x", assignee: "ops"})
+
+    front = %{agent: Config.get_agent("acme/front"), session_key: nil}
+    assert {:error, _} = BoardTool.run(%{"action" => "set_auto_dispatch", "card_id" => card.id, "value" => "on"}, front)
+  end
+
   test "refuses without a calling agent in context" do
     assert BoardTool.run(%{"action" => "list_boards"}, %{}) == {:error, "no calling agent in context"}
   end

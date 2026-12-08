@@ -88,7 +88,9 @@ defmodule Pepe.Board.Scheduler do
   # between the query and here can): `claim/2`'s own CAS is what actually prevents a double
   # dispatch; this is just a cheap skip for the case it already lost that race.
   defp dispatch_card(card, state) do
-    if Guard.busy?(state.guard, card.id) do
+    # A card assigned to a person (or a deleted agent) waits for them: a session for a name
+    # that is no agent would fall back to the default one and run it there.
+    if Guard.busy?(state.guard, card.id) or is_nil(Pepe.Config.get_agent(card.assignee)) do
       state
     else
       case Pepe.Board.claim(card.id, card.assignee) do

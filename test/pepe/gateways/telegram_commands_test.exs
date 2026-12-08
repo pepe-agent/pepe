@@ -1361,10 +1361,10 @@ defmodule Pepe.Gateways.TelegramCommandsTest do
       assert await_reply(chat) =~ "Unknown agent: ghost"
 
       say(chat, "/agent sales")
-      assert await_reply(chat) =~ "Switched to agent sales"
+      assert await_reply(chat) =~ "Switched to agent default/sales"
 
       say(chat, "/status")
-      assert await_reply(chat) =~ "Agent: sales"
+      assert await_reply(chat) =~ "Agent: default/sales"
     end
 
     # A plain chat (no forum topic) used to only switch the in-memory session - lost the
@@ -1376,7 +1376,27 @@ defmodule Pepe.Gateways.TelegramCommandsTest do
       say(chat, "/agent sales")
       assert await_reply(chat) =~ "kept across /new and restarts"
 
-      assert Config.channel_agent("telegram:#{chat}") == "sales"
+      assert Config.channel_agent("telegram:#{chat}") == "default/sales"
+    end
+
+    test "/agent never reaches into another project, not even to say the agent exists", %{chat: chat} do
+      Config.put_agent(%Pepe.Config.Agent{name: "acme/secret", model: "mock"})
+
+      say(chat, "/agent acme/secret")
+      reply = await_reply(chat)
+      assert reply =~ "Unknown agent: acme/secret"
+      refute reply =~ ~r/\(.*acme/
+      assert Config.channel_agent("telegram:#{chat}") == nil
+    end
+
+    test "/agent holds the project even when the bot stores a bare agent name", %{chat: chat} do
+      Config.put_agent(%Pepe.Config.Agent{name: "assistant", model: "mock"})
+      Config.put_agent(%Pepe.Config.Agent{name: "acme/secret", model: "mock"})
+      Config.update(&put_in(&1, ["telegram", "agent"], "assistant"))
+
+      say(chat, "/agent " <> Config.get_agent("acme/secret").id)
+      assert await_reply(chat) =~ "Unknown agent"
+      assert Config.channel_agent("telegram:#{chat}") == nil
     end
 
     test "/tools lists what the agent can actually reach for", %{chat: chat} do
