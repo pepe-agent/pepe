@@ -93,6 +93,8 @@ When an agent is dispatched to work a card itself (an `auto_dispatch` board clai
 running its assignee), it doesn't need to pass a card id to `complete`, `block`, or
 `comment`: Pepe infers it from that session automatically.
 
+An agent can only put work on itself or on an agent it is allowed to message (`can_message`, same project), the same rule as talking to it, since a card runs whoever it is assigned to. A person's name works too: nothing runs for it.
+
 <div class="note"><strong>An auto-dispatch assignee needs <code>auto_approve</code> for <code>board</code>.</strong> A card dispatched by an auto-dispatch board has no human attached to approve anything, the same as a scheduled task's unattended run. Without <code>board</code> in the assignee agent's <code>auto_approve</code> list, every <code>complete</code>/<code>block</code>/<code>comment</code> call it makes is silently denied, and the card just sits until the board's claim timeout blocks it.</div>
 
 ## Dependencies and cycles

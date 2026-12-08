@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Security
+
+- **A board card can no longer reach an agent its author may not message.** An agent could create or start a card for any agent, in any project, which then ran it. It now takes the same permission as messaging that agent. A card assigned to a name that is no agent no longer runs on the default agent.
+- **Telegram's `/agent` stays inside the bot's project**, as it already did on other channels.
+
 ## [0.25.0] - 2026-12-07
 
 ### Added

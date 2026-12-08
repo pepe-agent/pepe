@@ -117,6 +117,8 @@ E os comandos de operador, reservados aos formadores do bot:
 | `/approve` | Gere as permissões de ferramenta guardadas |
 | `/usage` | Mostra o gasto e a contagem de mensagens do mês |
 
+O `/agent` só chega a agentes do mesmo projeto do bot.
+
 Cada skill instalada ganha também o seu próprio comando de barra: uma skill chamada `weather` responde tanto a `/weather` como a `/skill weather`, e aparece no menu "/". Um comando de skill conta sempre como comando de operador, porque uma skill executa instruções arbitrárias através do agente.
 
 Para um bot que fala com o público em vez de com a tua equipa - o equivalente ao `mode: "support"` de uma ligação de webhook - define `commands: false` no bot. Nada que comece por `/` volta a ser reconhecido como comando; um cliente que escreve `/new` ou `/whoami` está só a fazer uma pergunta ao agente que por acaso começa por barra, tal como qualquer outra mensagem. Define com `mix pepe gateway telegram add NAME --no-commands`, ou diretamente no `config.json`.

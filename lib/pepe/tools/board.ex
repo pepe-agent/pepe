@@ -30,6 +30,7 @@ defmodule Pepe.Tools.Board do
   alias Pepe.Board
   alias Pepe.Config
   alias Pepe.Config.BoardCard
+  alias Pepe.Project
 
   @impl true
   def name, do: "board"
@@ -57,7 +58,8 @@ defmodule Pepe.Tools.Board do
         for the default).
       - list_cards: needs `board_id`; optional `status` to filter.
       - show_card: needs `card_id`.
-      - create_card: needs `board_id`, `title`; optional `body`, `assignee` (an agent \
+      - create_card (an `assignee` other than yourself must be an agent you may message): \
+        needs `board_id`, `title`; optional `body`, `assignee` (an agent \
         handle), `priority` (higher = dispatched first), `depends_on` (card ids on the \
         SAME board that must be `done` first), `auto_dispatch` (overrides the board's own \
         setting for just this card: true/false; omit to inherit the board's setting).
@@ -165,25 +167,8 @@ defmodule Pepe.Tools.Board do
     end
   end
 
-  defp dispatch("create_card", args, _ctx) do
-    attrs = %{
-      board: args["board_id"],
-      title: args["title"],
-      body: args["body"],
-      assignee: blank(args["assignee"]),
-      priority: args["priority"],
-      depends_on: args["depends_on"] || [],
-      # Map.get, not `||`: `auto_dispatch: false` is a real, meaningful override (see
-      # Pepe.Board.effective_auto_dispatch?/2), not the same as omitting it.
-      auto_dispatch: Map.get(args, "auto_dispatch")
-    }
-
-    case Board.create_card(attrs) do
-      {:ok, card} -> {:ok, "Created card #{card.id} on #{card.board}."}
-      {:error, :board_not_found} -> {:error, "no such board: #{args["board_id"]}"}
-      {:error, :invalid_dependency} -> {:error, "depends_on must name existing cards on the same board, with no cycle"}
-      {:error, reason} -> {:error, "could not create card: #{inspect(reason)}"}
-    end
+  defp dispatch("create_card", args, ctx) do
+    with {:ok, assignee} <- authorize_assignee(blank(args["assignee"]), ctx.agent), do: create_card(args, assignee)
   end
 
   defp dispatch("link", args, _ctx) do
@@ -197,14 +182,18 @@ defmodule Pepe.Tools.Board do
     end
   end
 
-  defp dispatch("force_ready", args, _ctx) do
-    with {:ok, card_id} <- require_arg(args, "card_id"), do: respond_transition(Board.force_ready(card_id))
+  defp dispatch("force_ready", args, ctx) do
+    with {:ok, card_id} <- require_arg(args, "card_id"),
+         :ok <- authorize_start(card_id, ctx.agent),
+         do: respond_transition(Board.force_ready(card_id))
   end
 
-  defp dispatch("set_auto_dispatch", args, _ctx) do
+  defp dispatch("set_auto_dispatch", args, ctx) do
     with {:ok, card_id} <- require_arg(args, "card_id"),
          {:ok, value} <- require_arg(args, "value"),
-         {:ok, parsed} <- parse_tri_state(value) do
+         {:ok, parsed} <- parse_tri_state(value),
+         # Turning it off starts nothing, so anyone may.
+         :ok <- if(parsed == false, do: :ok, else: authorize_start(card_id, ctx.agent)) do
       respond_transition(Board.set_auto_dispatch(card_id, parsed))
     else
       {:error, :bad_value} -> {:error, ~s(value must be "on", "off", or "inherit")}
@@ -241,8 +230,10 @@ defmodule Pepe.Tools.Board do
     end
   end
 
-  defp dispatch("unblock", args, _ctx) do
-    with {:ok, card_id} <- require_arg(args, "card_id"), do: respond_transition(Board.unblock(card_id))
+  defp dispatch("unblock", args, ctx) do
+    with {:ok, card_id} <- require_arg(args, "card_id"),
+         :ok <- authorize_start(card_id, ctx.agent),
+         do: respond_transition(Board.unblock(card_id))
   end
 
   defp dispatch("comment", args, ctx) do
@@ -275,6 +266,57 @@ defmodule Pepe.Tools.Board do
     case args[key] do
       v when is_binary(v) and v != "" -> {:ok, v}
       _ -> {:error, "missing `#{key}`"}
+    end
+  end
+
+  defp create_card(args, assignee) do
+    attrs = %{
+      board: args["board_id"],
+      title: args["title"],
+      body: args["body"],
+      assignee: assignee,
+      priority: args["priority"],
+      depends_on: args["depends_on"] || [],
+      # Map.get, not `||`: `auto_dispatch: false` is a real, meaningful override (see
+      # Pepe.Board.effective_auto_dispatch?/2), not the same as omitting it.
+      auto_dispatch: Map.get(args, "auto_dispatch")
+    }
+
+    case Board.create_card(attrs) do
+      {:ok, card} -> {:ok, "Created card #{card.id} on #{card.board}."}
+      {:error, :board_not_found} -> {:error, "no such board: #{args["board_id"]}"}
+      {:error, :invalid_dependency} -> {:error, "depends_on must name existing cards on the same board, with no cycle"}
+      {:error, reason} -> {:error, "could not create card: #{inspect(reason)}"}
+    end
+  end
+
+  # A card is a message that runs its assignee, so putting work on an agent follows the same
+  # rule as messaging one: yourself, or somebody in your `can_message` in your own project.
+  # A name that is no agent (a person) is kept as it is: nothing ever runs for it.
+  defp authorize_assignee(nil, _from), do: {:ok, nil}
+
+  defp authorize_assignee(assignee, from) do
+    case Config.get_agent(Project.qualify(assignee, from.name)) || Config.get_agent(assignee) do
+      nil ->
+        {:ok, assignee}
+
+      %{name: name} ->
+        if name == from.name or reachable?(from, name),
+          do: {:ok, name},
+          else: {:error, "Agent #{assignee} isn't available to you."}
+    end
+  end
+
+  defp reachable?(from, name) do
+    Project.same_scope?(from.name, name) and
+      Enum.any?(from.can_message || [], &match?(%{name: ^name}, Config.get_agent(&1)))
+  end
+
+  # The same rule for setting an existing card in motion.
+  defp authorize_start(card_id, from) do
+    case Config.get_board_card(card_id) do
+      %BoardCard{assignee: assignee} -> with {:ok, _} <- authorize_assignee(blank(assignee), from), do: :ok
+      nil -> {:error, "no such card"}
     end
   end
 

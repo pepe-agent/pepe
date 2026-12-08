@@ -2285,18 +2285,25 @@ defmodule Pepe.Gateways.Telegram do
     send_message(chat_id, gettext("Usage: /agent <name>"))
   end
 
+  # Only within the bot's own project: another tenant's agent is refused like an unknown
+  # one, never confirmed as real, the same as on webhook channels.
   defp run_command(chat_id, "agent", name) do
+    own = bot()["agent"] || Config.default_agent_name() || ""
+    qualified = Pepe.Project.qualify(name, own)
+
     cond do
       bot()["agent_switch_locked"] == true ->
         send_message(chat_id, gettext("Agent switching is locked on this bot."))
 
-      Config.get_agent(name) ->
+      agent = Pepe.Project.same_scope?(qualified, own) && Config.get_agent(qualified) ->
         ensure_session(chat_id)
-        Pepe.Agent.Session.set_agent(session_key(chat_id), name)
-        send_message(chat_id, bind_agent(chat_id, name))
+        Pepe.Agent.Session.set_agent(session_key(chat_id), agent.name)
+        send_message(chat_id, bind_agent(chat_id, agent.name))
 
       true ->
-        available = Config.agents() |> Enum.map_join(", ", & &1.name)
+        available =
+          Config.agents() |> Enum.filter(&Pepe.Project.same_scope?(&1.name, own)) |> Enum.map_join(", ", &Pepe.Project.name_of(&1.name))
+
         send_message(chat_id, gettext("Unknown agent: %{name}", name: name) <> " (#{available})")
     end
   end

@@ -67,6 +67,8 @@ Um agente com a ferramenta `board` no seu conjunto de ferramentas consegue gerir
 
 Quando um agente é destacado para trabalhar um cartão ele próprio (um board com `auto_dispatch` a reivindicá-lo e a correr o seu responsável), não precisa de passar o id do cartão a `complete`, `block` ou `comment`: o Pepe deduz isso sozinho a partir dessa sessão.
 
+Um agente só pode dar trabalho a si próprio ou a um agente que tem permissão para contactar (`can_message`, no mesmo projeto), a mesma regra de falar com ele, porque o cartão executa o responsável. Também podes indicar o nome de uma pessoa: nada corre em nome dela.
+
 <div class="note"><strong>Um responsável despachado por auto-dispatch precisa de <code>auto_approve</code> para <code>board</code>.</strong> Um cartão despachado por um board com auto-dispatch não tem ninguém por perto para aprovar seja o que for, tal como acontece na execução sem supervisão de uma tarefa agendada. Sem <code>board</code> na lista <code>auto_approve</code> do agente responsável, toda a chamada que ele fizer a <code>complete</code>, <code>block</code> ou <code>comment</code> é recusada em silêncio, e o cartão fica ali parado até o tempo limite de reivindicação do board acabar por o bloquear.</div>
 
 ## Dependências e ciclos

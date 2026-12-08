@@ -89,6 +89,18 @@ defmodule Pepe.Board.SchedulerTest do
     assert updated.block_reason == "worker exited without completing"
   end
 
+  test "a card for somebody who is no agent waits, instead of running on the default one" do
+    silent_worker!()
+    {:ok, board} = Board.create_board(%{project: nil, name: "person-#{System.unique_integer([:positive])}", auto_dispatch: true})
+    {:ok, card} = Board.create_card(%{board: board.id, title: "call them", assignee: "maria"})
+    Board.force_ready(card.id)
+
+    send(Scheduler, :tick)
+    _ = :sys.get_state(Scheduler)
+
+    assert Config.get_board_card(card.id).status == "ready"
+  end
+
   test "auto_dispatch: false never fires a ready card on its own" do
     {:ok, board} = Board.create_board(%{project: nil, name: "manual-#{System.unique_integer([:positive])}", auto_dispatch: false})
     {:ok, card} = Board.create_card(%{board: board.id, title: "x", assignee: "worker"})
