@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Agent map cards no longer cut off.** A card grows to fit its badges and channel lines, conversations bound to the same agent are one line, and hovering "runs unasked" says what it means.
+
 ## [0.26.0] - 2026-12-08
 
 ### Security
