@@ -319,7 +319,7 @@ defmodule PepeWeb.TracesLive do
         <label class="mb-1 block text-xs font-medium text-zinc-500">{gettext("Agent")}</label>
         <select name="agent" class={[fld(), "py-1.5"]}>
           <option value="">{gettext("All agents")}</option>
-          <option :for={a <- @agents} value={a} selected={a == @f_agent}>{a}</option>
+          <option :for={a <- @agents} value={a} selected={a == @f_agent}>{Pepe.Project.label(a)}</option>
         </select>
       </div>
       <div>
@@ -416,7 +416,7 @@ defmodule PepeWeb.TracesLive do
           <tr :for={t <- @traces} class="border-t border-zinc-800 transition hover:bg-white/[.03]">
             <td class="whitespace-nowrap px-3 py-2 font-mono text-sm text-zinc-400">{fmt_at(t["at"])}</td>
             <td class="px-3 py-2">
-              <span class="text-zinc-200">{t["agent"]}</span>
+              <span class="text-zinc-200">{Pepe.Project.label(t["agent"])}</span>
             </td>
             <td class="whitespace-nowrap px-3 py-2">
               <span class={tag(:muted)}>{source_label(trace_source(t))}</span>
@@ -517,7 +517,7 @@ defmodule PepeWeb.TracesLive do
       <div class={card()}>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-lg font-semibold">{@trace["agent"]}</div>
+            <div class="text-lg font-semibold">{Pepe.Project.label(@trace["agent"])}</div>
             <div class="mt-0.5 text-sm text-zinc-500">
               {fmt_at(@trace["at"])}, {fmt_ms(@trace["ms"])}
               <span class="ml-1">{source_label(trace_source(@trace))}</span>
@@ -527,7 +527,7 @@ defmodule PepeWeb.TracesLive do
         </div>
 
         <.meta_list class="mt-4">
-          <:item label={gettext("Agent")}>{@trace["agent"]}</:item>
+          <:item label={gettext("Agent")}>{Pepe.Project.in_sentence(@trace["agent"])}</:item>
           <:item label={gettext("Channel")}>{source_label(trace_source(@trace))}</:item>
           <:item :if={chat_line(@trace)} label={gettext("Chat")}>{chat_line(@trace)}</:item>
           <:item :if={@run && @run["sender"]} label={gettext("Person")}>{@run["sender"]}</:item>

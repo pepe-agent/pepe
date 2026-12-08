@@ -523,6 +523,14 @@ agente también puede renombrarse a sí mismo ("De ahora en adelante, llámate
 scout") con `action: "rename"`, `target` él mismo, que mueve su directorio de
 espacio de trabajo y toma efecto en el siguiente mensaje.
 
+## Ver cómo se conectan: el mapa de agentes
+
+La página **Mapa de agentes** del panel dibuja cada agente como una tarjeta, con de dónde recibe mensajes, qué es capaz de hacer y líneas hacia los agentes a los que puede escribir. Arriba, unos avisos señalan cualquier camino por el que alguien de fuera del equipo llega a un agente con terminal, base de datos o acceso a los ajustes, y dicen si esas acciones esperan aprobación o se ejecutan sin preguntar.
+
+Haga clic en una tarjeta para ver las herramientas activadas y desactivadas de ese agente, con quién habla y a quién administra. La pestaña **Comparar** los pone a todos lado a lado.
+
+El mapa lee la configuración. No ve lo que mandan las instrucciones de un agente, ni lo que pasó en una conversación (eso está en [Traces](/es/docs/traces/)). Cuando un agente cambia a otro por chat y abre un camino nuevo hacia fuera, se le avisa y se le pide que se lo cuente.
+
 ## Agentes multi-cliente con proyectos
 
 Cada agente vive dentro de un proyecto. En una instalación nueva ese es el único

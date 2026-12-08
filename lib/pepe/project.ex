@@ -19,6 +19,8 @@ defmodule Pepe.Project do
   `--project` is given.
   """
 
+  use Gettext, backend: Pepe.Gettext
+
   @separator "/"
 
   @doc "The handle separator (`\"/\"`), forbidden inside a project or agent name."
@@ -45,6 +47,26 @@ defmodule Pepe.Project do
   @doc "The bare (display) name of a handle, without any project prefix."
   @spec name_of(String.t()) :: String.t()
   def name_of(handle), do: handle |> to_string() |> split() |> elem(1)
+
+  @doc """
+  A handle as a person reads it in a list or a field: `"Project: acme, Agent: vendas"`.
+  Anything with no project prefix (a root agent, a person, a placeholder) is left alone.
+  Handles stay as they are wherever one is typed or stored.
+  """
+  def label(handle) do
+    case handle && split(handle) do
+      {project, name} when is_binary(project) -> gettext("Project: %{project}, Agent: %{agent}", project: project, agent: name)
+      _ -> handle
+    end
+  end
+
+  @doc "The same inside a sentence, or after a label that already says agent: `\"vendas from project acme\"`."
+  def in_sentence(handle) do
+    case handle && split(handle) do
+      {project, name} when is_binary(project) -> gettext("%{agent} from project %{project}", project: project, agent: name)
+      _ -> handle
+    end
+  end
 
   @doc "Are two handles in the same scope (same project, or both root)?"
   @spec same_scope?(String.t(), String.t()) :: boolean()

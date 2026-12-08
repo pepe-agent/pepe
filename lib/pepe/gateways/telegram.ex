@@ -361,8 +361,8 @@ defmodule Pepe.Gateways.Telegram do
     Config.bind_channel_agent(session_key(chat_id), name)
 
     case thread() do
-      nil -> gettext("Switched to agent %{name} (kept across /new and restarts).", name: name)
-      _ -> gettext("This topic is now bound to agent %{name} (kept across /new and restarts).", name: name)
+      nil -> gettext("Switched to agent %{name} (kept across /new and restarts).", name: Pepe.Project.in_sentence(name))
+      _ -> gettext("This topic is now bound to agent %{name} (kept across /new and restarts).", name: Pepe.Project.in_sentence(name))
     end
   end
 
@@ -2320,7 +2320,7 @@ defmodule Pepe.Gateways.Telegram do
     send_message(
       chat_id,
       gettext("Agent: %{agent}\nModel: %{model}\nTurns: %{turns}",
-        agent: s.agent || gettext("(default)"),
+        agent: Pepe.Project.in_sentence(s.agent) || gettext("(default)"),
         model: s.model || gettext("(unset)"),
         turns: s.turns
       )

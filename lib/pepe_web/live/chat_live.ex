@@ -141,7 +141,7 @@ defmodule PepeWeb.ChatLive do
               </div>
               <form :if={match?([_, _ | _], @agent_options)} id="chat-new-agent" phx-change="pick_new_agent" class="mt-2">
                 <select name="agent" aria-label={gettext("Agent for the new chat")} class={fld()}>
-                  <option :for={a <- @agent_options} value={a} selected={a == @new_agent}>{a}</option>
+                  <option :for={a <- @agent_options} value={a} selected={a == @new_agent}>{Pepe.Project.label(a)}</option>
                 </select>
               </form>
               <p class="mt-2 px-1 text-xs leading-relaxed text-zinc-500">
@@ -161,7 +161,7 @@ defmodule PepeWeb.ChatLive do
               <div class="grid gap-2">
                 <select name="agent" class={fld()}>
                   <option value="">{gettext("All agents")}</option>
-                  <option :for={a <- session_agents(@sessions)} value={a} selected={a == @f_agent}>{a}</option>
+                  <option :for={a <- session_agents(@sessions)} value={a} selected={a == @f_agent}>{Pepe.Project.label(a)}</option>
                 </select>
                 <select name="channel" class={fld()}>
                   <option value="">{gettext("All channels")}</option>
@@ -183,7 +183,7 @@ defmodule PepeWeb.ChatLive do
                       <span :if={s.running} class="inline-block h-2 w-2 shrink-0 rounded-full bg-orange-500" title={gettext("Running now")}></span>
                       <span class="truncate">{s.title || untitled(s.key)}</span>
                     </div>
-                    <div class="truncate text-sm text-zinc-500">{s.agent || "-"}, {ngettext("%{count} message", "%{count} messages", s.turns)}</div>
+                    <div class="truncate text-sm text-zinc-500">{Pepe.Project.label(s.agent) || "-"}, {ngettext("%{count} message", "%{count} messages", s.turns)}</div>
                   </button>
                   <button :if={s.running} phx-click="stop_session" phx-value-key={s.key} title={gettext("Stop")}
                     class="px-2 py-2 text-sm text-zinc-500 transition hover:text-red-400 lg:opacity-0 lg:group-hover:opacity-100">{gettext("Stop")}</button>
@@ -240,7 +240,7 @@ defmodule PepeWeb.ChatLive do
                     <.icon name="hero-pencil" class="size-3.5" />
                   </button>
                 </div>
-                <div class="truncate text-sm text-zinc-500">{@agent || "-"}, {@selected}</div>
+                <div class="truncate text-sm text-zinc-500">{Pepe.Project.label(@agent) || "-"}, {@selected}</div>
               </div>
               <div class="flex shrink-0 flex-wrap items-center gap-2">
                 <%!-- The model picker: the same closed sets the `/model` slash command works

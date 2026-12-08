@@ -429,7 +429,7 @@ defmodule Pepe.WebhooksTest do
       assert :done = Webhooks.begin(%{entry: slack_entry, mod: Pepe.Webhooks.Slack, message: bind_message}, "/agent acme/eng", [])
 
       assert_receive {:delivered, _url, opts}, 1000
-      assert opts[:json]["text"] =~ "acme/eng"
+      assert opts[:json]["text"] =~ "eng from project acme"
       assert Pepe.Config.channel_agent(key) == "acme/eng"
       assert %{agent: "acme/eng"} = Pepe.Agent.Session.status(key)
 

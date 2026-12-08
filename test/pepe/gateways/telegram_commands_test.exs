@@ -1361,10 +1361,10 @@ defmodule Pepe.Gateways.TelegramCommandsTest do
       assert await_reply(chat) =~ "Unknown agent: ghost"
 
       say(chat, "/agent sales")
-      assert await_reply(chat) =~ "Switched to agent default/sales"
+      assert await_reply(chat) =~ "Switched to agent sales from project default"
 
       say(chat, "/status")
-      assert await_reply(chat) =~ "Agent: default/sales"
+      assert await_reply(chat) =~ "Agent: sales from project default"
     end
 
     # A plain chat (no forum topic) used to only switch the in-memory session - lost the

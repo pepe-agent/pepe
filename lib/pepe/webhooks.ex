@@ -694,7 +694,12 @@ defmodule Pepe.Webhooks do
     default_agent = ctx.agent || Config.default_agent_name()
     SessionSupervisor.ensure(ctx.key, default_agent, session_opts(ctx.entry))
     Session.set_agent(ctx.key, default_agent)
-    reply = dgettext("webhooks", "This channel is no longer bound to a specific agent - back to %{agent}.", agent: default_agent)
+
+    reply =
+      dgettext("webhooks", "This channel is no longer bound to a specific agent - back to %{agent}.",
+        agent: Project.in_sentence(default_agent)
+      )
+
     reply_async(ctx.mod, ctx.entry, ctx.from, reply)
   end
 
@@ -737,7 +742,10 @@ defmodule Pepe.Webhooks do
       Config.bind_channel_agent(key, qualified)
       SessionSupervisor.ensure(key, agent, session_opts(entry))
       Session.set_agent(key, qualified)
-      dgettext("webhooks", "This channel is now bound to agent %{name} (kept across /new and restarts).", name: qualified)
+
+      dgettext("webhooks", "This channel is now bound to agent %{name} (kept across /new and restarts).",
+        name: Project.in_sentence(qualified)
+      )
     else
       unknown_agent(target)
     end
@@ -748,22 +756,25 @@ defmodule Pepe.Webhooks do
       dgettext(
         "webhooks",
         "This channel isn't bound to a specific agent - it uses %{agent} (this connection's default).\nUse /agent NAME to bind it.",
-        agent: agent
+        agent: Project.in_sentence(agent)
       )
 
   defp agent_status_reply(bound, _agent, false),
-    do: dgettext("webhooks", "This channel is bound to agent %{name}.\nUse /agent NAME to change it, or /agent none to clear.", name: bound)
+    do:
+      dgettext("webhooks", "This channel is bound to agent %{name}.\nUse /agent NAME to change it, or /agent none to clear.",
+        name: Project.in_sentence(bound)
+      )
 
   defp agent_status_reply(nil, agent, true),
     do:
       dgettext(
         "webhooks",
         "This channel isn't bound to a specific agent - it uses %{agent} (this connection's default). Agent switching is locked here.",
-        agent: agent
+        agent: Project.in_sentence(agent)
       )
 
   defp agent_status_reply(bound, _agent, true),
-    do: dgettext("webhooks", "This channel is bound to agent %{name}. Agent switching is locked here.", name: bound)
+    do: dgettext("webhooks", "This channel is bound to agent %{name}. Agent switching is locked here.", name: Project.in_sentence(bound))
 
   defp unknown_agent(name), do: dgettext("webhooks", "Unknown agent: %{name}", name: name)
 

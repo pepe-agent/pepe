@@ -339,7 +339,7 @@ defmodule Pepe.Gateways.TUI do
 
     info(
       gettext("Agent: %{agent}\nModel: %{model}\nTurns: %{turns}",
-        agent: s.agent || gettext("(default)"),
+        agent: Pepe.Project.in_sentence(s.agent) || gettext("(default)"),
         model: s.model || gettext("(unset)"),
         turns: s.turns
       )
@@ -353,7 +353,7 @@ defmodule Pepe.Gateways.TUI do
   defp run_command(key, "agent", name) do
     if Config.get_agent(name) do
       Session.set_agent(key, name)
-      info(gettext("Switched to agent %{name}.", name: name))
+      info(gettext("Switched to agent %{name}.", name: Pepe.Project.in_sentence(name)))
     else
       info(gettext("Unknown agent: %{name}", name: name))
     end

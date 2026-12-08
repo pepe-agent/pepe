@@ -10,6 +10,10 @@ All notable changes to this project are documented here. Format follows
 - **A board card can no longer reach an agent its author may not message.** An agent could create or start a card for any agent, in any project, which then ran it. It now takes the same permission as messaging that agent. A card assigned to a name that is no agent no longer runs on the default agent.
 - **Telegram's `/agent` stays inside the bot's project**, as it already did on other channels.
 
+### Added
+
+- **Agent map.** A dashboard page that draws how agents are wired: where each gets messages from, whom it can message and edit, what it can do. It warns when somebody outside the team can get to an agent with a terminal, a database or settings access. A side panel shows every tool on and off, and a comparison tab puts all agents side by side. An agent that opens such a path by chat is now told to say so.
+
 ### Fixed
 
 - **The Traces screen opens fast on busy installs.** The list no longer loads every run's full tool output just to count tools and tokens, and prices each model once instead of once per model call. Turning a page now starts at the top, and the grouped view only looks up the titles it shows.

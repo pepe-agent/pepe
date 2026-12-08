@@ -186,7 +186,7 @@ Portuguese and Spanish. One topic per page; open just what you need.
 
 **Start** &nbsp; [Install](https://pepe-agent.com/en/docs/install/), [Docker](https://pepe-agent.com/en/docs/docker/), [Quickstart](https://pepe-agent.com/en/docs/quickstart/)
 
-**Configure** &nbsp; [Models](https://pepe-agent.com/en/docs/models/), [Agents](https://pepe-agent.com/en/docs/agents/), [Configuration](https://pepe-agent.com/en/docs/config/), [Secrets & vaults](https://pepe-agent.com/en/docs/secrets/), [Usage & billing](https://pepe-agent.com/en/docs/billing/), [Projects](https://pepe-agent.com/en/docs/projects/)
+**Configure** &nbsp; [Models](https://pepe-agent.com/en/docs/models/), [Agents](https://pepe-agent.com/en/docs/agents/), [Agent map](https://pepe-agent.com/en/docs/agents/#seeing-how-they-are-wired-the-agent-map), [Configuration](https://pepe-agent.com/en/docs/config/), [Secrets & vaults](https://pepe-agent.com/en/docs/secrets/), [Usage & billing](https://pepe-agent.com/en/docs/billing/), [Projects](https://pepe-agent.com/en/docs/projects/)
 
 **What an agent can do** &nbsp; [Skills](https://pepe-agent.com/en/docs/skills/), [PepeHub](https://hub.pepe-agent.com) (skill/plugin marketplace), [Learning](https://pepe-agent.com/en/docs/learning/) (memory search included), [Agent-to-agent routing](https://pepe-agent.com/en/docs/routing/), [Delegation](https://pepe-agent.com/en/docs/delegation/), [Admin agents](https://pepe-agent.com/en/docs/admin-agents/), [Session search](https://pepe-agent.com/en/docs/session-search/), [Browser](https://pepe-agent.com/en/docs/browser/), [Fetch URL](https://pepe-agent.com/en/docs/fetch-url/)
 

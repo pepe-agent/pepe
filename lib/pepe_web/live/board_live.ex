@@ -178,7 +178,7 @@ defmodule PepeWeb.BoardLive do
                   <label class={lbl()} for="card-assignee">{gettext("Assignee")}</label>
                   <select id="card-assignee" name="card[assignee]" class={fld()}>
                     <option value="">{gettext("(unassigned)")}</option>
-                    <option :for={a <- scoped_agent_names(@scope)} value={a}>{a}</option>
+                    <option :for={a <- scoped_agent_names(@scope)} value={a}>{Pepe.Project.label(a)}</option>
                   </select>
                 </div>
                 <div class="mb-4">
@@ -241,7 +241,7 @@ defmodule PepeWeb.BoardLive do
                 <div :for={c <- column(@cards, status)} class={card()}>
                   <div class="font-medium">{c.title}</div>
                   <div class="mt-0.5 text-sm text-zinc-500">{c.id}</div>
-                  <div :if={c.assignee} class="mt-1 text-sm text-zinc-400">{gettext("assignee")}: {c.assignee}</div>
+                  <div :if={c.assignee} class="mt-1 text-sm text-zinc-400">{gettext("assignee")}: {Pepe.Project.in_sentence(c.assignee)}</div>
                   <div :if={c.priority != 0} class="text-sm text-zinc-500">{gettext("priority")}: {c.priority}</div>
                   <div :if={c.depends_on != []} class="text-sm text-zinc-500">{gettext("depends on")}: {Enum.join(c.depends_on, ", ")}</div>
                   <div :if={c.status == "running" and c.claimed_by} class="text-sm text-zinc-500">{gettext("taken by")}: {c.claimed_by}</div>
