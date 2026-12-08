@@ -250,8 +250,7 @@ defmodule PepeWeb.MapPanels do
   def entry_label(%{kind: :watch, count: n}), do: ngettext("1 watch", "%{count} watches", n)
 
   def entry_label(%{kind: :bound, name: surface, count: n}),
-    do:
-      ngettext("1 %{channel} conversation set to it", "%{count} %{channel} conversations set to it", n, channel: String.capitalize(surface))
+    do: ngettext("1 %{channel} conversation", "%{count} %{channel} conversations", n, channel: String.capitalize(surface))
 
   def category_label(:terminal), do: gettext("Terminal and code")
   def category_label(:database), do: gettext("Database")

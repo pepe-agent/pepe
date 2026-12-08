@@ -48,6 +48,9 @@ defmodule Pepe.AgentMap do
   # Chats whose members are already inside the team's own workspace.
   @workspace_chats ~w(slack msteams googlechat)
 
+  # The order channels are listed in on a card.
+  @entry_order [:telegram, :webhook, :widget, :api, :bound, :schedule, :watch]
+
   # How the tool list is read, most consequential first; anything else is `:other`.
   @categories [
     terminal: @powers[:terminal],
@@ -215,6 +218,16 @@ defmodule Pepe.AgentMap do
     (telegram_entries(default) ++ webhook_entries(default) ++ bound_entries() ++ key_entries() ++ job_entries())
     |> Enum.group_by(fn {ref, _} -> resolve(ref, names) end, &elem(&1, 1))
     |> Map.delete(nil)
+    |> Map.new(fn {agent, found} -> {agent, merge(found)} end)
+  end
+
+  # One line per channel: the same agent may be stored by name in one place and by handle in
+  # another, which would otherwise list it twice.
+  defp merge(entries) do
+    entries
+    |> Enum.group_by(&Map.delete(&1, :count))
+    |> Enum.map(fn {entry, same} -> Map.put(entry, :count, Enum.sum_by(same, & &1.count)) end)
+    |> Enum.sort_by(&{Enum.find_index(@entry_order, fn kind -> kind == &1.kind end), &1.name})
   end
 
   defp telegram_entries(default) do

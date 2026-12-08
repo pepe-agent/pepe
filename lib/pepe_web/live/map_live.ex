@@ -24,6 +24,12 @@ defmodule PepeWeb.MapLive do
   @card_w 268
   @head_h 74
   @row_h 24
+  # A badge: its letters (monospace, tracked out), padding, and the space to the next one.
+  @badge_char_w 8
+  @badge_pad 14
+  @badge_gap 4
+  # A card's side padding and borders.
+  @card_inset 30
   @gap_x 128
   @gap_y 22
   @pad 24
@@ -161,8 +167,19 @@ defmodule PepeWeb.MapLive do
     end
   end
 
-  # Badges wrap after three, so a card with all four powers is one row taller.
-  defp card_height(agent), do: @head_h + length(agent.entries) * @row_h + div(length(agent.powers) + 2, 3) * @row_h + 6
+  # The lines are drawn from these sizes, so a card's height is worked out here, not by the
+  # browser: the badges wrap by the width of their (translated) text.
+  defp card_height(agent), do: @head_h + length(agent.entries) * @row_h + badge_rows(agent.powers) * @row_h + 6
+
+  defp badge_rows(powers) do
+    powers
+    |> Enum.reduce({0, 0}, fn power, {rows, used} ->
+      width = String.length(power_label(power)) * @badge_char_w + @badge_pad
+      fits? = rows > 0 and used + @badge_gap + width <= @card_w - @card_inset
+      if fits?, do: {rows, used + @badge_gap + width}, else: {rows + 1, width}
+    end)
+    |> elem(0)
+  end
 
   # Every link somebody outside can travel: all that follow from an agent with an open
   # channel, whatever waits at the other end. The warnings on top say which ends matter.
@@ -511,7 +528,7 @@ defmodule PepeWeb.MapLive do
           <span class="block truncate text-[15px] font-semibold text-zinc-100">{short(@card.name)}</span>
           <span class="flex items-center gap-2 text-xs text-zinc-500">
             <span class="truncate">{gettext("Project: %{project}", project: Project.of(@card.name))}</span>
-            <span :if={@card.unasked?} class="shrink-0 rounded-[4px] bg-red-500/15 px-1.5 text-[11px] font-medium text-red-300">{gettext("runs unasked")}</span>
+            <span :if={@card.unasked?} title={gettext("Runs sensitive actions without asking for your approval.")} class="shrink-0 rounded-[4px] bg-red-500/15 px-1.5 text-[11px] font-medium text-red-300">{gettext("runs unasked")}</span>
           </span>
         </span>
       </span>

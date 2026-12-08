@@ -146,6 +146,14 @@ defmodule PepeWeb.MapLiveTest do
     assert html =~ "Terminal with no approval: free."
   end
 
+  test "conversations bound to one agent under two spellings are one line" do
+    Config.bind_channel_agent("telegram:1", "default/ops")
+    Config.update(&put_in(&1, ["channel_agents", "telegram:2"], "ops"))
+
+    ops = Enum.find(AgentMap.build().agents, &(&1.name == "default/ops"))
+    assert [%{count: 2}] = Enum.filter(ops.entries, &(&1.kind == :bound))
+  end
+
   test "a loop between agents is walked once" do
     :ok = Config.put_agent(%Agent{name: "default/ops", tools: ["bash", "send_to_agent"], can_message: ["default/front"]})
 
