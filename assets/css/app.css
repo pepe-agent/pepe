@@ -290,3 +290,6 @@ select {
   background-size: 1.1rem;
   padding-right: 2rem;
 }
+
+/* The agent map's warning lines move toward whoever can be reached (see PepeWeb.MapLive). */
+@keyframes map-flow { to { stroke-dashoffset: -14; } }

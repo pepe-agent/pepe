@@ -231,7 +231,7 @@ defmodule PepeWeb.AgentsLive do
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                   <span class="text-[16.5px] font-medium text-zinc-50">{Pepe.Project.name_of(a.name)}</span>
-                  <span :if={Pepe.Project.of(a.name)} class={tag(:muted)}>{Pepe.Project.of(a.name)}</span>
+                  <span :if={Pepe.Project.of(a.name)} class={tag(:muted)}>{gettext("Project: %{project}", project: Pepe.Project.of(a.name))}</span>
                   <span :if={a.name == @default_agent} class={tag(:ok)}>{gettext("default")}</span>
                   <span :if={a.name in @draft_keys} class={tag(:warn)}>{gettext("Draft")}</span>
                 </div>

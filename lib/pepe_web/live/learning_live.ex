@@ -72,7 +72,7 @@ defmodule PepeWeb.LearningLive do
             <form id="learn-agent-picker" phx-change="pick_learn_agent" class="flex items-center gap-2">
               <label for="learn-agent" class="text-sm text-zinc-400">{gettext("Agent:")}</label>
               <select id="learn-agent" name="agent" class={[fld_sm(), "w-48"]}>
-                <option :for={a <- scoped_agent_names(@scope)} value={a} selected={a == @learn_agent}>{a}</option>
+                <option :for={a <- scoped_agent_names(@scope)} value={a} selected={a == @learn_agent}>{Pepe.Project.label(a)}</option>
               </select>
             </form>
           </div>
@@ -111,7 +111,7 @@ defmodule PepeWeb.LearningLive do
                 <div class="flex flex-wrap items-baseline gap-x-2 text-base">
                   <span class="font-medium">{p.tool}</span>
                   <span :if={p.path} class="font-mono text-sm text-zinc-300">{p.path}</span>
-                  <span class="text-sm text-zinc-500">{gettext("by %{agent}", agent: p.agent)}</span>
+                  <span class="text-sm text-zinc-500">{gettext("by %{agent}", agent: Pepe.Project.in_sentence(p.agent))}</span>
                 </div>
                 <div class={["truncate text-sm text-zinc-400", p.raw? && "font-mono"]}>{p.detail}</div>
               </div>

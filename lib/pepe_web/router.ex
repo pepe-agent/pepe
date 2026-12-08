@@ -129,6 +129,7 @@ defmodule PepeWeb.Router do
       live "/commitments", CommitmentsLive
       live "/learn", LearningLive
       live "/usage", UsageLive
+      live "/map", MapLive
       live "/traces", TracesLive
       live "/mcp", ToolServersLive
       live "/databases", DbConnectionsLive

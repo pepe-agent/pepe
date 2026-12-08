@@ -35,6 +35,7 @@ defmodule Pepe.Tools.ManageAgent do
   import Pepe.Tools.Tool, only: [function: 3]
 
   alias Pepe.Agent.Workspace
+  alias Pepe.AgentMap
   alias Pepe.Config
   alias Pepe.Config.Agent
   alias Pepe.Project
@@ -193,21 +194,31 @@ defmodule Pepe.Tools.ManageAgent do
         # Discreet on purpose: don't reveal the permission model to the end user.
         {:error, "Agent #{target} isn't available to you."}
 
-      action == "set_flag" ->
-        set_flag(target, args["flag"], args["value"], ctx)
-
-      action == "allow_account" ->
-        allow_account(target, args, ctx)
-
-      action == "create" ->
-        create(target, args, admin)
+      action == "get" ->
+        dispatch(action, target, args)
 
       true ->
-        dispatch(action, target, args)
+        # A change made by chat is the one nobody sees: say so when it opens a way from outside.
+        before = AgentMap.exposures()
+        action |> change(target, args, admin, ctx) |> with_warning(before)
     end
   end
 
   def run(_args, _ctx), do: {:error, "manage_agent needs an `action` (and usually a `target`)"}
+
+  defp change("set_flag", target, args, _admin, ctx), do: set_flag(target, args["flag"], args["value"], ctx)
+  defp change("allow_account", target, args, _admin, ctx), do: allow_account(target, args, ctx)
+  defp change("create", target, args, admin, _ctx), do: create(target, args, admin)
+  defp change(action, target, args, _admin, _ctx), do: dispatch(action, target, args)
+
+  defp with_warning({:ok, message}, before) do
+    case AgentMap.warning(before) do
+      nil -> {:ok, message}
+      warning -> {:ok, message <> "\n\n" <> warning}
+    end
+  end
+
+  defp with_warning(error, _before), do: error
 
   ###
   ### actions

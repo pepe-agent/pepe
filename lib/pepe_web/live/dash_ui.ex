@@ -534,6 +534,7 @@ defmodule PepeWeb.DashUI do
        [
          {"projects", "hero-building-office", gettext("Projects")},
          {"agents", "hero-puzzle-piece", gettext("Agents")},
+         {"map", "hero-share", gettext("Agent map")},
          {"models", "hero-cpu-chip", gettext("Models")},
          {"mcp", "hero-wrench-screwdriver", "MCP"},
          {"databases", "hero-circle-stack", gettext("Databases")},

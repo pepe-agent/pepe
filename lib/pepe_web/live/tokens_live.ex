@@ -90,7 +90,7 @@ defmodule PepeWeb.TokensLive do
                 </label>
                 <select name="agent" class={fld()}>
                   <option value="">{gettext("Any agent in this project")}</option>
-                  <option :for={a <- agent_options(@token_project)} value={a}>{a}</option>
+                  <option :for={a <- agent_options(@token_project)} value={a}>{Pepe.Project.label(a)}</option>
                 </select>
                 <p class={hlp()}>{gettext("Lock the token to one agent, or leave it open to any agent in the project chosen above.")}</p>
               </div>
@@ -347,7 +347,7 @@ defmodule PepeWeb.TokensLive do
   # hand-edit) may be missing `project`/`agent`, and a display helper must degrade, not crash the page.
   defp token_scope(t) when is_map(t) do
     base = t["project"] || gettext("Principal")
-    scope = if t["agent"], do: "#{base} / #{t["agent"]}", else: base
+    scope = if t["agent"], do: "#{base} / #{Pepe.Project.in_sentence(t["agent"])}", else: base
 
     if t["kind"] == "widget" do
       scope <> ", " <> gettext("widget (%{origin})", origin: t["allowed_origin"] || gettext("no origin set"))

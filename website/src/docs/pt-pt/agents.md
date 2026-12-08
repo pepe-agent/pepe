@@ -521,6 +521,14 @@ consegue mudar o seu próprio nome ("De agora em diante, chama-te scout") com
 `action: "rename"`, `target` ele próprio, o que move o diretório do seu
 workspace e entra em vigor logo na mensagem seguinte.
 
+## Ver como se ligam: o mapa de agentes
+
+A página **Mapa de agentes** do painel desenha cada agente como um cartão, com a origem das mensagens que recebe, o que consegue fazer e linhas até aos agentes que pode contactar. No topo, avisos assinalam qualquer caminho pelo qual alguém de fora da equipa chega a um agente com terminal, base de dados ou acesso às definições, e indicam se essas ações aguardam aprovação ou correm sem perguntar.
+
+Clique num cartão para ver as ferramentas ativas e inativas desse agente, com quem fala e quem gere. O separador **Comparar** mostra todos lado a lado.
+
+O mapa lê a configuração. Não vê o que as instruções de um agente mandam fazer, nem o que se passou numa conversa (isso está nos [Traces](/pt-pt/docs/traces/)). Quando um agente altera outro por chat e abre um caminho novo para o exterior, é avisado disso e instruído a dizer-lhe.
+
 ## Agentes multi-inquilino com projetos
 
 Todo o agente vive dentro de um projeto. Numa instalação recente, esse é o único

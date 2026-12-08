@@ -106,7 +106,7 @@ defmodule PepeWeb.CommitmentsLive do
             </div>
           </div>
           <div class="mt-1 text-sm text-zinc-400">
-            {c.agent}, {gettext("due")} {c.due_when || gettext("unresolved")}, {watch_origin_label(c.origin)}
+            {Pepe.Project.label(c.agent)}, {gettext("due")} {c.due_when || gettext("unresolved")}, {watch_origin_label(c.origin)}
           </div>
           <div :if={c.source_excerpt} class="truncate text-sm text-zinc-500">“<em>{c.source_excerpt}</em>”</div>
 

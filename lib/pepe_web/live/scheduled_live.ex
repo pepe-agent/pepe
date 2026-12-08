@@ -169,7 +169,7 @@ defmodule PepeWeb.ScheduledLive do
                 <div>
                   <label class={lbl()}>{gettext("Agent")}</label>
                   <select name="cron[agent]" class={fld()}>
-                    <option :for={a <- scoped_agent_names(@scope)} value={a} selected={@edit_cron && @edit_cron.agent == a}>{a}</option>
+                    <option :for={a <- scoped_agent_names(@scope)} value={a} selected={@edit_cron && @edit_cron.agent == a}>{Pepe.Project.label(a)}</option>
                   </select>
                 </div>
                 <div>
@@ -212,7 +212,7 @@ defmodule PepeWeb.ScheduledLive do
           </p>
           <div :if={cron} class="max-w-3xl">
             <div class="text-lg font-semibold">{cron.name}</div>
-            <div class="mt-0.5 text-sm text-zinc-500"><code>{cron.schedule}</code>, {cron.timezone}, {cron.agent}{model_suffix(cron.model)}</div>
+            <div class="mt-0.5 text-sm text-zinc-500"><code>{cron.schedule}</code>, {cron.timezone}, {Pepe.Project.label(cron.agent)}{model_suffix(cron.model)}</div>
 
             <details class="group mt-4 rounded-lg border border-zinc-800 bg-zinc-900/40">
               <summary class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-200">
@@ -269,7 +269,7 @@ defmodule PepeWeb.ScheduledLive do
             </div>
             <.meta_list class="mt-4">
               <:item label={gettext("When")}><span class="font-mono text-[13px] text-zinc-400">{c.schedule}</span> <span class="text-zinc-500">{c.timezone}, {gettext("next")} {cron_next(c)}</span></:item>
-              <:item label={gettext("Agent:")}>{c.agent}{model_suffix(c.model)} <span class="text-zinc-500">→ {deliver_label(c.deliver)}</span></:item>
+              <:item label={gettext("Agent:")}>{Pepe.Project.in_sentence(c.agent)}{model_suffix(c.model)} <span class="text-zinc-500">→ {deliver_label(c.deliver)}</span></:item>
               <:item :if={cron_last(c.id)} label={gettext("Last run")}>
                 <.ok_icon ok={!!cron_last(c.id)["ok"]} class="mr-1.5 align-[-3px]" /> {learn_date(cron_last(c.id)["at"])}
                 <button phx-click="cron_log" phx-value-id={c.id} class="ml-2 text-orange-400 hover:text-orange-300">{gettext("See log")}</button>

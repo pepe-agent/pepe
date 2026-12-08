@@ -484,6 +484,14 @@ change, you authorize it, and only then is it applied. An agent can also rename
 itself ("From now on, call yourself scout") with `action: "rename"`, `target` itself,
 which moves its workspace directory and takes effect on the next message.
 
+## Seeing how they are wired: the agent map
+
+The dashboard's **Agent map** page draws every agent as a card, with where it gets messages from, what it is able to do, and lines to the agents it can message. Warnings at the top point out any way somebody outside your team can get to an agent that has a terminal, a database or access to settings, and say whether those actions would wait for approval or run unasked.
+
+Click a card to see every tool that agent has on and off, whom it talks to and administers. The **Compare** tab puts all agents side by side.
+
+The map reads the configuration. It cannot see what an agent's instructions tell it to do, nor what a past conversation did (that is in [Traces](/en/docs/traces/)). When an agent changes another one by chat and opens a new way from outside, it is told so and asked to tell you.
+
 ## Multi-tenant agents with projects
 
 Every agent lives in a project. On a fresh install that is the single **default

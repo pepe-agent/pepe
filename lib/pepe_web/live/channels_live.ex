@@ -284,7 +284,7 @@ defmodule PepeWeb.ChannelsLive do
                   </div>
                 </div>
                 <.meta_list class="mt-4">
-                  <:item label={gettext("Agent:")}>{b["agent"] || gettext("(default)")}</:item>
+                  <:item label={gettext("Agent:")}>{Pepe.Project.in_sentence(b["agent"]) || gettext("(default)")}</:item>
                   <:item label={gettext("Token:")} mono>{token_hint(b["bot_token"])}</:item>
                 </.meta_list>
                 <%!-- The groups, topics and chats this bot has heard from, each bindable to an agent. --%>
@@ -320,7 +320,7 @@ defmodule PepeWeb.ChannelsLive do
                   </div>
                 </div>
                 <.meta_list class="mt-4">
-                  <:item label={gettext("Agent:")}>{t["agent"] || gettext("(default)")}</:item>
+                  <:item label={gettext("Agent:")}>{Pepe.Project.in_sentence(t["agent"]) || gettext("(default)")}</:item>
                   <:item label={gettext("Origin:")} mono>{t["allowed_origin"] || gettext("no origin set")}</:item>
                 </.meta_list>
                 <p class={hlp()}>{gettext("The agent and website address can't be changed. Create a new widget to use different ones.")}</p>
@@ -367,7 +367,7 @@ defmodule PepeWeb.ChannelsLive do
                 <label class={lbl()}>{gettext("Agent")}</label>
                 <select name="widget[agent]" class={fld()}>
                   <option value="">{gettext("Choose an agent...")}</option>
-                  <option :for={a <- scoped_agent_names(@scope)} value={a}>{a}</option>
+                  <option :for={a <- scoped_agent_names(@scope)} value={a}>{Pepe.Project.label(a)}</option>
                 </select>
                 <p class={hlp()}>{gettext("A widget talks to one agent, not a whole project.")}</p>
               </div>
@@ -405,7 +405,7 @@ defmodule PepeWeb.ChannelsLive do
                 <label class={lbl()}>{gettext("This bot talks to")}</label>
                 <select name="agent" class={fld()}>
                   <option value="">{gettext("The default agent")}</option>
-                  <option :for={a <- scoped_agent_names(@scope)} value={a} selected={a == @edit_bot["agent"]}>{a}</option>
+                  <option :for={a <- scoped_agent_names(@scope)} value={a} selected={a == @edit_bot["agent"]}>{Pepe.Project.label(a)}</option>
                 </select>
               </div>
               <div>
@@ -562,7 +562,7 @@ defmodule PepeWeb.ChannelsLive do
                 <label class={lbl()}>{gettext("This bot talks to")}</label>
                 <select name="bot[agent]" class={fld()}>
                   <option value="">{gettext("The default agent")}</option>
-                  <option :for={a <- scoped_agent_names(@scope)} value={a}>{a}</option>
+                  <option :for={a <- scoped_agent_names(@scope)} value={a}>{Pepe.Project.label(a)}</option>
                 </select>
               </div>
               <div class="flex gap-2 border-t border-zinc-800 pt-4">

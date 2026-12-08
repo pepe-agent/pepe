@@ -116,7 +116,7 @@ defmodule PepeWeb.ConnectionsComponent do
           </div>
           <.meta_list class="mt-4">
             <:item label={gettext("Default agent:")}>
-              {e["agent"] || gettext("(default)")}
+              {Pepe.Project.label(e["agent"]) || gettext("(default)")}
               <span class="text-zinc-500">{gettext("answers the channels that have no agent of their own")}</span>
             </:item>
             <:item :if={mention_gated?(p.name)} label={gettext("Mention:")}>{mention_default_label(e["mention_optional"] == true)}</:item>
@@ -212,7 +212,7 @@ defmodule PepeWeb.ConnectionsComponent do
             <label class={lbl()}>{gettext("Default agent")}</label>
             <select name="agent" class={fld()}>
               <option value="">{gettext("Choose an agent")}</option>
-              <option :for={a <- scoped_agent_names(form_project(@form_values))} value={a} selected={fval(@form_values, "agent") == a}>{a}</option>
+              <option :for={a <- scoped_agent_names(form_project(@form_values))} value={a} selected={fval(@form_values, "agent") == a}>{Pepe.Project.label(a)}</option>
             </select>
             <p :if={@form_errors["agent"]} class="mt-1.5 text-sm text-red-400">{@form_errors["agent"]}</p>
             <p :if={!@form_errors["agent"]} class={hlp()}>{gettext("Answers the channels of this connection that have no agent of their own.")}</p>

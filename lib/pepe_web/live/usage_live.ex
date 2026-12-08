@@ -247,7 +247,7 @@ defmodule PepeWeb.UsageLive do
                         />
                       </td>
                       <td class="px-3 py-2 font-mono text-sm text-zinc-400">{run_time(run["at"])}</td>
-                      <td class="px-3 py-2 truncate text-zinc-300">{run["agent"]}</td>
+                      <td class="px-3 py-2 truncate text-zinc-300">{Pepe.Project.label(run["agent"])}</td>
                       <td class="px-3 py-2 text-sm text-zinc-500">{source_label(run["source"])}</td>
                       <td class="px-3 py-2 text-sm text-zinc-400">
                         {(run["tools"] == [] && gettext("none")) || Enum.join(Enum.uniq(run["tools"]), ", ")}

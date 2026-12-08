@@ -104,7 +104,7 @@ defmodule PepeWeb.SeenChannelsComponent do
               <label class={row_lbl()}>{gettext("Agent")}</label>
               <select name="agent" class={ctl()}>
                 <option value="" selected={is_nil(r.agent)}>{default_agent_label(@controls, @agent)}</option>
-                <option :for={a <- @agents} value={a} selected={r.agent == a}>{a}</option>
+                <option :for={a <- @agents} value={a} selected={r.agent == a}>{Pepe.Project.label(a)}</option>
               </select>
               <.origin own={not is_nil(r.agent)} controls={@controls} />
               <.reset :if={r.agent} event="reset_agent" channel={r.channel} target={@myself} controls={@controls} />
