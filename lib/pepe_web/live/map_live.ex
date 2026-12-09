@@ -46,6 +46,7 @@ defmodule PepeWeb.MapLive do
        new_project: false,
        focus: nil,
        show_manage: false,
+       show_all: false,
        show_off: false,
        view: "map",
        tool: "",
@@ -76,14 +77,17 @@ defmodule PepeWeb.MapLive do
     findings = Enum.filter(a.map.findings, &MapSet.member?(inside, &1.agent))
     focus = if a.focus && MapSet.member?(shown, a.focus), do: a.focus
 
-    {cards, width, height} = layout(agents, links)
+    {cards, width, height, main} = layout(agents, links)
+    marks = %{main: main, risky: open_edges(agents, links), open: open_agents(agents)}
+    {lines, hidden} = lines(links, cards, marks, focus, a.show_all)
 
     assign(socket,
       cards: cards,
       width: width,
       height: height,
       links: links,
-      lines: lines(links, cards, open_edges(agents, links), focus),
+      lines: lines,
+      hidden: hidden,
       findings: findings,
       focus: focus,
       near: near(focus, links),
@@ -98,21 +102,20 @@ defmodule PepeWeb.MapLive do
 
   # --- layout --------------------------------------------------------------------------
 
-  # Columns by how far down a chain of "can message" an agent sits, so a path reads left to
-  # right. A link that closes a loop is ignored for placing, and drawn backwards.
+  # Columns by how many steps an agent is from where a chain starts, so a hub sits on the left
+  # with whoever it calls beside it, however many of those call each other or call it back.
   defp layout(agents, links) do
-    preds = links |> Enum.reject(&(&1.kind == :manage)) |> Enum.group_by(& &1.to, & &1.from)
-
-    {depths, _} = Enum.map_reduce(agents, %{}, fn a, memo -> depth(a.name, preds, [], memo) end)
+    flow = Enum.reject(links, &(&1.kind == :manage))
+    {depths, main} = spread(agents, flow)
+    preds = Enum.group_by(flow, & &1.to, & &1.from)
 
     columns =
       agents
-      |> Enum.zip(depths)
-      |> Enum.group_by(&elem(&1, 1), &elem(&1, 0))
+      |> Enum.group_by(&depths[&1.name])
       |> Enum.sort_by(&elem(&1, 0))
 
     # Room above the cards, one corridor for each link that skips a column.
-    top = @pad + length(skips(links, Map.new(Enum.zip(Enum.map(agents, & &1.name), depths)))) * @lane_h
+    top = @pad + length(Enum.uniq_by(skips(links, depths), &pair/1)) * @lane_h
 
     {cards, _} =
       columns
@@ -132,31 +135,50 @@ defmodule PepeWeb.MapLive do
 
     width = @pad * 2 + max(length(columns), 1) * (@card_w + @gap_x) - @gap_x
     height = cards |> Map.values() |> Enum.map(&(&1.y + &1.h)) |> Enum.max(fn -> 0 end)
-    {cards, width, height + @pad}
+    {cards, width, height + @pad, main}
   end
 
   defp skips(links, depths), do: Enum.filter(links, &(abs(depths[&1.to] - depths[&1.from]) > 1))
 
-  defp depth(name, preds, path, memo) do
-    case memo do
-      %{^name => d} ->
-        {d, memo}
+  defp pair(link), do: {link.kind == :manage, Enum.sort([link.from, link.to])}
 
-      _ ->
-        # A plain list: a chain of agents is short, and it is what stops a loop.
-        path = [name | path]
+  # Breadth first from each starting point in turn: `main` keeps, for every agent, the one link
+  # that put it in its column. Starting points are, in order: whoever outside people can write
+  # to, whoever nothing points at one way, whoever calls the most (then is tied to the most).
+  defp spread(agents, flow) do
+    routes = Enum.group_by(flow, & &1.from, & &1.to)
+    said = MapSet.new(flow, &{&1.from, &1.to})
+    called = for l <- flow, not MapSet.member?(said, {l.to, l.from}), into: MapSet.new(), do: l.to
+    open = open_agents(agents)
+    ties = flow |> Enum.flat_map(&[&1.from, &1.to]) |> Enum.frequencies()
 
-        {d, memo} =
-          preds
-          |> Map.get(name, [])
-          |> Enum.reject(&(&1 in path))
-          |> Enum.reduce({0, memo}, fn from, {best, memo} ->
-            {d, memo} = depth(from, preds, path, memo)
-            {max(best, d + 1), memo}
-          end)
+    agents
+    |> Enum.map(& &1.name)
+    |> Enum.sort_by(
+      &{not MapSet.member?(open, &1), MapSet.member?(called, &1), -length(Map.get(routes, &1, [])), -Map.get(ties, &1, 0), &1}
+    )
+    |> Enum.reduce({%{}, MapSet.new()}, fn root, {depths, main} ->
+      if Map.has_key?(depths, root),
+        do: {depths, main},
+        else: walk([root], Map.put(depths, root, 0), main, routes)
+    end)
+    |> keep_one(routes)
+  end
 
-        {d, Map.put(memo, name, d)}
-    end
+  defp walk([], depths, main, _routes), do: {depths, main}
+
+  defp walk([from | queue], depths, main, routes) do
+    new = routes |> Map.get(from, []) |> Enum.uniq() |> Enum.reject(&Map.has_key?(depths, &1))
+    depths = Enum.reduce(new, depths, &Map.put(&2, &1, depths[from] + 1))
+    main = Enum.reduce(new, main, &MapSet.put(&2, {from, &1}))
+    walk(queue ++ new, depths, main, routes)
+  end
+
+  # An agent that only calls ones already placed still gets one line, so it does not look cut off.
+  defp keep_one({depths, main}, routes) do
+    touched = for {from, to} <- main, name <- [from, to], into: MapSet.new(), do: name
+    extra = for {from, [to | _]} <- routes, not MapSet.member?(touched, from), into: main, do: {from, to}
+    {depths, extra}
   end
 
   # Near whoever points at it; agents with nothing placed yet go by "gets messages", then name.
@@ -181,12 +203,14 @@ defmodule PepeWeb.MapLive do
     |> elem(0)
   end
 
+  defp open_agents(agents), do: for(a <- agents, Enum.any?(a.entries, & &1.public?), into: MapSet.new(), do: a.name)
+
   # Every link somebody outside can travel: all that follow from an agent with an open
   # channel, whatever waits at the other end. The warnings on top say which ends matter.
   defp open_edges(agents, links) do
     routes = links |> Enum.filter(&(&1.kind == :message)) |> Enum.group_by(& &1.from, & &1.to)
-    open = for a <- agents, Enum.any?(a.entries, & &1.public?), do: a.name
-    travel(open, MapSet.new(open), routes, MapSet.new())
+    open = open_agents(agents)
+    travel(MapSet.to_list(open), open, routes, MapSet.new())
   end
 
   defp travel([], _seen, _routes, edges), do: edges
@@ -203,43 +227,76 @@ defmodule PepeWeb.MapLive do
     )
   end
 
-  defp lines(links, cards, risky, focus) do
+  # One line per pair of agents, with a head at each end when it goes both ways. Drawing every
+  # link at once is unreadable past a handful of agents, so by default only the main ones show,
+  # plus whatever leaves a channel open to outside people. Returns the lines and how many pairs
+  # are left out.
+  defp lines(links, cards, marks, focus, show_all) do
     column = fn name -> div(cards[name].x - @pad, @card_w + @gap_x) end
-    lanes = links |> skips(Map.new(cards, fn {name, _} -> {name, column.(name)} end)) |> Enum.with_index() |> Map.new()
+    pairs = links |> Enum.group_by(&pair/1) |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1))
 
-    links
-    |> Enum.map(fn l ->
-      risk? = l.kind == :message and MapSet.member?(risky, {l.from, l.to})
-      dim? = focus != nil and focus not in [l.from, l.to]
-      lane = lanes[l] && @pad / 2 + lanes[l] * @lane_h
-      %{d: curve(cards[l.from], cards[l.to], l.kind, lane), kind: l.kind, risk?: risk?, dim?: dim?}
-    end)
+    lanes =
+      pairs
+      |> Enum.map(&hd/1)
+      |> skips(Map.new(cards, fn {name, _} -> {name, column.(name)} end))
+      |> Enum.map(&pair/1)
+      |> Enum.with_index()
+      |> Map.new()
+
+    {shown, left_out} = Enum.split_with(pairs, &visible?(&1, marks, focus, show_all))
+
+    drawn =
+      Enum.map(shown, fn ways ->
+        # The way it is drawn: the one that placed the card, else left to right.
+        l = Enum.min_by(ways, &{not MapSet.member?(marks.main, {&1.from, &1.to}), cards[&1.from].x > cards[&1.to].x, &1.from})
+        risk? = Enum.any?(ways, &(&1.kind == :message and MapSet.member?(marks.risky, {&1.from, &1.to})))
+        lane = lanes[pair(l)] && @pad / 2 + lanes[pair(l)] * @lane_h
+        d = curve(cards[l.from], cards[l.to], l.kind, lane)
+        %{d: d, from: l.from, to: l.to, kind: l.kind, risk?: risk?, both?: match?([_, _ | _], ways)}
+      end)
+
     # Warnings on top of everything else.
-    |> Enum.sort_by(& &1.risk?)
+    {Enum.sort_by(drawn, & &1.risk?), if(focus, do: 0, else: length(left_out))}
+  end
+
+  defp visible?(ways, _marks, focus, _show_all) when focus != nil, do: Enum.any?(ways, &(focus in [&1.from, &1.to]))
+  defp visible?(_ways, _marks, _focus, true), do: true
+
+  defp visible?(ways, marks, _focus, _show_all) do
+    Enum.any?(ways, fn l ->
+      # "Who can edit whom" is asked for, so it is shown whole.
+      l.kind == :manage or MapSet.member?(marks.main, {l.from, l.to}) or
+        (MapSet.member?(marks.open, l.from) and MapSet.member?(marks.risky, {l.from, l.to}))
+    end)
   end
 
   # `lane` is the height of the corridor above the cards, for a link that skips a column.
+  defp curve(%{x: x} = from, %{x: x} = to, kind, _lane) do
+    {y1, y2} = ends(from, to, kind)
+    # Same column: loop out beside both, to the right in the first column (nothing is left of it).
+    {edge, bend, stop} = if x == @pad, do: {x + @card_w, 60, 5}, else: {x, -60, -5}
+    "M #{edge} #{y1} C #{edge + bend} #{y1}, #{edge + bend} #{y2}, #{edge + stop} #{y2}"
+  end
+
   defp curve(from, to, kind, lane) do
-    shift = if kind == :manage, do: 14, else: 0
-    {y1, y2} = {from.y + 30 + shift, to.y + 30 + shift}
+    {y1, y2} = ends(from, to, kind)
     # +1 runs left to right, -1 back the other way.
     dir = if to.x > from.x, do: 1, else: -1
     x1 = if dir == 1, do: from.x + @card_w, else: from.x
     x2 = if dir == 1, do: to.x - 5, else: to.x + @card_w + 5
     half = dir * div(@gap_x, 2)
 
-    cond do
-      # Same column: loop out to the left of both.
-      from.x == to.x ->
-        "M #{from.x} #{y1} C #{from.x - 60} #{y1}, #{to.x - 60} #{y2}, #{to.x - 5} #{y2}"
-
-      lane ->
-        "M #{x1} #{y1} C #{x1 + half} #{y1}, #{x1} #{lane}, #{x1 + half * 2} #{lane} " <>
-          "L #{x2 - half * 2} #{lane} C #{x2} #{lane}, #{x2 - half} #{y2}, #{x2} #{y2}"
-
-      true ->
-        "M #{x1} #{y1} C #{x1 + half} #{y1}, #{x2 - half} #{y2}, #{x2} #{y2}"
+    if lane do
+      "M #{x1} #{y1} C #{x1 + half} #{y1}, #{x1} #{lane}, #{x1 + half * 2} #{lane} " <>
+        "L #{x2 - half * 2} #{lane} C #{x2} #{lane}, #{x2 - half} #{y2}, #{x2} #{y2}"
+    else
+      "M #{x1} #{y1} C #{x1 + half} #{y1}, #{x2 - half} #{y2}, #{x2} #{y2}"
     end
+  end
+
+  defp ends(from, to, kind) do
+    shift = if kind == :manage, do: 14, else: 0
+    {from.y + 30 + shift, to.y + 30 + shift}
   end
 
   defp near(nil, _links), do: nil
@@ -264,6 +321,9 @@ defmodule PepeWeb.MapLive do
 
   def handle_event("highlight", %{"tool" => tool}, socket), do: {:noreply, assign(socket, tool: tool)}
 
+  def handle_event("toggle_all", _p, socket),
+    do: {:noreply, socket |> assign(show_all: !socket.assigns.show_all) |> draw()}
+
   def handle_event("toggle_manage", _p, socket),
     do: {:noreply, socket |> assign(show_manage: !socket.assigns.show_manage) |> draw()}
 
@@ -282,6 +342,7 @@ defmodule PepeWeb.MapLive do
   def render(assigns) do
     ~H"""
     <Layouts.flash_group flash={@flash} />
+    <.canvas_hook />
     <div class={shell_cls()}>
       <.sidebar active="map" scope={@scope} projects={@projects} new_project={@new_project} />
       <main class={["flex min-w-0 flex-1 flex-col transition-[padding] duration-200", @focus && "xl:pr-[26rem]"]}>
@@ -316,10 +377,25 @@ defmodule PepeWeb.MapLive do
             <.legend class="border-red-400">{gettext("path open to outside people")}</.legend>
             <.legend class="border-dashed border-zinc-600">{gettext("hands off small jobs, or allowed but unused")}</.legend>
             <.legend :if={@show_manage} class="border-dotted border-teal-ink">{gettext("can edit")}</.legend>
+            <span>{gettext("two arrowheads: both ways")}</span>
+            <span :if={@hidden > 0 or @show_all} class="ml-auto inline-flex items-center gap-3">
+              <span :if={@hidden > 0}>
+                {ngettext("1 link between agents is hidden. Click an agent to see its own.", "%{count} links between agents are hidden. Click an agent to see its own.", @hidden)}
+              </span>
+              <button phx-click="toggle_all" aria-pressed={to_string(@show_all)} class="text-orange-400 transition hover:text-orange-300">
+                {if @show_all, do: gettext("Show only the main ones"), else: gettext("Show all")}
+              </button>
+            </span>
           </div>
 
-          <div :if={@cards != %{} and @view == "map"} class="overflow-auto rounded-[14px] border border-zinc-800 bg-[radial-gradient(circle,rgb(255_255_255/.05)_1px,transparent_1px)] bg-[length:22px_22px]">
-            <div class="relative mx-auto" style={"width:#{@width}px;height:#{@height}px"}>
+          <div
+            :if={@cards != %{} and @view == "map"}
+            id="map-canvas"
+            phx-hook=".MapCanvas"
+            style={"height:clamp(420px, #{@height}px, 75dvh)"}
+            class="relative cursor-grab touch-none select-none overflow-hidden rounded-[14px] border border-zinc-800 bg-[radial-gradient(circle,rgb(255_255_255/.05)_1px,transparent_1px)] bg-[length:22px_22px]"
+          >
+            <div data-map-plane data-w={@width} data-h={@height} class="absolute left-0 top-0 origin-top-left" style={"width:#{@width}px;height:#{@height}px"}>
               <svg width={@width} height={@height} class="absolute inset-0 z-0" aria-hidden="true">
                 <defs>
                   <marker :for={{id, cls} <- [{"message", "fill-orange-400"}, {"risk", "fill-red-400"}, {"quiet", "fill-zinc-600"}, {"manage", "fill-teal-ink"}]}
@@ -327,13 +403,18 @@ defmodule PepeWeb.MapLive do
                     <path d="M 0 0 L 10 5 L 0 10 z" class={cls} />
                   </marker>
                 </defs>
-                <path
-                  :for={l <- @lines}
-                  d={l.d}
-                  fill="none"
-                  marker-end={"url(#arrow-#{marker(l)})"}
-                  class={["transition-opacity duration-200", line_cls(l), l.dim? && "opacity-10"]}
-                />
+                <g :for={l <- @lines} data-line data-from={l.from} data-to={l.to} class="map-line">
+                  <title>{short(l.from)} {if l.both?, do: "↔", else: "→"} {short(l.to)}</title>
+                  <path
+                    d={l.d}
+                    fill="none"
+                    marker-end={"url(#arrow-#{marker(l)})"}
+                    marker-start={l.both? && "url(#arrow-#{marker(l)})"}
+                    class={line_cls(l)}
+                  />
+                  <%!-- A wide unseen twin, so the pointer does not have to hit a hairline. --%>
+                  <path d={l.d} fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" />
+                </g>
               </svg>
 
               <.agent_card
@@ -345,12 +426,159 @@ defmodule PepeWeb.MapLive do
                 risk={Enum.any?(@findings, &(&1.agent == name))}
               />
             </div>
+            <div data-map-controls class="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950/95 p-1 shadow-lg shadow-black/40">
+              <.zoom_button act="out" icon="hero-minus" label={gettext("Zoom out")} />
+              <span id="map-zoom" phx-update="ignore" class="w-11 text-center font-mono text-[11px] text-zinc-400">100%</span>
+              <.zoom_button act="in" icon="hero-plus" label={gettext("Zoom in")} />
+              <.zoom_button act="fit" icon="hero-viewfinder-circle" label={gettext("Fit to screen")} />
+              <.zoom_button act="full" icon="hero-arrows-pointing-out" label={gettext("Full screen")} />
+            </div>
           </div>
 
         </div>
       </main>
       <MapPanels.drawer :if={@focus} agent={@cards[@focus]} agents={@agents} tool_names={@tool_names} show_off={@show_off} />
     </div>
+    """
+  end
+
+  attr :act, :string, required: true
+  attr :icon, :string, required: true
+  attr :label, :string, required: true
+
+  defp zoom_button(assigns) do
+    ~H"""
+    <button type="button" data-map-act={@act} aria-label={@label} title={@label} class="flex size-7 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100">
+      <.icon name={@icon} class="size-4" />
+    </button>
+    """
+  end
+
+  # Drag to move, Ctrl/Cmd/Shift + wheel (or pinch) to zoom. Without a key the wheel scrolls the
+  # page as usual, except in full screen, where there is no page and it moves the picture.
+  defp canvas_hook(assigns) do
+    ~H"""
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".MapCanvas">
+      const MIN = 0.2, MAX = 2
+      const root = document.documentElement
+      export default {
+        mounted() {
+          const el = this.el
+          const plane = () => el.querySelector("[data-map-plane]")
+          this.x = 0; this.y = 0; this.z = 1
+          // Until the person moves or zooms, the picture keeps fitting itself.
+          this.follow = true
+
+          this.apply = () => {
+            plane().style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.z})`
+            el.querySelector("#map-zoom").textContent = Math.round(this.z * 100) + "%"
+          }
+          this.fit = () => {
+            const p = plane(), w = +p.dataset.w, h = +p.dataset.h
+            if (!w || !h || !el.clientWidth) return
+            this.z = Math.max(MIN, Math.min(1, el.clientWidth / w, el.clientHeight / h))
+            this.x = (el.clientWidth - w * this.z) / 2
+            this.y = Math.max(0, (el.clientHeight - h * this.z) / 2)
+            this.apply()
+          }
+          const zoom = (z, px, py) => {
+            const next = Math.min(MAX, Math.max(MIN, z))
+            this.x = px - (px - this.x) * (next / this.z)
+            this.y = py - (py - this.y) * (next / this.z)
+            this.z = next
+            this.follow = false
+            this.apply()
+          }
+
+          const full = (on) => {
+            root.classList.toggle("map-full", on)
+            if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {})
+            if (!on && document.fullscreenElement) document.exitFullscreen()
+            this.follow = true
+            requestAnimationFrame(this.fit)
+          }
+          const acts = {
+            in: () => zoom(this.z * 1.2, el.clientWidth / 2, el.clientHeight / 2),
+            out: () => zoom(this.z / 1.2, el.clientWidth / 2, el.clientHeight / 2),
+            fit: () => { this.follow = true; this.fit() },
+            full: () => full(!root.classList.contains("map-full"))
+          }
+          el.addEventListener("click", (e) => {
+            const button = e.target.closest("[data-map-act]")
+            if (button) acts[button.dataset.mapAct]()
+          })
+
+          // Pointing at a line lights it and the two cards it joins, and fades the rest.
+          const light = (line) => {
+            el.querySelectorAll(".lit").forEach((n) => n.classList.remove("lit"))
+            el.classList.toggle("map-hover", !!line)
+            if (!line) return
+            line.classList.add("lit")
+            for (const name of [line.dataset.from, line.dataset.to]) {
+              el.querySelector(`button[phx-value-agent="${CSS.escape(name)}"]`)?.classList.add("lit")
+            }
+          }
+          el.addEventListener("pointerover", (e) => light(e.target.closest("[data-line]")))
+          el.addEventListener("pointerleave", () => light(null))
+
+          let drag = null
+          el.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 || e.target.closest("[data-map-controls]")) return
+            drag = {px: e.clientX, py: e.clientY, x: this.x, y: this.y, moved: false}
+          })
+          el.addEventListener("pointermove", (e) => {
+            if (!drag) return
+            const dx = e.clientX - drag.px, dy = e.clientY - drag.py
+            if (!drag.moved && Math.hypot(dx, dy) < 4) return
+            // Capturing only once it is a drag leaves a plain click on a card alone.
+            if (!drag.moved) { drag.moved = true; el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing" }
+            this.x = drag.x + dx; this.y = drag.y + dy
+            this.follow = false
+            this.apply()
+          })
+          const release = () => {
+            if (drag && drag.moved) {
+              const swallow = (e) => { e.stopPropagation(); e.preventDefault() }
+              el.addEventListener("click", swallow, {capture: true, once: true})
+              setTimeout(() => el.removeEventListener("click", swallow, true), 0)
+            }
+            drag = null
+            el.style.cursor = ""
+          }
+          el.addEventListener("pointerup", release)
+          el.addEventListener("pointercancel", release)
+
+          el.addEventListener("wheel", (e) => {
+            const key = e.ctrlKey || e.metaKey || e.shiftKey
+            if (!key && !root.classList.contains("map-full")) return
+            e.preventDefault()
+            if (key) {
+              const r = el.getBoundingClientRect()
+              zoom(this.z * Math.exp(-(e.deltaY || e.deltaX) * 0.002), e.clientX - r.left, e.clientY - r.top)
+            } else {
+              this.x -= e.deltaX; this.y -= e.deltaY
+              this.follow = false
+              this.apply()
+            }
+          }, {passive: false})
+
+          // Leaving full screen with Esc goes through the browser, not our button.
+          this.onFull = () => { if (!document.fullscreenElement && root.classList.contains("map-full")) full(false) }
+          document.addEventListener("fullscreenchange", this.onFull)
+          this.resize = new ResizeObserver(() => { if (this.follow) this.fit() })
+          this.resize.observe(el)
+          this.fit()
+        },
+        // A patch puts back the server's styles, so ours are written again.
+        updated() { this.follow ? this.fit() : this.apply() },
+        destroyed() {
+          this.resize.disconnect()
+          document.removeEventListener("fullscreenchange", this.onFull)
+          root.classList.remove("map-full")
+          if (document.fullscreenElement) document.exitFullscreen()
+        }
+      }
+    </script>
     """
   end
 

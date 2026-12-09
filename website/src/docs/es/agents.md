@@ -527,6 +527,8 @@ espacio de trabajo y toma efecto en el siguiente mensaje.
 
 La página **Mapa de agentes** del panel dibuja cada agente como una tarjeta, con de dónde recibe mensajes, qué es capaz de hacer y líneas hacia los agentes a los que puede escribir. Arriba, unos avisos señalan cualquier camino por el que alguien de fuera del equipo llega a un agente con terminal, base de datos o acceso a los ajustes, y dicen si esas acciones esperan aprobación o se ejecutan sin preguntar.
 
+Para que siga siendo legible, el dibujo traza una sola línea por cada par de agentes (con punta de flecha en ambos extremos cuando se escriben entre sí) y, al principio, solo las principales; **Ver todas** o un clic en un agente muestra el resto. Al pasar el ratón por una línea se iluminan la línea y los dos agentes que une. Arrastra para moverte, usa los botones para acercar, ajustar a la pantalla o verlo a pantalla completa, o mantén Ctrl (Cmd en Mac) y usa la rueda para hacer zoom.
+
 Haga clic en una tarjeta para ver las herramientas activadas y desactivadas de ese agente, con quién habla y a quién administra. La pestaña **Comparar** los pone a todos lado a lado.
 
 El mapa lee la configuración. No ve lo que mandan las instrucciones de un agente, ni lo que pasó en una conversación (eso está en [Traces](/es/docs/traces/)). Cuando un agente cambia a otro por chat y abre un camino nuevo hacia fuera, se le avisa y se le pide que se lo cuente.

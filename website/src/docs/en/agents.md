@@ -488,6 +488,8 @@ which moves its workspace directory and takes effect on the next message.
 
 The dashboard's **Agent map** page draws every agent as a card, with where it gets messages from, what it is able to do, and lines to the agents it can message. Warnings at the top point out any way somebody outside your team can get to an agent that has a terminal, a database or access to settings, and say whether those actions would wait for approval or run unasked.
 
+To keep it readable, the picture draws one line for each pair of agents (an arrowhead at each end when they message each other) and only the main ones at first; **Show all** or a click on an agent brings the rest. Pointing at a line lights it and the two agents it joins. Drag to move around, use the buttons to zoom, fit to the screen or go full screen, or hold Ctrl (Cmd on a Mac) and scroll to zoom.
+
 Click a card to see every tool that agent has on and off, whom it talks to and administers. The **Compare** tab puts all agents side by side.
 
 The map reads the configuration. It cannot see what an agent's instructions tell it to do, nor what a past conversation did (that is in [Traces](/en/docs/traces/)). When an agent changes another one by chat and opens a new way from outside, it is told so and asked to tell you.
