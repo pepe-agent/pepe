@@ -315,7 +315,7 @@ html.map-full #map-canvas {
 }
 
 /* Pointing at a link between two agents (classes set by the map's hook). */
-.map-line { transition: opacity .15s; }
+.map-line { transition: opacity .15s; cursor: pointer; }
 #map-canvas.map-hover .map-line:not(.lit) { opacity: .1; }
 #map-canvas.map-hover button[phx-value-agent]:not(.lit) { opacity: .3; }
 .map-line.lit path[marker-end] { stroke-width: 3.5px; }

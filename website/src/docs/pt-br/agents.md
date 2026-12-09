@@ -529,7 +529,7 @@ pendurado quando o rótulo muda.
 
 A página **Mapa de agentes** do painel desenha cada agente como um cartão, com de onde ele recebe mensagens, o que consegue fazer e linhas até os agentes que ele pode chamar. No topo, avisos apontam qualquer caminho pelo qual alguém de fora da sua equipe chega a um agente com terminal, banco de dados ou acesso às configurações, e dizem se essas ações esperam aprovação ou rodam sem perguntar.
 
-Para continuar legível, o desenho traça uma linha só para cada par de agentes (com seta nas duas pontas quando um chama o outro) e, de início, apenas as principais; **Mostrar todas** ou um clique num agente traz o resto. Passar o mouse numa linha acende a linha e os dois agentes que ela liga. Arraste para se mover, use os botões para aproximar, ajustar à tela ou abrir em tela cheia, ou segure Ctrl (Cmd no Mac) e role para dar zoom.
+Para continuar legível, o desenho traça uma linha só para cada par de agentes (com seta nas duas pontas quando um chama o outro) e, de início, apenas as principais; **Mostrar todas** ou um clique num agente traz o resto. Passar o mouse numa linha acende a linha e os dois agentes que ela liga; um clique a deixa acesa, e clicar fora solta. Arraste para se mover, use os botões para aproximar, ajustar à tela ou abrir em tela cheia, ou segure Ctrl (Cmd no Mac) e role para dar zoom. Arraste um card para colocá-lo onde ficar melhor de ler; o navegador guarda a posição, e um botão volta tudo ao lugar.
 
 Clique em um cartão para ver as ferramentas ligadas e desligadas daquele agente, com quem ele fala e quem ele administra. A aba **Comparar** coloca todos lado a lado.
 
