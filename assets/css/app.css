@@ -301,6 +301,7 @@ html.map-full #map-canvas {
   inset: 0;
   z-index: 25;
   height: 100dvh !important;
+  max-width: none; /* the page caps its children at 75rem */
   border: 0;
   border-radius: 0;
   background-color: var(--color-zinc-950);
