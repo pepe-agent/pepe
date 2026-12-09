@@ -1526,7 +1526,7 @@ msgstr "URL del Analyzer"
 #: lib/pepe_web/live/channels_live.ex:273
 #: lib/pepe_web/live/connections_component.ex:99
 #: lib/pepe_web/live/hooks_live.ex:91
-#: lib/pepe_web/live/map_live.ex:387
+#: lib/pepe_web/live/map_live.ex:615
 #: lib/pepe_web/live/seen_channels_component.ex:92
 #: lib/pepe_web/live/traces_live.ex:356
 #: lib/pepe_web/live/trainers_picker.ex:208
@@ -1854,7 +1854,7 @@ msgstr "Failover"
 msgid "Outcome"
 msgstr "Resultado"
 
-#: lib/pepe_web/live/map_live.ex:296
+#: lib/pepe_web/live/map_live.ex:357
 #: lib/pepe_web/live/traces_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Refresh"
@@ -3864,7 +3864,7 @@ msgid "Running now"
 msgstr "En ejecución"
 
 #: lib/pepe_web/live/config_live.ex:188
-#: lib/pepe_web/live/map_live.ex:565
+#: lib/pepe_web/live/map_live.ex:793
 #, elixir-autogen, elixir-format
 msgid "external"
 msgstr "externo"
@@ -8543,7 +8543,7 @@ msgstr "Usa letras minúsculas, números, - o _ en el nombre, y no \"default\"."
 msgid "That account was deleted in the meantime."
 msgstr "Esa cuenta se eliminó mientras tanto."
 
-#: lib/pepe_web/live/map_live.ex:489
+#: lib/pepe_web/live/map_live.ex:717
 #, elixir-autogen, elixir-format
 msgid "1 API key can talk to more than one agent."
 msgid_plural "%{count} API keys can talk to more than one agent."
@@ -8570,12 +8570,12 @@ msgid "API key: %{name}"
 msgstr "Clave de API: %{name}"
 
 #: lib/pepe_web/live/dash_ui.ex:537
-#: lib/pepe_web/live/map_live.ex:290
+#: lib/pepe_web/live/map_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "Agent map"
 msgstr "Mapa de agentes"
 
-#: lib/pepe_web/live/map_live.ex:441
+#: lib/pepe_web/live/map_live.ex:669
 #, elixir-autogen, elixir-format
 msgid "Anyone on %{channel} can talk to %{agent}"
 msgstr "Cualquier persona en %{channel} puede hablar con %{agent}"
@@ -8585,12 +8585,12 @@ msgstr "Cualquier persona en %{channel} puede hablar con %{agent}"
 msgid "Edit in Agents"
 msgstr "Editar en Agentes"
 
-#: lib/pepe_web/live/map_live.ex:300
+#: lib/pepe_web/live/map_live.ex:361
 #, elixir-autogen, elixir-format
 msgid "No agents here yet."
 msgstr "Todavía no hay agentes aquí."
 
-#: lib/pepe_web/live/map_live.ex:425
+#: lib/pepe_web/live/map_live.ex:653
 #, elixir-autogen, elixir-format
 msgid "No channel open to outside people leads to an agent with a terminal, a database or settings. This reads the configuration, not the agents' instructions."
 msgstr "Ningún canal abierto a gente de fuera llega a un agente con terminal, base de datos o ajustes. Esto lee la configuración, no las instrucciones de los agentes."
@@ -8600,62 +8600,62 @@ msgstr "Ningún canal abierto a gente de fuera llega a un agente con terminal, b
 msgid "Site widget: %{name}"
 msgstr "Widget del sitio: %{name}"
 
-#: lib/pepe_web/live/map_live.ex:294
+#: lib/pepe_web/live/map_live.ex:355
 #, elixir-autogen, elixir-format
 msgid "Who can edit whom"
 msgstr "Quién edita a quién"
 
-#: lib/pepe_web/live/map_live.ex:291
+#: lib/pepe_web/live/map_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Who talks to whom. Each card shows where an agent gets messages from and what it is able to do. Click one to follow its links."
 msgstr "Quién habla con quién. Cada tarjeta muestra de dónde recibe mensajes un agente y qué es capaz de hacer. Haga clic en una para seguir sus conexiones."
 
-#: lib/pepe_web/live/map_live.ex:318
+#: lib/pepe_web/live/map_live.ex:379
 #, elixir-autogen, elixir-format
 msgid "can edit"
 msgstr "puede editar"
 
-#: lib/pepe_web/live/map_live.ex:315
+#: lib/pepe_web/live/map_live.ex:376
 #, elixir-autogen, elixir-format
 msgid "can send messages to"
 msgstr "puede enviar mensajes a"
 
-#: lib/pepe_web/live/map_live.ex:562
+#: lib/pepe_web/live/map_live.ex:790
 #, elixir-autogen, elixir-format
 msgid "database"
 msgstr "base de datos"
 
-#: lib/pepe_web/live/map_live.ex:564
+#: lib/pepe_web/live/map_live.ex:792
 #, elixir-autogen, elixir-format
 msgid "files"
 msgstr "archivos"
 
-#: lib/pepe_web/live/map_live.ex:317
+#: lib/pepe_web/live/map_live.ex:378
 #, elixir-autogen, elixir-format
 msgid "hands off small jobs, or allowed but unused"
 msgstr "delega tareas pequeñas, o permitido pero sin uso"
 
-#: lib/pepe_web/live/map_live.ex:539
+#: lib/pepe_web/live/map_live.ex:767
 #, elixir-autogen, elixir-format
 msgid "open"
 msgstr "abierto"
 
-#: lib/pepe_web/live/map_live.ex:316
+#: lib/pepe_web/live/map_live.ex:377
 #, elixir-autogen, elixir-format
 msgid "path open to outside people"
 msgstr "camino abierto a gente de fuera"
 
-#: lib/pepe_web/live/map_live.ex:563
+#: lib/pepe_web/live/map_live.ex:791
 #, elixir-autogen, elixir-format
 msgid "settings"
 msgstr "ajustes"
 
-#: lib/pepe_web/live/map_live.ex:561
+#: lib/pepe_web/live/map_live.ex:789
 #, elixir-autogen, elixir-format
 msgid "terminal"
 msgstr "terminal"
 
-#: lib/pepe_web/live/map_live.ex:450
+#: lib/pepe_web/live/map_live.ex:678
 #, elixir-autogen, elixir-format
 msgid "which has: %{powers}"
 msgstr "que tiene: %{powers}"
@@ -8675,7 +8675,7 @@ msgstr "Pide permiso antes de ejecutar cualquier cosa que lo requiera."
 msgid "Close"
 msgstr "Cerrar"
 
-#: lib/pepe_web/live/map_live.ex:306
+#: lib/pepe_web/live/map_live.ex:367
 #, elixir-autogen, elixir-format
 msgid "Compare"
 msgstr "Comparar"
@@ -8740,7 +8740,7 @@ msgstr "Otros agentes"
 msgid "Permission"
 msgstr "Permiso"
 
-#: lib/pepe_web/live/map_live.ex:306
+#: lib/pepe_web/live/map_live.ex:367
 #, elixir-autogen, elixir-format
 msgid "Picture"
 msgstr "Dibujo"
@@ -8819,37 +8819,37 @@ msgstr "abierto a cualquiera"
 msgid "sends to"
 msgstr "envía a"
 
-#: lib/pepe_web/live/map_live.ex:493
+#: lib/pepe_web/live/map_live.ex:721
 #, elixir-autogen, elixir-format
 msgid "%{agent} lists %{name}, and there is no such agent."
 msgstr "%{agent} menciona a %{name}, y ese agente no existe."
 
-#: lib/pepe_web/live/map_live.ex:461
+#: lib/pepe_web/live/map_live.ex:689
 #, elixir-autogen, elixir-format
 msgid "At least one of these runs actions with nobody approving."
 msgstr "Al menos uno de estos ejecuta acciones sin que nadie apruebe."
 
-#: lib/pepe_web/live/map_live.ex:459
+#: lib/pepe_web/live/map_live.ex:687
 #, elixir-autogen, elixir-format
 msgid "Sensitive actions would stop and wait for approval."
 msgstr "Las acciones sensibles se detienen y esperan aprobación."
 
-#: lib/pepe_web/live/map_live.ex:445
+#: lib/pepe_web/live/map_live.ex:673
 #, elixir-autogen, elixir-format
 msgid "The person can switch to this agent themselves."
 msgstr "La propia persona puede cambiar a este agente."
 
-#: lib/pepe_web/live/map_live.ex:378
+#: lib/pepe_web/live/map_live.ex:606
 #, elixir-autogen, elixir-format
 msgid "Who has a tool?"
 msgstr "¿Quién tiene una herramienta?"
 
-#: lib/pepe_web/live/map_live.ex:460
+#: lib/pepe_web/live/map_live.ex:688
 #, elixir-autogen, elixir-format
 msgid "Whoever writes can approve the actions themselves."
 msgstr "Quien escribe puede aprobar sus propias acciones."
 
-#: lib/pepe_web/live/map_live.ex:485
+#: lib/pepe_web/live/map_live.ex:713
 #, elixir-autogen, elixir-format
 msgid "%{channel}: no trainers named, so anyone allowed to talk there can also approve actions."
 msgstr "%{channel}: no hay entrenadores definidos, así que quien pueda hablar ahí también puede aprobar acciones."
@@ -8859,12 +8859,12 @@ msgstr "%{channel}: no hay entrenadores definidos, así que quien pueda hablar a
 msgid "Anyone who talks there can approve actions."
 msgstr "Quien habla ahí puede aprobar acciones."
 
-#: lib/pepe_web/live/map_live.ex:481
+#: lib/pepe_web/live/map_live.ex:709
 #, elixir-autogen, elixir-format
 msgid "Terminal with no approval: %{agents}. The lines do not hold them back, since from a terminal an agent can change Pepe's own configuration."
 msgstr "Terminal sin aprobación: %{agents}. Las líneas no los frenan, porque desde un terminal un agente puede cambiar la propia configuración de Pepe."
 
-#: lib/pepe_web/live/map_live.ex:531
+#: lib/pepe_web/live/map_live.ex:759
 #, elixir-autogen, elixir-format
 msgid "runs unasked"
 msgstr "usa sin pedir"
@@ -8875,7 +8875,7 @@ msgid "%{agent} from project %{project}"
 msgstr "%{agent} del proyecto %{project}"
 
 #: lib/pepe_web/live/agents_live.ex:234
-#: lib/pepe_web/live/map_live.ex:530
+#: lib/pepe_web/live/map_live.ex:758
 #: lib/pepe_web/live/map_panels.ex:37
 #, elixir-autogen, elixir-format
 msgid "Project: %{project}"
@@ -8893,7 +8893,49 @@ msgid_plural "%{count} %{channel} conversations"
 msgstr[0] "1 conversación de %{channel}"
 msgstr[1] "%{count} conversaciones de %{channel}"
 
-#: lib/pepe_web/live/map_live.ex:531
+#: lib/pepe_web/live/map_live.ex:759
 #, elixir-autogen, elixir-format
 msgid "Runs sensitive actions without asking for your approval."
 msgstr "Ejecuta acciones sensibles sin pedir su aprobación."
+
+#: lib/pepe_web/live/map_live.ex:383
+#, elixir-autogen, elixir-format
+msgid "1 link between agents is hidden. Click an agent to see its own."
+msgid_plural "%{count} links between agents are hidden. Click an agent to see its own."
+msgstr[0] "Hay 1 conexión entre agentes oculta. Haz clic en un agente para ver las suyas."
+msgstr[1] "Hay %{count} conexiones entre agentes ocultas. Haz clic en un agente para ver las suyas."
+
+#: lib/pepe_web/live/map_live.ex:433
+#, elixir-autogen, elixir-format
+msgid "Fit to screen"
+msgstr "Ajustar a la pantalla"
+
+#: lib/pepe_web/live/map_live.ex:434
+#, elixir-autogen, elixir-format
+msgid "Full screen"
+msgstr "Pantalla completa"
+
+#: lib/pepe_web/live/map_live.ex:386
+#, elixir-autogen, elixir-format
+msgid "Show all"
+msgstr "Ver todas"
+
+#: lib/pepe_web/live/map_live.ex:386
+#, elixir-autogen, elixir-format
+msgid "Show only the main ones"
+msgstr "Ver solo las principales"
+
+#: lib/pepe_web/live/map_live.ex:432
+#, elixir-autogen, elixir-format
+msgid "Zoom in"
+msgstr "Acercar"
+
+#: lib/pepe_web/live/map_live.ex:430
+#, elixir-autogen, elixir-format
+msgid "Zoom out"
+msgstr "Alejar"
+
+#: lib/pepe_web/live/map_live.ex:380
+#, elixir-autogen, elixir-format
+msgid "two arrowheads: both ways"
+msgstr "dos puntas: va y vuelve"

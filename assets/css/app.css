@@ -293,3 +293,28 @@ select {
 
 /* The agent map's warning lines move toward whoever can be reached (see PepeWeb.MapLive). */
 @keyframes map-flow { to { stroke-dashoffset: -14; } }
+
+/* The agent map filling the screen. The class lives on <html> so a LiveView patch cannot drop it,
+   and the page goes full screen (not the picture alone) so the agent's side panel still opens. */
+html.map-full #map-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  height: 100dvh !important;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--color-zinc-950);
+}
+
+/* Beside the panel rather than under it, so the zoom buttons stay reachable. */
+@media (min-width: 52rem) {
+  html.map-full:has(#map-drawer) #map-canvas {
+    right: 26rem;
+  }
+}
+
+/* Pointing at a link between two agents (classes set by the map's hook). */
+.map-line { transition: opacity .15s; }
+#map-canvas.map-hover .map-line:not(.lit) { opacity: .1; }
+#map-canvas.map-hover button[phx-value-agent]:not(.lit) { opacity: .3; }
+.map-line.lit path[marker-end] { stroke-width: 3.5px; }

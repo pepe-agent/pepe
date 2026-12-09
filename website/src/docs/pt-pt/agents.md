@@ -525,6 +525,8 @@ workspace e entra em vigor logo na mensagem seguinte.
 
 A página **Mapa de agentes** do painel desenha cada agente como um cartão, com a origem das mensagens que recebe, o que consegue fazer e linhas até aos agentes que pode contactar. No topo, avisos assinalam qualquer caminho pelo qual alguém de fora da equipa chega a um agente com terminal, base de dados ou acesso às definições, e indicam se essas ações aguardam aprovação ou correm sem perguntar.
 
+Para se manter legível, o desenho traça uma única linha por cada par de agentes (com seta nas duas pontas quando se contactam mutuamente) e, de início, apenas as principais; **Mostrar todas** ou um clique num agente traz o resto. Passar o rato sobre uma linha acende-a, bem como os dois agentes que une. Arraste para se deslocar, use os botões para aproximar, ajustar ao ecrã ou abrir em ecrã inteiro, ou mantenha Ctrl (Cmd no Mac) premido e role para ampliar.
+
 Clique num cartão para ver as ferramentas ativas e inativas desse agente, com quem fala e quem gere. O separador **Comparar** mostra todos lado a lado.
 
 O mapa lê a configuração. Não vê o que as instruções de um agente mandam fazer, nem o que se passou numa conversa (isso está nos [Traces](/pt-pt/docs/traces/)). Quando um agente altera outro por chat e abre um caminho novo para o exterior, é avisado disso e instruído a dizer-lhe.

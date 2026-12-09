@@ -154,6 +154,26 @@ defmodule PepeWeb.MapLiveTest do
     assert [%{count: 2}] = Enum.filter(ops.entries, &(&1.kind == :bound))
   end
 
+  test "a hub sits first, two ways are one line, and cross links wait to be asked for" do
+    tools = ["send_to_agent"]
+    :ok = Config.put_agent(%Agent{name: "default/hub", tools: tools, can_message: ["default/a", "default/b"]})
+    :ok = Config.put_agent(%Agent{name: "default/a", tools: tools, can_message: ["default/hub", "default/b"]})
+    :ok = Config.put_agent(%Agent{name: "default/b", tools: tools, can_message: ["default/hub"]})
+    Config.update(&Map.put(&1, "webhooks", %{}))
+    paths = fn html -> length(String.split(html, "marker-end=")) - 1 end
+
+    {:ok, view, html} = live(conn(), "/map")
+    # hub-a and hub-b, one line each with a head at both ends, plus the setup's own link;
+    # a-b waits.
+    assert paths.(html) == 3
+    assert length(String.split(html, "marker-start=")) - 1 == 2
+    assert html =~ "1 link between agents is hidden"
+    assert html =~ ~r/phx-value-agent="default\/hub"[^>]*style="left:24px/s
+
+    assert paths.(render_click(view, "toggle_all", %{})) == 4
+    assert paths.(render_click(view, "focus", %{"agent" => "default/b"})) == 2
+  end
+
   test "a loop between agents is walked once" do
     :ok = Config.put_agent(%Agent{name: "default/ops", tools: ["bash", "send_to_agent"], can_message: ["default/front"]})
 
