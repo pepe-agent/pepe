@@ -392,28 +392,30 @@ defmodule PepeWeb.MapLive do
             :if={@cards != %{} and @view == "map"}
             id="map-canvas"
             phx-hook=".MapCanvas"
+            data-scope={@scope}
             style={"height:clamp(420px, #{@height}px, 75dvh)"}
             class="relative cursor-grab touch-none select-none overflow-hidden rounded-[14px] border border-zinc-800 bg-[radial-gradient(circle,rgb(255_255_255/.05)_1px,transparent_1px)] bg-[length:22px_22px]"
           >
             <div data-map-plane data-w={@width} data-h={@height} class="absolute left-0 top-0 origin-top-left" style={"width:#{@width}px;height:#{@height}px"}>
-              <svg width={@width} height={@height} class="absolute inset-0 z-0" aria-hidden="true">
+              <svg width={@width} height={@height} class="absolute inset-0 z-0 overflow-visible" aria-hidden="true">
                 <defs>
                   <marker :for={{id, cls} <- [{"message", "fill-orange-400"}, {"risk", "fill-red-400"}, {"quiet", "fill-zinc-600"}, {"manage", "fill-teal-ink"}]}
                     id={"arrow-#{id}"} viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
                     <path d="M 0 0 L 10 5 L 0 10 z" class={cls} />
                   </marker>
                 </defs>
-                <g :for={l <- @lines} data-line data-from={l.from} data-to={l.to} class="map-line">
+                <g :for={l <- @lines} data-line data-from={l.from} data-to={l.to} data-kind={l.kind} class="map-line">
                   <title>{short(l.from)} {if l.both?, do: "↔", else: "→"} {short(l.to)}</title>
                   <path
                     d={l.d}
+                    data-d={l.d}
                     fill="none"
                     marker-end={"url(#arrow-#{marker(l)})"}
                     marker-start={l.both? && "url(#arrow-#{marker(l)})"}
                     class={line_cls(l)}
                   />
                   <%!-- A wide unseen twin, so the pointer does not have to hit a hairline. --%>
-                  <path d={l.d} fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" />
+                  <path d={l.d} data-d={l.d} fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" />
                 </g>
               </svg>
 
@@ -432,6 +434,7 @@ defmodule PepeWeb.MapLive do
               <.zoom_button act="in" icon="hero-plus" label={gettext("Zoom in")} />
               <.zoom_button act="fit" icon="hero-viewfinder-circle" label={gettext("Fit to screen")} />
               <.zoom_button act="full" icon="hero-arrows-pointing-out" label={gettext("Full screen")} />
+              <.zoom_button act="reset" icon="hero-arrow-uturn-left" label={gettext("Put the cards back")} />
             </div>
           </div>
 
@@ -454,8 +457,8 @@ defmodule PepeWeb.MapLive do
     """
   end
 
-  # Drag to move, Ctrl/Cmd/Shift + wheel (or pinch) to zoom. Without a key the wheel scrolls the
-  # page as usual, except in full screen, where there is no page and it moves the picture.
+  # Drag the background to move around or a card to put it elsewhere (kept in this browser),
+  # Ctrl/Cmd/Shift + wheel (or pinch) to zoom. Without a key the wheel scrolls the page as usual, except in full screen, where there is no page and it moves the picture.
   defp canvas_hook(assigns) do
     ~H"""
     <script :type={Phoenix.LiveView.ColocatedHook} name=".MapCanvas">
@@ -469,16 +472,69 @@ defmodule PepeWeb.MapLive do
           // Until the person moves or zooms, the picture keeps fitting itself.
           this.follow = true
 
+          // Where the person put cards, by agent; each project filter has its own arrangement.
+          const key = () => "pepe:map:" + el.dataset.scope
+          const saved = () => {
+            try { return JSON.parse(localStorage.getItem(key())) || {} } catch (_e) { return {} }
+          }
+          const cards = () => [...el.querySelectorAll("[data-card]")]
+          const name = (card) => card.getAttribute("phx-value-agent")
+
+          // A line between two cards wherever they are: facing sides, or around the right
+          // when one sits above the other.
+          const curve = (a, b, drop) => {
+            const w = a.w, y1 = a.y + 30 + drop, y2 = b.y + 30 + drop
+            const [x1, x2, c1, c2] =
+              b.x >= a.x + w ? [a.x + w, b.x - 5, 1, -1] :
+              b.x + w <= a.x ? [a.x, b.x + w + 5, -1, 1] :
+              [a.x + w, b.x + w + 5, 1, 1]
+            const bend = c1 === c2 ? 60 + Math.abs(x2 - x1) : Math.max(40, Math.abs(x2 - x1) / 2)
+            return `M ${x1} ${y1} C ${x1 + c1 * bend} ${y1}, ${x2 + c2 * bend} ${y2}, ${x2} ${y2}`
+          }
+
+          // The server draws its own arrangement; this lays the person's over it.
+          this.place = (moved = saved()) => {
+            const at = {}
+            for (const card of cards()) {
+              const spot = moved[name(card)] || {x: +card.dataset.x, y: +card.dataset.y}
+              card.style.left = spot.x + "px"
+              card.style.top = spot.y + "px"
+              at[name(card)] = {x: spot.x, y: spot.y, w: card.offsetWidth}
+            }
+            for (const line of el.querySelectorAll("[data-line]")) {
+              const {from, to, kind} = line.dataset
+              const free = moved[from] || moved[to]
+              for (const path of line.querySelectorAll("path")) {
+                path.setAttribute("d", free ? curve(at[from], at[to], kind === "manage" ? 14 : 0) : path.dataset.d)
+              }
+            }
+            el.querySelector("[data-map-act=reset]").hidden = !cards().some((c) => moved[name(c)])
+          }
+
+          // What has to fit on screen: the server's drawing, or the cards where they are now.
+          const bounds = () => {
+            const p = plane(), moved = saved()
+            if (!cards().some((c) => moved[name(c)])) return {x: 0, y: 0, w: +p.dataset.w, h: +p.dataset.h}
+            const left = Math.min(...cards().map((c) => c.offsetLeft)) - 24
+            const top = Math.min(...cards().map((c) => c.offsetTop)) - 24
+            return {
+              x: left,
+              y: top,
+              w: Math.max(...cards().map((c) => c.offsetLeft + c.offsetWidth)) + 24 - left,
+              h: Math.max(...cards().map((c) => c.offsetTop + c.offsetHeight)) + 24 - top
+            }
+          }
+
           this.apply = () => {
             plane().style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.z})`
             el.querySelector("#map-zoom").textContent = Math.round(this.z * 100) + "%"
           }
           this.fit = () => {
-            const p = plane(), w = +p.dataset.w, h = +p.dataset.h
+            const {x, y, w, h} = bounds()
             if (!w || !h || !el.clientWidth) return
             this.z = Math.max(MIN, Math.min(1, el.clientWidth / w, el.clientHeight / h))
-            this.x = (el.clientWidth - w * this.z) / 2
-            this.y = Math.max(0, (el.clientHeight - h * this.z) / 2)
+            this.x = (el.clientWidth - w * this.z) / 2 - x * this.z
+            this.y = Math.max(0, (el.clientHeight - h * this.z) / 2) - y * this.z
             this.apply()
           }
           const zoom = (z, px, py) => {
@@ -501,7 +557,12 @@ defmodule PepeWeb.MapLive do
             in: () => zoom(this.z * 1.2, el.clientWidth / 2, el.clientHeight / 2),
             out: () => zoom(this.z / 1.2, el.clientWidth / 2, el.clientHeight / 2),
             fit: () => { this.follow = true; this.fit() },
-            full: () => full(!root.classList.contains("map-full"))
+            full: () => full(!root.classList.contains("map-full")),
+            reset: () => {
+              localStorage.removeItem(key())
+              this.place()
+              acts.fit()
+            }
           }
           el.addEventListener("click", (e) => {
             const button = e.target.closest("[data-map-act]")
@@ -514,17 +575,31 @@ defmodule PepeWeb.MapLive do
             el.classList.toggle("map-hover", !!line)
             if (!line) return
             line.classList.add("lit")
-            for (const name of [line.dataset.from, line.dataset.to]) {
-              el.querySelector(`button[phx-value-agent="${CSS.escape(name)}"]`)?.classList.add("lit")
+            for (const agent of [line.dataset.from, line.dataset.to]) {
+              el.querySelector(`button[phx-value-agent="${CSS.escape(agent)}"]`)?.classList.add("lit")
             }
           }
-          el.addEventListener("pointerover", (e) => light(e.target.closest("[data-line]")))
-          el.addEventListener("pointerleave", () => light(null))
+          // A clicked line stays lit until a click anywhere else; the zoom buttons do not count.
+          const id = (line) => [line.dataset.from, line.dataset.to, line.dataset.kind].join(" ")
+          const pinnedLine = () => [...el.querySelectorAll("[data-line]")].find((l) => id(l) === this.pinned)
+          this.relight = () => light(this.pinned ? pinnedLine() : null)
+          this.onPick = (e) => {
+            if (e.target.closest("[data-map-controls]")) return
+            const line = e.target.closest("#map-canvas [data-line]")
+            if (!line && !this.pinned) return
+            this.pinned = line && id(line) !== this.pinned ? id(line) : null
+            this.relight()
+          }
+          document.addEventListener("click", this.onPick)
+          el.addEventListener("pointerover", (e) => { if (!this.pinned) light(e.target.closest("[data-line]")) })
+          el.addEventListener("pointerleave", () => { if (!this.pinned) light(null) })
 
           let drag = null
           el.addEventListener("pointerdown", (e) => {
             if (e.button !== 0 || e.target.closest("[data-map-controls]")) return
-            drag = {px: e.clientX, py: e.clientY, x: this.x, y: this.y, moved: false}
+            const card = e.target.closest("[data-card]")
+            const from = card ? {x: card.offsetLeft, y: card.offsetTop} : {x: this.x, y: this.y}
+            drag = {card, px: e.clientX, py: e.clientY, ...from, moved: false}
           })
           el.addEventListener("pointermove", (e) => {
             if (!drag) return
@@ -532,15 +607,23 @@ defmodule PepeWeb.MapLive do
             if (!drag.moved && Math.hypot(dx, dy) < 4) return
             // Capturing only once it is a drag leaves a plain click on a card alone.
             if (!drag.moved) { drag.moved = true; el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing" }
-            this.x = drag.x + dx; this.y = drag.y + dy
             this.follow = false
-            this.apply()
+            if (drag.card) {
+              const spot = {x: Math.round(drag.x + dx / this.z), y: Math.round(drag.y + dy / this.z)}
+              drag.positions = {...saved(), [name(drag.card)]: spot}
+              this.place(drag.positions)
+            } else {
+              this.x = drag.x + dx; this.y = drag.y + dy
+              this.apply()
+            }
           })
           const release = () => {
             if (drag && drag.moved) {
               const swallow = (e) => { e.stopPropagation(); e.preventDefault() }
               el.addEventListener("click", swallow, {capture: true, once: true})
               setTimeout(() => el.removeEventListener("click", swallow, true), 0)
+              // A browser that refuses storage keeps the arrangement until the next patch.
+              if (drag.positions) try { localStorage.setItem(key(), JSON.stringify(drag.positions)) } catch (_e) {}
             }
             drag = null
             el.style.cursor = ""
@@ -567,13 +650,19 @@ defmodule PepeWeb.MapLive do
           document.addEventListener("fullscreenchange", this.onFull)
           this.resize = new ResizeObserver(() => { if (this.follow) this.fit() })
           this.resize.observe(el)
+          this.place()
           this.fit()
         },
         // A patch puts back the server's styles, so ours are written again.
-        updated() { this.follow ? this.fit() : this.apply() },
+        updated() {
+          this.place()
+          this.relight()
+          this.follow ? this.fit() : this.apply()
+        },
         destroyed() {
           this.resize.disconnect()
           document.removeEventListener("fullscreenchange", this.onFull)
+          document.removeEventListener("click", this.onPick)
           root.classList.remove("map-full")
           if (document.fullscreenElement) document.exitFullscreen()
         }
@@ -737,6 +826,9 @@ defmodule PepeWeb.MapLive do
       phx-click="focus"
       phx-value-agent={@card.name}
       aria-pressed={to_string(@focused)}
+      data-card
+      data-x={@card.x}
+      data-y={@card.y}
       style={"left:#{@card.x}px;top:#{@card.y}px;width:#{@width}px;height:#{@card.h}px"}
       class={[
         "absolute z-10 flex flex-col overflow-hidden rounded-[14px] border bg-zinc-900 px-3.5 py-3 text-left shadow-lg shadow-black/20 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-600",
