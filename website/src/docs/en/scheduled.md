@@ -140,6 +140,13 @@ The script runs in the agent's workspace, through the same sandbox as its shell 
 - **Prints something, no `--wake`:** that output is delivered as it is.
 - **Prints something, with `--wake`:** the agent runs on your prompt plus what the script printed, and only then is the model paid for. What the script printed reaches the agent as quoted data, never as instructions.
 - **Another agent decides, with `--wake-agent NAME`:** the script still runs as the agent you gave with `--agent` (the one with a shell), but the agent that is woken, and that writes the reply, is `NAME`. It needs no shell and no credentials of its own, which is how a customer-facing agent can answer from a check that only an operator agent is allowed to run. From the chat, the agent may only name one it is allowed to message.
+- **A last step you control, with `--then "./send.sh"`:** a second script that runs after the woken agent answered, as the task's own agent. It receives what the first script printed and the agent's reply as JSON on stdin (the same JSON is in the file named by `$PEPE_CRON_INPUT`, removed afterwards). It is a fixed command written when the task is created: the reply is data, never part of the command. This is where the final work belongs, so the decision of a model never acts by itself. Write it so that:
+  - the destination comes from what the first script selected, never from the reply;
+  - the reply must be exactly one of the answers you expect (send or do not send), and anything else, or anything ambiguous, sends nothing;
+  - the conversation is read again right before sending, and nothing is sent if it changed, if a person has taken over, or if it was already answered;
+  - it records "attempted" before it sends, so a send whose result is unknown is never repeated. Pepe never retries a run by itself.
+
+  If it prints nothing the run is recorded as handled; what it prints is delivered like any other output. If the check printed nothing, neither the agent nor this step runs.
 
 One script covers every conversation or item, so you do not need one task per person. The script keeps its own record of what it already handled, which is what stops a repeat run from repeating the work. A non-zero exit is a failed run and shows in the history, and a script that runs longer than two minutes is stopped. A task never runs on top of itself.
 

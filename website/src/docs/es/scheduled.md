@@ -201,6 +201,13 @@ El script se ejecuta en el espacio de trabajo del agente, con el mismo aislamien
 - **Imprime algo, sin `--wake`:** esa salida se entrega tal cual.
 - **Imprime algo, con `--wake`:** el agente se ejecuta con tu texto más lo que imprimió el script, y solo entonces se paga el modelo. Lo que imprimió el script llega al agente como dato citado, nunca como instrucción.
 - **Otro agente decide, con `--wake-agent NOMBRE`:** el script sigue ejecutándose como el agente de `--agent` (el que tiene terminal), pero quien se activa y escribe la respuesta es `NOMBRE`. No necesita terminal ni credenciales propias, y así un agente de atención responde a partir de una comprobación que solo un agente de operación puede ejecutar. Desde el chat, el agente solo puede nombrar a uno al que ya tenga permiso de escribir.
+- **Un último paso tuyo, con `--then "./enviar.sh"`:** un segundo script que se ejecuta después de que el agente activado haya respondido, como el propio agente de la tarea. Recibe lo que imprimió el primer script y la respuesta del agente en JSON por la entrada estándar (el mismo JSON está en el archivo indicado por `$PEPE_CRON_INPUT`, que se borra después). Es un comando fijo, escrito al crear la tarea: la respuesta es dato, nunca parte del comando. Aquí va el trabajo final, para que la decisión de un modelo nunca actúe sola. Escríbelo de modo que:
+  - el destino venga de lo que seleccionó el primer script, nunca de la respuesta;
+  - la respuesta sea exactamente una de las que esperas (enviar o no enviar), y cualquier otra, o cualquier ambigüedad, no envíe nada;
+  - la conversación se lea de nuevo justo antes de enviar, y no se envíe nada si cambió, si una persona tomó el relevo o si ya se respondió;
+  - registre "intentado" antes de enviar, para que un envío de resultado incierto nunca se repita. Pepe nunca repite una ejecución por su cuenta.
+
+  Si no imprime nada, la ejecución queda registrada como tratada; lo que imprima se entrega como cualquier otra salida. Si la comprobación no imprimió nada, ni el agente ni este paso se ejecutan.
 
 Un solo script cubre todas las conversaciones o elementos, así que no hace falta una tarea por persona. El script lleva su propio registro de lo que ya trató, y eso es lo que evita que una nueva ejecución repita el trabajo. Una salida distinta de cero es una ejecución fallida y aparece en el historial, y un script que pasa de dos minutos se detiene. Una tarea nunca se ejecuta encima de sí misma.
 

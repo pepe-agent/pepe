@@ -288,6 +288,30 @@ defmodule PepeWeb.ScheduledLiveTest do
       assert [%{wake: true, wake_agent: "assistant"}] = Config.crons()
     end
 
+    test "a follow-up script for after the answer can be saved from the form" do
+      {:ok, view, _html} = live(conn(), "/cron")
+      render_click(view, "cron_new")
+
+      html = render_change(view, "cron_validate", %{"cron" => %{"kind" => "script", "wake" => "true", "name" => "F"}})
+      assert html =~ "cron_then"
+
+      render_submit(view, "cron_create", %{
+        "cron" => %{
+          "kind" => "script",
+          "name" => "Follow-ups",
+          "command" => "./due.sh",
+          "wake" => "true",
+          "then" => "./send.sh",
+          "prompt" => "Decide.",
+          "schedule" => "*/10 * * * *",
+          "agent" => "assistant",
+          "deliver" => "log"
+        }
+      })
+
+      assert [%{wake: true, then: "./send.sh"}] = Config.crons()
+    end
+
     test "a script that wakes the agent needs words for it, a script that does not needs none" do
       {:ok, view, _html} = live(conn(), "/cron")
       render_click(view, "cron_new")

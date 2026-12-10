@@ -61,7 +61,7 @@ defmodule PepeWeb.ScheduledLive do
     do: {:noreply, assign(socket, crons: Config.crons())}
 
   defp cron_changeset(attrs) do
-    types = %{name: :string, prompt: :string, command: :string, schedule: :string}
+    types = %{name: :string, prompt: :string, command: :string, then: :string, schedule: :string}
     script? = attrs["kind"] == "script"
     # A script only needs words for the agent when it wakes it; otherwise it is all command.
     required = if script?, do: [:name, :command] ++ if(attrs["wake"] == "true", do: [:prompt], else: []), else: [:name, :prompt]
@@ -160,6 +160,10 @@ defmodule PepeWeb.ScheduledLive do
                     <option :for={a <- scoped_agent_names(@scope)} value={a} selected={@edit_cron && @edit_cron.wake_agent == a}>{Pepe.Project.label(a)}</option>
                   </select>
                   <p class={hlp()}>{gettext("Pick another agent when the one with the shell should not be the one that talks. It needs no shell of its own.")}</p>
+                  <label class={[lbl(), "mt-3"]} for="cron_then">{gettext("Then, once it answered")}</label>
+                  <textarea id="cron_then" name="cron[then]" rows="2" spellcheck="false"
+                    class={[fld(), "font-mono text-[13px]"]}>{@form[:then].value}</textarea>
+                  <p class={hlp()}>{gettext("Optional. A script that runs after the answer, with what the check printed and the answer as JSON on stdin. Re-check and send from here.")}</p>
                 </div>
               </div>
               <div :if={@kind != "script" or @wake}>
@@ -406,6 +410,7 @@ defmodule PepeWeb.ScheduledLive do
                "name" => cron.name,
                "prompt" => cron.prompt,
                "command" => cron.command,
+               "then" => cron.then,
                "kind" => cron.kind,
                "wake" => to_string(cron.wake)
              }),
@@ -486,7 +491,6 @@ defmodule PepeWeb.ScheduledLive do
     name = Changeset.get_field(cs, :name)
     base = editing || %Pepe.Config.Cron{}
     script? = p["kind"] == "script"
-    wake? = script? and p["wake"] == "true"
 
     # Editing keeps whatever the form does not show (a flow or graph task's own settings).
     %{
@@ -496,14 +500,24 @@ defmodule PepeWeb.ScheduledLive do
         agent: blank(p["agent"]) || Config.default_agent_name(),
         prompt: Changeset.get_field(cs, :prompt),
         kind: cron_kind(editing, script?),
-        command: if(script?, do: Changeset.get_field(cs, :command)),
-        wake: wake?,
-        wake_agent: if(wake?, do: blank(p["wake_agent"])),
         schedule: schedule,
         timezone: blank(p["timezone"]) || Config.default_timezone(),
         model: blank(p["model"]),
         deliver: cron_deliver(p),
         enabled: keep_enabled(editing)
+    }
+    |> Map.merge(script_fields(p, cs, script?))
+  end
+
+  # What only a script task has: its command, and whether and how it wakes an agent.
+  defp script_fields(p, cs, script?) do
+    wake? = script? and p["wake"] == "true"
+
+    %{
+      command: if(script?, do: Changeset.get_field(cs, :command)),
+      wake: wake?,
+      wake_agent: if(wake?, do: blank(p["wake_agent"])),
+      then: if(wake?, do: blank(p["then"]))
     }
   end
 

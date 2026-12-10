@@ -61,13 +61,21 @@ defmodule Pepe.Tools.ScheduleTask do
       instance "slack:support:C123"); it is sent as that agent's plain message, with no \
       task title on it. Never ask the user for a credential to do this: this is the way.
 
+      CLOSING THE LOOP: when the answer must be checked again before it is acted on (the \
+      conversation may have moved on, a person may have taken over, it must go out only \
+      once), pass `then`: a second script that runs after the agent answered, as you, with \
+      the first script's output and the agent's reply as JSON on stdin (also in the file \
+      named by $PEPE_CRON_INPUT). The destination must come from what the first script \
+      selected, never from the agent's words. It re-checks, sends, and records that it \
+      sent. What it prints is delivered like any output; print nothing if it sent already.
+
       actions:
       - create: needs `name`, `schedule` (5-field cron, e.g. "0 8 * * *" \
         = 08:00 daily) and either `prompt` (the AI runs it) or `command` (a script, \
         see COST; needs the shell tool, and `prompt` too when `wake` is true); \
         optional `timezone` (IANA, e.g. "America/Sao_Paulo", \
         "Europe/Berlin" - omit to use the default), `model` (a configured model to \
-        run it with), `wake_agent` (with `wake`: the agent to wake instead of you), \
+        run it with), `then` (with `wake`: the script that acts on the answer), `wake_agent` (with `wake`: the agent to wake instead of you), \
         `deliver` ("telegram:<chat_id>" to report to a chat, "conversation:<session key>" \
         to answer inside a conversation on a channel, "none" to report nowhere; omit to \
         report back to THIS chat).
@@ -113,6 +121,11 @@ defmodule Pepe.Tools.ScheduleTask do
             "type" => "string",
             "description" =>
               "With `wake`: wake this agent instead of yourself, one you are allowed to message. It decides and answers; the script still runs as you."
+          },
+          "then" => %{
+            "type" => "string",
+            "description" =>
+              "With `wake`: a second shell script that runs AFTER the woken agent answered, as you. It receives what the first script printed and the agent's reply as JSON on stdin. Put the final re-check and the actual sending here."
           },
           "confirm_cost" => %{
             "type" => "boolean",
@@ -175,8 +188,18 @@ defmodule Pepe.Tools.ScheduleTask do
     with :ok <- require_shell(ctx[:agent]),
          :ok <- guard(command),
          {:ok, prompt} <- if(wake?, do: fetch(args, "prompt"), else: {:ok, blank_to_nil(args["prompt"])}),
-         {:ok, wake_agent} <- wake_agent(args, ctx[:agent], wake?) do
-      {:ok, %{kind: "script", command: command, wake: wake?, prompt: prompt, wake_agent: wake_agent}}
+         {:ok, wake_agent} <- wake_agent(args, ctx[:agent], wake?),
+         {:ok, then_command} <- then_command(args, wake?) do
+      {:ok, %{kind: "script", command: command, wake: wake?, prompt: prompt, wake_agent: wake_agent, then: then_command}}
+    end
+  end
+
+  # The step after the agent answers is shell too, so it gets the same refusals as the first one.
+  defp then_command(args, wake?) do
+    case blank_to_nil(args["then"]) do
+      nil -> {:ok, nil}
+      _ when not wake? -> {:error, "`then` only makes sense with `wake: true`"}
+      command -> with :ok <- guard(command), do: {:ok, command}
     end
   end
 
@@ -224,6 +247,7 @@ defmodule Pepe.Tools.ScheduleTask do
       command: job[:command],
       wake: job[:wake] || false,
       wake_agent: job[:wake_agent],
+      then: job[:then],
       schedule: schedule,
       timezone: args["timezone"] || Config.default_timezone(),
       model: blank_to_nil(args["model"]),

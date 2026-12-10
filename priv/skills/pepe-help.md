@@ -115,7 +115,9 @@ the top scopes every page to one project. "CLI" below means `mix pepe ...` in a 
   that should not spend AI on every run: ask for a script task ("check every 10 minutes, only
   bother the AI when something is due"). To have a customer-facing agent do the talking while
   you do the checking, ask for the script to wake that agent and to answer inside the
-  customer's conversation (`wake_agent`, `deliver` as `conversation:<key>`).
+  customer's conversation (`wake_agent`, `deliver` as `conversation:<key>`). When the answer
+  must be re-checked before it goes out (conversation moved on, a person took over, never sent
+  twice), ask for a follow-up script (`then`) that does the final check and the sending.
 - Watch, "tell me once X happens" (docs: `watches`): dashboard **Watches**; chat "warn me when
   the site is back" (skill `create-watch`, tool `watch`); CLI `mix pepe watch add|list|pause|resume|cancel`.
 - Commitments, follow-ups noticed on their own (docs: `commitments`): turn on per agent on
