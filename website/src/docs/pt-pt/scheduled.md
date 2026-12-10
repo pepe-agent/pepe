@@ -201,6 +201,7 @@ O script corre na área de trabalho do agente, pelo mesmo isolamento da ferramen
 - **Não imprime nada:** não acontece nada. Nenhuma mensagem, nenhuma chamada ao modelo, nenhuma linha no histórico (apenas a hora da última verificação).
 - **Imprime algo, sem `--wake`:** a saída é entregue tal como veio.
 - **Imprime algo, com `--wake`:** o agente corre com o teu texto mais o que o script imprimiu, e só então o modelo é pago. O que o script imprimiu chega ao agente como dado citado, nunca como instrução.
+- **Outro agente decide, com `--wake-agent NOME`:** o script continua a correr como o agente de `--agent` (o que tem terminal), mas quem é acordado e escreve a resposta é o `NOME`. Ele não precisa de terminal nem de credenciais próprias, e é assim que um agente de atendimento responde a partir de uma verificação que só um agente de operação pode correr. Pela conversa, o agente só pode indicar um que já tenha permissão para contactar.
 
 Um só script trata de todas as conversas ou itens, por isso não precisas de uma tarefa por pessoa. O script guarda o seu próprio registo do que já tratou, e é isso que impede uma nova execução de repetir o trabalho. Uma saída diferente de zero é uma execução falhada e aparece no histórico, e um script que passe dos dois minutos é interrompido. Uma tarefa nunca corre por cima de si mesma.
 

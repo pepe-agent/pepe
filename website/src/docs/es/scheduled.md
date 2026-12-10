@@ -199,6 +199,7 @@ El script se ejecuta en el espacio de trabajo del agente, con el mismo aislamien
 - **No imprime nada:** no pasa nada. Ningún mensaje, ninguna llamada al modelo, ninguna línea en el historial (solo la hora de la última comprobación).
 - **Imprime algo, sin `--wake`:** esa salida se entrega tal cual.
 - **Imprime algo, con `--wake`:** el agente se ejecuta con tu texto más lo que imprimió el script, y solo entonces se paga el modelo. Lo que imprimió el script llega al agente como dato citado, nunca como instrucción.
+- **Otro agente decide, con `--wake-agent NOMBRE`:** el script sigue ejecutándose como el agente de `--agent` (el que tiene terminal), pero quien se activa y escribe la respuesta es `NOMBRE`. No necesita terminal ni credenciales propias, y así un agente de atención responde a partir de una comprobación que solo un agente de operación puede ejecutar. Desde el chat, el agente solo puede nombrar a uno al que ya tenga permiso de escribir.
 
 Un solo script cubre todas las conversaciones o elementos, así que no hace falta una tarea por persona. El script lleva su propio registro de lo que ya trató, y eso es lo que evita que una nueva ejecución repita el trabajo. Una salida distinta de cero es una ejecución fallida y aparece en el historial, y un script que pasa de dos minutos se detiene. Una tarea nunca se ejecuta encima de sí misma.
 
