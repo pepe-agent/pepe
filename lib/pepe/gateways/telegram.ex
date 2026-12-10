@@ -1645,6 +1645,11 @@ defmodule Pepe.Gateways.Telegram do
           # The user issued /stop; that command already acknowledged it.
           :ok
 
+        {:error, :folded} ->
+          # This message joined a turn that was already running (midrun_fold); that turn's
+          # own reply answers it, so sending anything here would only repeat it.
+          :ok
+
         {:error, :busy} ->
           send_message(
             chat_id,

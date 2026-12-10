@@ -207,6 +207,10 @@ defmodule PepeWeb.AgentChannel do
         {:error, :busy} ->
           push_event(channel, "error", %{reason: "already answering, please wait"})
 
+        # Joined a turn already running (midrun_fold): that turn's own `done` answers it.
+        {:error, :folded} ->
+          :ok
+
         {:error, reason} ->
           push_event(channel, "error", %{reason: inspect(reason)})
       end

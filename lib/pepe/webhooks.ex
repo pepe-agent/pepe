@@ -839,6 +839,10 @@ defmodule Pepe.Webhooks do
       {:error, :busy} ->
         :ok
 
+      # The message joined a turn already running (midrun_fold): that turn's reply answers it.
+      {:error, :folded} ->
+        :ok
+
       # A message the platform showed as seen (the eyes reaction on Slack) must never end in
       # silence: whoever asked cannot tell a run that failed from one that is still going.
       # The reason stays in the log and in the trace, never in a chat that may be a customer's.
