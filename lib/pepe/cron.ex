@@ -32,6 +32,40 @@ defmodule Pepe.Cron do
     end
   end
 
+  # Past this many runs a day, an agent turn on every run is a bill, not a convenience.
+  @frequent_runs_per_day 24
+
+  @doc "How many times a day `schedule` fires, counted over the next 24 hours (capped at 1500)."
+  @spec runs_per_day(String.t()) :: non_neg_integer()
+  def runs_per_day(schedule) when is_binary(schedule) do
+    now = NaiveDateTime.utc_now()
+    horizon = NaiveDateTime.add(now, 86_400)
+
+    with {:ok, expr} <- parse(schedule),
+         {:ok, dates} <- safe_next_dates(expr, now) do
+      Enum.count(dates, &(NaiveDateTime.compare(&1, horizon) != :gt))
+    else
+      _ -> 0
+    end
+  end
+
+  defp safe_next_dates(expr, now) do
+    {:ok, Scheduler.get_next_run_dates(expr, now) |> Enum.take(1500) |> Enum.to_list()}
+  rescue
+    _ -> :error
+  end
+
+  @doc """
+  Does this cron call the model on every run, and often enough to matter? Only the "prompt"
+  kind does that on a schedule: a script spends nothing until it wakes the agent.
+  """
+  @spec frequent_ai?(Cron.t()) :: boolean()
+  def frequent_ai?(%Cron{kind: "prompt", schedule: schedule}), do: runs_per_day(schedule) > @frequent_runs_per_day
+  def frequent_ai?(_), do: false
+
+  @doc "The most a person should be asked to confirm: the fastest a model-per-run job may go unasked."
+  def frequent_runs_per_day, do: @frequent_runs_per_day
+
   @doc """
   Next fire time as a `DateTime` in the cron's own timezone (for display), or nil
   when the schedule can't be parsed.
@@ -110,8 +144,14 @@ defmodule Pepe.Cron do
 
     result =
       case run_job(cron) do
+        # A script with nothing to say: no delivery, no history line (it would be one every
+        # few minutes of "nothing"), only the moment it last looked.
+        {:ok, "", _messages} when cron.kind == "script" ->
+          Config.put_cron(%{cron | last_run: System.system_time(:second), last_result: "(nothing to report)"})
+          {:ok, ""}
+
         {:ok, output, _messages} ->
-          record(cron, source, true, output)
+          record(cron, source, true, output, cron.kind == "script" and cron.wake)
           deliver(cron.deliver, format(cron, output))
           {:ok, output}
 
@@ -166,6 +206,8 @@ defmodule Pepe.Cron do
   # its stored prompt.
   defp run_job(%Cron{kind: "consolidate"} = cron), do: Pepe.Agent.consolidate(cron.agent)
 
+  defp run_job(%Cron{kind: "script"} = cron), do: run_script(cron)
+
   defp run_job(%Cron{kind: "flow", agent: agent, flow: flow_name} = _cron) do
     case Pepe.Flow.get(agent, flow_name) do
       nil ->
@@ -200,6 +242,55 @@ defmodule Pepe.Cron do
     Pepe.Agent.oneshot(cron.agent, cron.prompt, opts)
   end
 
+  @script_timeout 120_000
+
+  # Run the command the way the agent's own `bash` tool would (same workspace, same sandbox, same
+  # refusals), then decide from what it printed: nothing, deliver it, or wake the agent with it.
+  defp run_script(%Cron{command: command} = cron) when is_binary(command) do
+    with %{} = agent <- Config.get_agent(cron.agent) || {:error, {:unknown_agent, cron.agent}},
+         :ok <- guard_command(command),
+         {:ok, output} <- exec(command, agent) do
+      script_result(cron, String.trim(output))
+    end
+  end
+
+  defp run_script(_cron), do: {:error, :script_has_no_command}
+
+  defp guard_command(command) do
+    case Pepe.Sandbox.guard(command) do
+      :ok -> :ok
+      {:block, why} -> {:error, {:refused, why}}
+    end
+  end
+
+  defp exec(command, agent) do
+    cwd = Pepe.Agent.Workspace.cwd_in_ctx(%{agent: agent})
+
+    task =
+      Task.async(fn ->
+        Pepe.Sandbox.cmd("sh", ["-c", command], [cd: cwd, stderr_to_stdout: true], agent)
+      end)
+
+    case Task.yield(task, @script_timeout) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {output, 0}} -> {:ok, output}
+      {:ok, {output, status}} -> {:error, {:script_exit, status, clip(output)}}
+      nil -> {:error, {:script_timeout, @script_timeout}}
+    end
+  end
+
+  defp script_result(_cron, ""), do: {:ok, "", []}
+  defp script_result(%Cron{wake: false}, output), do: {:ok, output, []}
+
+  defp script_result(%Cron{wake: true} = cron, output) do
+    # What the script printed may carry text somebody else wrote (a customer's message, say), so
+    # it goes in as quoted data with the same boundary every other outside source gets.
+    printed = Pepe.Security.ExternalContent.mark_untrusted("cron script #{cron.id}", Pepe.Security.ExternalContent.sanitize(output))
+    prompt = "#{cron.prompt}\n\nThe check script printed:\n#{printed}"
+
+    opts = [source: "cron"] ++ if(cron.model, do: [model: Config.get_model(cron.model)], else: [])
+    Pepe.Agent.oneshot(cron.agent, prompt, opts)
+  end
+
   @doc """
   Deliver `text` to a target string: `"telegram:<chat_id>"` sends to that chat,
   `"none"` sends nowhere (the run is still recorded in the history), anything else
@@ -223,9 +314,11 @@ defmodule Pepe.Cron do
 
   defp format(_cron, output), do: output
 
-  defp record(%Cron{} = cron, source, ok?, output) do
+  # `woke?` marks a script run that went on to call the agent, so the history can tell "the
+  # script ran and delivered" from "the script found something and the model was paid for".
+  defp record(%Cron{} = cron, source, ok?, output, woke? \\ false) do
     Config.put_cron(%{cron | last_run: System.system_time(:second), last_result: clip(output)})
-    Pepe.Cron.Log.append(cron.id, source, ok?, output)
+    Pepe.Cron.Log.append(cron.id, source, ok?, output, woke?)
   end
 
   # Keep last_result small in the config file.

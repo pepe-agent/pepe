@@ -237,6 +237,96 @@ defmodule PepeWeb.ScheduledLiveTest do
     assert Pepe.Cron.Log.tail("nightly", 10) == []
   end
 
+  describe "script tasks" do
+    test "the form switches to a script and saves it with no prompt" do
+      {:ok, view, _html} = live(conn(), "/cron")
+      render_click(view, "cron_new")
+
+      html = render_change(view, "cron_validate", %{"cron" => %{"kind" => "script", "name" => "Follow-ups"}})
+      assert html =~ "cron_command"
+      refute html =~ "cron_prompt"
+
+      html =
+        render_submit(view, "cron_create", %{
+          "cron" => %{
+            "kind" => "script",
+            "name" => "Follow-ups",
+            "command" => "./due.sh",
+            "schedule" => "*/10 * * * *",
+            "timezone" => "Etc/UTC",
+            "agent" => "assistant",
+            "deliver" => "log"
+          }
+        })
+
+      assert html =~ "Task created."
+      assert html =~ "no AI"
+      assert [%{kind: "script", command: "./due.sh", wake: false}] = Config.crons()
+    end
+
+    test "a script that wakes the agent needs words for it, a script that does not needs none" do
+      {:ok, view, _html} = live(conn(), "/cron")
+      render_click(view, "cron_new")
+
+      params = %{
+        "kind" => "script",
+        "name" => "Follow-ups",
+        "command" => "./due.sh",
+        "wake" => "true",
+        "schedule" => "*/10 * * * *",
+        "agent" => "assistant",
+        "deliver" => "log"
+      }
+
+      render_submit(view, "cron_create", %{"cron" => params})
+      assert Config.crons() == []
+
+      render_submit(view, "cron_create", %{"cron" => Map.put(params, "prompt", "Decide.")})
+      assert [%{wake: true, prompt: "Decide."}] = Config.crons()
+    end
+
+    test "a task with no command is rejected" do
+      {:ok, view, _html} = live(conn(), "/cron")
+      render_click(view, "cron_new")
+
+      render_submit(view, "cron_create", %{
+        "cron" => %{"kind" => "script", "name" => "X", "schedule" => "0 8 * * *", "agent" => "assistant", "deliver" => "log"}
+      })
+
+      assert Config.crons() == []
+    end
+
+    test "the card warns about a model call on every run of a frequent schedule, and not about a script" do
+      cron_fixture(%{id: "often", name: "Often", schedule: "*/10 * * * *"})
+      cron_fixture(%{id: "cheap", name: "Cheap", kind: "script", command: "./due.sh", schedule: "*/10 * * * *"})
+
+      {:ok, _view, html} = live(conn(), "/cron")
+      assert html =~ "AI call on every run, about"
+      assert [_, _] = String.split(html, "AI call on every run, about")
+    end
+
+    test "the history marks the runs that woke the agent" do
+      cron_fixture(%{id: "cheap", name: "Cheap", kind: "script", command: "./due.sh", wake: true})
+      Pepe.Cron.Log.append("cheap", :scheduler, true, "decided", true)
+
+      {:ok, view, _html} = live(conn(), "/cron")
+      assert render_click(view, "cron_log", %{"id" => "cheap"}) =~ "AI woken"
+    end
+
+    test "editing a flow task does not turn it into a prompt task" do
+      cron_fixture(%{id: "flowy", name: "Flowy", kind: "flow", flow: "read-note", prompt: nil})
+
+      {:ok, view, _html} = live(conn(), "/cron")
+      render_click(view, "cron_edit", %{"id" => "flowy"})
+
+      render_submit(view, "cron_create", %{
+        "cron" => %{"name" => "Flowy 2", "prompt" => "x", "schedule" => "0 8 * * *", "agent" => "assistant", "deliver" => "log"}
+      })
+
+      assert %{kind: "flow", flow: "read-note"} = Config.get_cron("flowy")
+    end
+  end
+
   test "a task with no runs yet says so" do
     cron_fixture()
 

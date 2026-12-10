@@ -15,16 +15,18 @@ defmodule Pepe.Cron.Log do
   Append one run entry for cron `id`. `source` is `:scheduler | :manual | :agent`,
   `ok?` whether it succeeded, `output` the (clipped) result text.
   """
-  @spec append(String.t(), atom(), boolean(), String.t()) :: :ok
-  def append(id, source, ok?, output) do
+  @spec append(String.t(), atom(), boolean(), String.t(), boolean()) :: :ok
+  def append(id, source, ok?, output, woke? \\ false) do
     File.mkdir_p!(dir())
 
-    entry = %{
-      "at" => System.system_time(:second),
-      "source" => to_string(source),
-      "ok" => ok?,
-      "output" => clip(output)
-    }
+    entry =
+      %{
+        "at" => System.system_time(:second),
+        "source" => to_string(source),
+        "ok" => ok?,
+        "output" => clip(output)
+      }
+      |> then(&if(woke?, do: Map.put(&1, "woke", true), else: &1))
 
     File.write!(path(id), Jason.encode!(entry) <> "\n", [:append])
     :ok

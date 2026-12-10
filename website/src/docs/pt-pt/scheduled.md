@@ -184,6 +184,30 @@ O campo `source` de cada linha vem sempre de um destes três: `scheduler` (foi o
 temporizador a disparar), `manual` (forçaste-o pela linha de comandos ou pelo painel)
 ou `agent` (uma conversa forçou-o).
 
+### Um script em vez da IA
+
+Uma tarefa que chama o modelo em cada execução custa dinheiro em cada execução, incluindo as vezes em que não havia nada a fazer. Uma verificação de 10 em 10 minutos dá cerca de 144 chamadas por dia, aconteça algo ou não. Para "olhar com frequência e agir só quando importa", faz da tarefa um **script**:
+
+```bash
+pepe cron add \
+  --name "followups" \
+  --command "./verifica-followups.sh" \
+  --wake --prompt "Decide se cada conversa impressa abaixo ainda merece um acompanhamento e, se merecer, envia." \
+  --schedule "*/10 * * * *"
+```
+
+O script corre na área de trabalho do agente, pelo mesmo isolamento da ferramenta de terminal dele, e **não chama modelo nenhum**. O que ele imprime decide o resto:
+
+- **Não imprime nada:** não acontece nada. Nenhuma mensagem, nenhuma chamada ao modelo, nenhuma linha no histórico (apenas a hora da última verificação).
+- **Imprime algo, sem `--wake`:** a saída é entregue tal como veio.
+- **Imprime algo, com `--wake`:** o agente corre com o teu texto mais o que o script imprimiu, e só então o modelo é pago. O que o script imprimiu chega ao agente como dado citado, nunca como instrução.
+
+Um só script trata de todas as conversas ou itens, por isso não precisas de uma tarefa por pessoa. O script guarda o seu próprio registo do que já tratou, e é isso que impede uma nova execução de repetir o trabalho. Uma saída diferente de zero é uma execução falhada e aparece no histórico, e um script que passe dos dois minutos é interrompido. Uma tarefa nunca corre por cima de si mesma.
+
+No painel, escolhe **Um script verifica, sem IA** no formulário de criação. O cartão da tarefa diz "sem IA", e o histórico marca com **IA acionada** as execuções que chamaram o agente. As tarefas que chamam o modelo em cada execução num horário que dispara mais de uma vez por hora mostram o custo no cartão (aproximadamente quantas chamadas por dia).
+
+<div class="note">Agendar um script pela conversa exige que o agente já tenha a ferramenta de terminal, por isso uma tarefa não dá a um agente um terminal que ele não tinha. E quando um agente tenta criar uma tarefa que chama o modelo em cada execução num horário que dispara mais de uma vez por hora, a ferramenta recusa e diz o número, a menos que tenhas aceitado esse custo.</div>
+
 ### Ou faz isto pela conversa
 
 Um agente pode criar e gerir as suas próprias tarefas agendadas durante uma conversa,

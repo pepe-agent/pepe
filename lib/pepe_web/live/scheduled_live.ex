@@ -29,6 +29,8 @@ defmodule PepeWeb.ScheduledLive do
        viewing_log: nil,
        edit_cron: nil,
        deliver: "none",
+       kind: "prompt",
+       wake: false,
        form: cron_form(%{})
      )}
   end
@@ -59,11 +61,14 @@ defmodule PepeWeb.ScheduledLive do
     do: {:noreply, assign(socket, crons: Config.crons())}
 
   defp cron_changeset(attrs) do
-    types = %{name: :string, prompt: :string, schedule: :string}
+    types = %{name: :string, prompt: :string, command: :string, schedule: :string}
+    script? = attrs["kind"] == "script"
+    # A script only needs words for the agent when it wakes it; otherwise it is all command.
+    required = if script?, do: [:name, :command] ++ if(attrs["wake"] == "true", do: [:prompt], else: []), else: [:name, :prompt]
 
     {%{}, types}
     |> Changeset.cast(attrs, Map.keys(types))
-    |> Changeset.validate_required([:name, :prompt])
+    |> Changeset.validate_required(required)
   end
 
   defp cron_form(attrs), do: to_form(cron_changeset(attrs), as: :cron)
@@ -128,8 +133,31 @@ defmodule PepeWeb.ScheduledLive do
                   placeholder={gettext("Daily XML check")} class={fld()} />
                 <p :if={e = @form.errors[:name]} class="mt-1.5 text-sm text-red-400">{elem(e, 0)}</p>
               </div>
-              <div>
-                <label class={lbl()} for="cron_prompt">{gettext("What to do")}</label>
+              <div :if={@kind in ["prompt", "script"]}>
+                <label class={lbl()} for="cron_kind">{gettext("How it runs")}</label>
+                <select id="cron_kind" name="cron[kind]" class={fld()}>
+                  <option value="prompt" selected={@kind == "prompt"}>{gettext("The AI does it every time")}</option>
+                  <option value="script" selected={@kind == "script"}>{gettext("A script checks, with no AI")}</option>
+                </select>
+                <p :if={@kind == "script"} class={hlp()}>
+                  {gettext("The script runs in the agent's workspace. If it prints nothing, nothing happens and nothing is spent.")}
+                </p>
+              </div>
+              <div :if={@kind == "script"}>
+                <label class={lbl()} for="cron_command">{gettext("Script")}</label>
+                <textarea id="cron_command" name="cron[command]" rows="3" spellcheck="false"
+                  placeholder="./check-followups.sh" class={[fld(), "font-mono text-[13px]"]}>{@form[:command].value}</textarea>
+                <p :if={e = @form.errors[:command]} class="mt-1.5 text-sm text-red-400">{elem(e, 0)}</p>
+                <p class={hlp()}>{gettext("It should keep its own record of what it already handled. A non-zero exit counts as a failed run.")}</p>
+                <label class="mt-3 flex items-center gap-2 text-sm text-zinc-300">
+                  <input type="checkbox" name="cron[wake]" value="true" checked={@wake} class="size-4 rounded border-zinc-600 bg-zinc-900" />
+                  {gettext("When it prints something, let the AI decide what to do")}
+                </label>
+              </div>
+              <div :if={@kind != "script" or @wake}>
+                <label class={lbl()} for="cron_prompt">
+                  {if @kind == "script", do: gettext("What the AI should do with what the script printed"), else: gettext("What to do")}
+                </label>
                 <textarea id="cron_prompt" name="cron[prompt]" rows="3"
                   placeholder={gettext("Check the 06:00 XML load and report anything off.")} class={fld()}>{@form[:prompt].value}</textarea>
                 <p :if={e = @form.errors[:prompt]} class="mt-1.5 text-sm text-red-400">{elem(e, 0)}</p>
@@ -218,7 +246,8 @@ defmodule PepeWeb.ScheduledLive do
               <summary class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-200">
                 <span class="text-zinc-600 transition group-open:rotate-90">▸</span> {gettext("Instructions")}
               </summary>
-              <pre class="whitespace-pre-wrap border-t border-zinc-800 p-3 text-sm text-zinc-300">{cron.prompt}</pre>
+              <pre :if={cron.kind == "script"} class="whitespace-pre-wrap border-t border-zinc-800 p-3 font-mono text-sm text-zinc-300">{cron.command}</pre>
+              <pre :if={cron.prompt not in [nil, ""]} class="whitespace-pre-wrap border-t border-zinc-800 p-3 text-sm text-zinc-300">{cron.prompt}</pre>
             </details>
 
             <div class="mt-6 border-t border-zinc-800 pt-5">
@@ -227,11 +256,15 @@ defmodule PepeWeb.ScheduledLive do
                 <span class="text-sm text-zinc-600">{length(cron_log_entries(@viewing_log))}</span>
               </div>
               <.empty_state :if={cron_log_entries(@viewing_log) == []}>{gettext("No runs yet.")}</.empty_state>
+              <p :if={cron.kind == "script" and cron.last_run} class="mb-3 text-sm text-zinc-500">
+                {gettext("Last checked %{when}. Runs that found nothing are not listed here.", when: learn_date(cron.last_run))}
+              </p>
               <div :for={e <- cron_log_entries(@viewing_log)} class="mb-3 rounded-xl border border-zinc-800 bg-zinc-900/30 p-4">
                 <div class="mb-2 flex items-center gap-2 border-b border-zinc-800/70 pb-2 text-sm">
                   <.ok_icon ok={!!e["ok"]} />
                   <span class="font-medium text-zinc-300">{learn_date(e["at"])}</span>
                   <span class="text-zinc-500">{e["source"]}</span>
+                  <span :if={e["woke"]} class="rounded-[4px] bg-orange-400/10 px-1.5 text-[11px] font-medium text-orange-300">{gettext("AI woken")}</span>
                 </div>
                 <pre class="max-h-96 overflow-auto whitespace-pre-wrap text-base leading-relaxed text-zinc-300">{e["output"]}</pre>
               </div>
@@ -269,6 +302,13 @@ defmodule PepeWeb.ScheduledLive do
             </div>
             <.meta_list class="mt-4">
               <:item label={gettext("When")}><span class="font-mono text-[13px] text-zinc-400">{c.schedule}</span> <span class="text-zinc-500">{c.timezone}, {gettext("next")} {cron_next(c)}</span></:item>
+              <:item :if={c.kind == "script"} label={gettext("Script")}>
+                <span class="font-mono text-[13px] text-zinc-400">{String.slice(c.command || "", 0, 80)}</span>
+                <span class="text-zinc-500">{if c.wake, do: gettext("no AI until it prints something"), else: gettext("no AI")}</span>
+              </:item>
+              <:item :if={Pepe.Cron.frequent_ai?(c)} label={gettext("Cost")}>
+                <span class="text-orange-300">{gettext("AI call on every run, about %{count} a day", count: Pepe.Cron.runs_per_day(c.schedule))}</span>
+              </:item>
               <:item label={gettext("Agent:")}>{Pepe.Project.in_sentence(c.agent)}{model_suffix(c.model)} <span class="text-zinc-500">→ {deliver_label(c.deliver)}</span></:item>
               <:item :if={cron_last(c.id)} label={gettext("Last run")}>
                 <.ok_icon ok={!!cron_last(c.id)["ok"]} class="mr-1.5 align-[-3px]" /> {learn_date(cron_last(c.id)["at"])}
@@ -327,6 +367,8 @@ defmodule PepeWeb.ScheduledLive do
          viewing_log: nil,
          edit_cron: nil,
          deliver: "none",
+         kind: "prompt",
+         wake: false,
          form: cron_form(%{}),
          cron_custom: false
        )}
@@ -349,7 +391,16 @@ defmodule PepeWeb.ScheduledLive do
            viewing_log: nil,
            edit_cron: cron,
            deliver: cron.deliver,
-           form: cron_form(%{"name" => cron.name, "prompt" => cron.prompt}),
+           kind: cron.kind,
+           wake: cron.wake,
+           form:
+             cron_form(%{
+               "name" => cron.name,
+               "prompt" => cron.prompt,
+               "command" => cron.command,
+               "kind" => cron.kind,
+               "wake" => to_string(cron.wake)
+             }),
            cron_custom: cron.schedule not in @cron_presets
          )}
     end
@@ -364,6 +415,8 @@ defmodule PepeWeb.ScheduledLive do
     {:noreply,
      assign(socket,
        form: to_form(cs, as: :cron),
+       kind: p["kind"] || socket.assigns.kind,
+       wake: p["wake"] == "true",
        cron_custom: p["schedule"] == "custom",
        deliver: Map.get(p, "deliver", socket.assigns.deliver)
      )}
@@ -423,20 +476,35 @@ defmodule PepeWeb.ScheduledLive do
 
   defp build_cron(p, cs, schedule, editing) do
     name = Changeset.get_field(cs, :name)
+    base = editing || %Pepe.Config.Cron{}
+    script? = p["kind"] == "script"
 
-    %Pepe.Config.Cron{
-      id: (editing && editing.id) || new_cron_id(name),
-      name: name,
-      agent: blank(p["agent"]) || Config.default_agent_name(),
-      prompt: Changeset.get_field(cs, :prompt),
-      schedule: schedule,
-      timezone: blank(p["timezone"]) || Config.default_timezone(),
-      model: blank(p["model"]),
-      deliver: cron_deliver(p),
-      # Preserve the enabled flag when editing; new tasks start enabled.
-      enabled: (editing && editing.enabled) || is_nil(editing)
+    # Editing keeps whatever the form does not show (a flow or graph task's own settings).
+    %{
+      base
+      | id: (editing && editing.id) || new_cron_id(name),
+        name: name,
+        agent: blank(p["agent"]) || Config.default_agent_name(),
+        prompt: Changeset.get_field(cs, :prompt),
+        kind: cron_kind(editing, script?),
+        command: if(script?, do: Changeset.get_field(cs, :command)),
+        wake: script? and p["wake"] == "true",
+        schedule: schedule,
+        timezone: blank(p["timezone"]) || Config.default_timezone(),
+        model: blank(p["model"]),
+        deliver: cron_deliver(p),
+        enabled: keep_enabled(editing)
     }
   end
+
+  # The form only switches between the two kinds it knows; a flow or graph task stays what it is.
+  defp cron_kind(%{kind: kind}, _script?) when kind not in ["prompt", "script"], do: kind
+  defp cron_kind(_editing, true), do: "script"
+  defp cron_kind(_editing, false), do: "prompt"
+
+  # Preserve the enabled flag when editing; new tasks start enabled.
+  defp keep_enabled(nil), do: true
+  defp keep_enabled(editing), do: editing.enabled
 
   defp validate_cron_schedule(cs, schedule) do
     case Pepe.Cron.parse(schedule) do

@@ -17,7 +17,8 @@ defmodule Pepe.Config.Cron do
             # over the agent's standing memory, ignoring `prompt`), "flow" (replay a
             # Pepe.Flow promoted for this agent, named in `flow` below, calling no model at
             # all - ignoring `prompt` the same way "consolidate" does), or "graph" (run a
-            # Pepe.Graph definition for this agent, named in `graph` below).
+            # Pepe.Graph definition for this agent, named in `graph` below), or "script" (run
+            # the shell `command` below, no model call; see `wake`).
             kind: "prompt",
             # Only meaningful when kind == "flow": the Pepe.Flow's name (looked up under
             # this cron's own `agent`).
@@ -28,6 +29,17 @@ defmodule Pepe.Config.Cron do
             # cron firing again on its next schedule slot starts a brand new run, it does
             # not resume the paused one.
             graph: nil,
+            # Only meaningful when kind == "script": the shell command, run in the agent's
+            # workspace through the same sandbox as its `bash` tool. What it prints decides
+            # what happens: nothing printed means nothing to do (no delivery, no model, no
+            # history line); something printed is either delivered as it is, or, with `wake`,
+            # handed to the agent together with `prompt`. A non-zero exit is a failed run.
+            command: nil,
+            # Only meaningful when kind == "script": when the command printed something, run
+            # the agent on `prompt` plus that output instead of delivering the output as is.
+            # This is the cheap-check, expensive-judgment split: the model is only paid for
+            # when the script found something worth judging.
+            wake: false,
             # standard cron expression, e.g. "0 8 * * *"
             schedule: nil,
             timezone: "Etc/UTC",
@@ -59,6 +71,8 @@ defmodule Pepe.Config.Cron do
       kind: map["kind"] || "prompt",
       flow: map["flow"],
       graph: map["graph"],
+      command: map["command"],
+      wake: Map.get(map, "wake", false),
       schedule: map["schedule"],
       timezone: map["timezone"] || "Etc/UTC",
       model: map["model"],

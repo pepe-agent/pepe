@@ -11,6 +11,9 @@ defmodule Pepe.Tools.ScheduleTask do
   tool, so each call still goes through the permission gate (the human authorizes it)
   unless pre-approved.
 
+  A task may instead run a shell `command` with no AI: silent when it prints nothing, and
+  waking the agent only when it prints something (`wake`). See `Pepe.Cron`.
+
   Actions: `create`, `list`, `remove`, `enable`, `disable`, `run` (force it now to
   preview), `history` (recent runs). Schedule is a standard 5-field cron expression
   in a named timezone; if the task doesn't name a timezone the config default is used.
@@ -38,9 +41,21 @@ defmodule Pepe.Tools.ScheduleTask do
       needed to do the job (context, what to check, the window). Confirm the details \
       with the user first (what, when, timezone, where to report).
 
+      COST: a task with a `prompt` and no `command` calls the AI on EVERY run, so one \
+      that fires more than hourly is refused unless the user has confirmed the cost \
+      (`confirm_cost`). For "check something often, act only when it matters", pass a \
+      `command` instead: a shell script run with no AI at all. If it prints nothing, \
+      nothing happens and nothing is spent. If it prints something, that is delivered as \
+      it is, or, with `wake: true`, handed to you as data together with `prompt` so you \
+      can judge it. One script can cover every conversation; do not make one task per \
+      contact. The script keeps its own record of what it already handled, so a repeat \
+      run does not repeat the work.
+
       actions:
-      - create: needs `name`, `prompt`, `schedule` (5-field cron, e.g. "0 8 * * *" \
-        = 08:00 daily); optional `timezone` (IANA, e.g. "America/Sao_Paulo", \
+      - create: needs `name`, `schedule` (5-field cron, e.g. "0 8 * * *" \
+        = 08:00 daily) and either `prompt` (the AI runs it) or `command` (a script, \
+        see COST; needs the shell tool, and `prompt` too when `wake` is true); \
+        optional `timezone` (IANA, e.g. "America/Sao_Paulo", \
         "Europe/Berlin" - omit to use the default), `model` (a configured model to \
         run it with), `deliver` ("telegram:<chat_id>" to report to a chat, "none" to \
         report nowhere; omit to report back to THIS chat).
@@ -74,6 +89,18 @@ defmodule Pepe.Tools.ScheduleTask do
             "type" => "string",
             "description" => "IANA timezone, e.g. \"America/Sao_Paulo\". Omit for the configured default."
           },
+          "command" => %{
+            "type" => "string",
+            "description" => "Shell script to run each time instead of the AI. Prints nothing = nothing happens. Needs the shell tool."
+          },
+          "wake" => %{
+            "type" => "boolean",
+            "description" => "With `command`: when it prints something, run the AI on `prompt` plus that output."
+          },
+          "confirm_cost" => %{
+            "type" => "boolean",
+            "description" => "Only after the user has agreed to the AI running on every run of a task that fires more than hourly."
+          },
           "model" => %{
             "type" => "string",
             "description" => "Configured model to run the task with (optional)."
@@ -106,25 +133,81 @@ defmodule Pepe.Tools.ScheduleTask do
 
   defp create(args, ctx) do
     with {:ok, name} <- fetch(args, "name"),
-         {:ok, prompt} <- fetch(args, "prompt"),
          {:ok, schedule} <- fetch(args, "schedule"),
-         :ok <- validate_schedule(schedule) do
-      cron = %Cron{
-        id: unique_id(name),
-        name: name,
-        agent: ctx[:agent].name,
-        prompt: prompt,
-        schedule: schedule,
-        timezone: args["timezone"] || Config.default_timezone(),
-        model: blank_to_nil(args["model"]),
-        # An empty string is "omitted", not a real target - fall back to this chat.
-        # (In Elixir `"" || x` keeps the "", so normalize blanks to nil first.)
-        deliver: blank_to_nil(args["deliver"]) || default_deliver(ctx),
-        enabled: true
-      }
-
+         :ok <- validate_schedule(schedule),
+         {:ok, job} <- job(args, ctx),
+         cron = build(args, ctx, name, schedule, job),
+         :ok <- check_cost(cron, args) do
       Config.put_cron(cron)
       {:ok, "Scheduled task created.\n\n" <> describe(cron)}
+    end
+  end
+
+  # What the task does: a script (no AI), a script that wakes the agent, or the agent itself.
+  defp job(args, ctx) do
+    case blank_to_nil(args["command"]) do
+      nil -> with {:ok, prompt} <- fetch(args, "prompt"), do: {:ok, %{kind: "prompt", prompt: prompt}}
+      command -> script_job(command, args, ctx)
+    end
+  end
+
+  defp script_job(command, args, ctx) do
+    wake? = args["wake"] == true
+
+    with :ok <- require_shell(ctx[:agent]),
+         :ok <- guard(command),
+         {:ok, prompt} <- if(wake?, do: fetch(args, "prompt"), else: {:ok, blank_to_nil(args["prompt"])}) do
+      {:ok, %{kind: "script", command: command, wake: wake?, prompt: prompt}}
+    end
+  end
+
+  # A script is shell on a timer with nobody watching, so an agent with no shell of its own
+  # does not get one through here.
+  defp require_shell(%{tools: tools}) when is_list(tools) do
+    if "bash" in tools, do: :ok, else: {:error, "this agent has no shell tool, so it cannot schedule a script"}
+  end
+
+  defp require_shell(_), do: {:error, "this agent has no shell tool, so it cannot schedule a script"}
+
+  defp guard(command) do
+    case Pepe.Sandbox.guard(command) do
+      :ok -> :ok
+      {:block, why} -> {:error, "refused: #{why}"}
+    end
+  end
+
+  defp build(args, ctx, name, schedule, job) do
+    %Cron{
+      id: unique_id(name),
+      name: name,
+      agent: ctx[:agent].name,
+      prompt: job.prompt,
+      kind: job.kind,
+      command: job[:command],
+      wake: job[:wake] || false,
+      schedule: schedule,
+      timezone: args["timezone"] || Config.default_timezone(),
+      model: blank_to_nil(args["model"]),
+      # An empty string is "omitted", not a real target - fall back to this chat.
+      # (In Elixir `"" || x` keeps the "", so normalize blanks to nil first.)
+      deliver: blank_to_nil(args["deliver"]) || default_deliver(ctx),
+      enabled: true
+    }
+  end
+
+  # An AI call on every run of a frequent schedule adds up without anyone seeing it, so it needs a
+  # yes from the person, not only from the agent. Scripts never reach this: they spend nothing
+  # until they find something.
+  defp check_cost(cron, args) do
+    if Pepe.Cron.frequent_ai?(cron) and args["confirm_cost"] != true do
+      runs = Pepe.Cron.runs_per_day(cron.schedule)
+
+      {:error,
+       "not created: this runs the AI on every run, about #{runs} times a day, and each one is a paid call even when there is nothing to do. " <>
+         "If a cheap check can tell when the AI is needed, create it with a `command` (a script that prints nothing when there is nothing to do) " <>
+         "and `wake: true`. If the user really wants the AI on every run, tell them the number and, once they agree, repeat the call with `confirm_cost: true`."}
+    else
+      :ok
     end
   end
 
@@ -184,6 +267,11 @@ defmodule Pepe.Tools.ScheduleTask do
     Enum.map_join(crons, "\n\n", &describe/1)
   end
 
+  defp cost_line(%Cron{kind: "script", wake: true}), do: "  cost: no AI until the script prints something"
+  defp cost_line(%Cron{kind: "script"}), do: "  cost: no AI"
+  defp cost_line(%Cron{kind: "prompt"} = c), do: "  cost: an AI call on every run (about #{Pepe.Cron.runs_per_day(c.schedule)} a day)"
+  defp cost_line(_), do: nil
+
   defp describe(%Cron{} = c) do
     next = Pepe.Cron.next_run(c)
 
@@ -192,9 +280,11 @@ defmodule Pepe.Tools.ScheduleTask do
       "  when: #{c.schedule} (#{c.timezone})",
       next && "  next: #{Calendar.strftime(next, "%Y-%m-%d %H:%M %Z")}",
       "  deliver: #{c.deliver}",
+      c.kind == "script" && "  script: #{c.command}",
+      cost_line(c),
       c.model && "  model: #{c.model}"
     ]
-    |> Enum.reject(&is_nil/1)
+    |> Enum.reject(&(&1 in [nil, false]))
     |> Enum.join("\n")
   end
 
