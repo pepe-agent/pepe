@@ -93,6 +93,7 @@ nomear o próprio fuso usa esse; sem nenhuma configuração, o valor de reserva 
 O destino em `deliver` decide o que acontece com a saída de cada execução:
 
 - `telegram:<chat_id>` manda para aquele chat específico. A mensagem sai com o nome da tarefa na frente, útil quando o mesmo chat recebe várias tarefas diferentes e precisa distingui-las.
+- `conversation:<chave da conversa>` responde dentro de uma conversa de um canal, como Slack, WhatsApp ou um canal de plugin (por exemplo `conversation:slack:suporte:C123`). Manda só a resposta, sem o nome da tarefa na frente, porque quem está do outro lado nunca pediu uma tarefa agendada. Junto com `--wake-agent`, é assim que um agente de atendimento faz o acompanhamento das próprias conversas.
 - `none` não manda para lugar nenhum; a execução acontece e fica registrada no histórico mesmo assim. Serve bem para tarefas cujo objetivo é só um efeito colateral, como escrever um arquivo ou chamar uma ferramenta.
 - Qualquer outro valor, incluindo `log`, joga a saída no log da aplicação.
 

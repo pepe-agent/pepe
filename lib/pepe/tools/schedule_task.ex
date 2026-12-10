@@ -51,14 +51,26 @@ defmodule Pepe.Tools.ScheduleTask do
       contact. The script keeps its own record of what it already handled, so a repeat \
       run does not repeat the work.
 
+      WHO ANSWERS: with `wake: true` the script runs as you, but it can wake ANOTHER \
+      agent instead (`wake_agent`, one you are allowed to message). That agent reads what \
+      the script printed and writes the reply, and needs no shell, no secret and no \
+      admin access of its own. Use it when a customer-facing agent should be the one \
+      deciding and speaking while you, the agent with the shell, do the checking. To put \
+      that reply in a customer's own chat on Slack, WhatsApp or another channel, set \
+      `deliver` to "conversation:<session key>" (the key of that conversation, for \
+      instance "slack:support:C123"); it is sent as that agent's plain message, with no \
+      task title on it. Never ask the user for a credential to do this: this is the way.
+
       actions:
       - create: needs `name`, `schedule` (5-field cron, e.g. "0 8 * * *" \
         = 08:00 daily) and either `prompt` (the AI runs it) or `command` (a script, \
         see COST; needs the shell tool, and `prompt` too when `wake` is true); \
         optional `timezone` (IANA, e.g. "America/Sao_Paulo", \
         "Europe/Berlin" - omit to use the default), `model` (a configured model to \
-        run it with), `deliver` ("telegram:<chat_id>" to report to a chat, "none" to \
-        report nowhere; omit to report back to THIS chat).
+        run it with), `wake_agent` (with `wake`: the agent to wake instead of you), \
+        `deliver` ("telegram:<chat_id>" to report to a chat, "conversation:<session key>" \
+        to answer inside a conversation on a channel, "none" to report nowhere; omit to \
+        report back to THIS chat).
       - list: show all scheduled tasks.
       - run: force a task now to preview it - needs `id`.
       - enable / disable / remove: needs `id`.
@@ -112,7 +124,8 @@ defmodule Pepe.Tools.ScheduleTask do
           },
           "deliver" => %{
             "type" => "string",
-            "description" => "\"telegram:<chat_id>\", or \"none\". Omit to report back to this chat."
+            "description" =>
+              "\"telegram:<chat_id>\", \"conversation:<session key>\" (a conversation on a channel such as slack:support:C123), or \"none\". Omit to report back to this chat."
           }
         },
         "required" => ["action"]
@@ -334,9 +347,20 @@ defmodule Pepe.Tools.ScheduleTask do
   defp default_deliver(ctx) do
     case ctx[:session_key] do
       "telegram:" <> _ = key -> key
+      key -> channel_conversation(key)
+    end
+  end
+
+  # A conversation on a webhook channel (`<provider>:<owner>:<from>`) can be answered into later;
+  # the dashboard's own chat and anything else cannot, so those report nowhere.
+  defp channel_conversation(key) when is_binary(key) do
+    case String.split(key, ":", parts: 3) do
+      [provider, _owner, _from] -> if Pepe.Webhooks.provider(provider), do: "conversation:" <> key, else: "none"
       _ -> "none"
     end
   end
+
+  defp channel_conversation(_key), do: "none"
 
   defp validate_schedule(schedule) do
     case Pepe.Cron.parse(schedule) do

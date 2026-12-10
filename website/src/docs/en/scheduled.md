@@ -70,6 +70,7 @@ Set your default zone once during `pepe setup`. Tasks that do not name their own
 The `deliver` target decides what happens with a run's output:
 
 - `telegram:<chat_id>` sends it to that Telegram chat. The message is prefixed with the task name so a chat receiving several tasks can tell them apart.
+- `conversation:<session key>` answers inside a conversation on a channel such as Slack, WhatsApp or a plugin channel (for instance `conversation:slack:support:C123`). It sends the reply alone, with no task name in front, because the person on the other end never asked for a scheduled task. Together with `--wake-agent`, this is how a customer-facing agent follows up on its own conversations.
 - `none` sends it nowhere. The run still executes and is still recorded in history. Good for tasks whose only job is a side effect (writing a file, calling a tool).
 - Anything else (including `log`) writes the output to the application log.
 
