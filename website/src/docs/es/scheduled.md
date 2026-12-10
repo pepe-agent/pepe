@@ -97,6 +97,7 @@ El destino que fijes en `deliver` decide qué pasa con la salida de cada ejecuci
 - `telegram:<chat_id>` la manda a ese chat de Telegram. El mensaje lleva el nombre de la
   tarea como prefijo, para que un chat que recibe varias tareas distintas pueda
   distinguirlas.
+- `conversation:<clave de la conversación>` responde dentro de una conversación de un canal, como Slack, WhatsApp o un canal de plugin (por ejemplo `conversation:slack:soporte:C123`). Envía solo la respuesta, sin el nombre de la tarea delante, porque quien está al otro lado nunca pidió una tarea programada. Junto con `--wake-agent`, así es como un agente de atención hace el seguimiento de sus propias conversaciones.
 - `none` no la manda a ningún lado: la ejecución ocurre igual y queda registrada en el
   historial. Útil para tareas cuyo propósito es un efecto secundario (escribir un
   archivo, llamar a una herramienta) y nada más.

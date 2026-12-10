@@ -109,6 +109,28 @@ defmodule Pepe.Webhooks do
     end
   end
 
+  @doc """
+  Send `text` into the conversation a session key names (`<provider>:<owner>:<from>`, the key
+  of a conversation on a webhook channel), without a message having just arrived from it. The
+  way a scheduled task answers a customer on Slack, WhatsApp or any plugin channel.
+  `:ok`, or `{:error, reason}` when the key is not such a conversation or the channel is gone.
+  """
+  @spec deliver_to_session(String.t(), String.t()) :: :ok | {:error, term()}
+  def deliver_to_session(session_key, text) do
+    with [provider, owner, from] <- String.split(session_key, ":", parts: 3),
+         mod when not is_nil(mod) <- provider(provider),
+         {:ok, entry} <- connection_for(provider, owner) do
+      case mod.deliver(entry, from, text) do
+        {:error, reason} -> {:error, reason}
+        _ -> :ok
+      end
+    else
+      nil -> {:error, "unknown channel provider in #{session_key}"}
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, "#{session_key} is not a conversation on a channel"}
+    end
+  end
+
   # A plugin provider is any plugin module exporting `name/0` plus the Provider callbacks.
   defp plugin_providers do
     [{:name, 0}, {:verify, 2}, {:authenticate, 3}, {:parse, 1}, {:deliver, 3}]

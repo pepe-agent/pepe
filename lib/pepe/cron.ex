@@ -302,13 +302,27 @@ defmodule Pepe.Cron do
 
   def deliver("none", _text), do: :ok
 
+  # A conversation, by its session key: the customer's own chat on Slack, WhatsApp or any plugin
+  # channel, or a Telegram chat. What is sent there is the reply alone, with no task header
+  # (see `format/2`), because the person on the other end never asked for a scheduled task.
+  def deliver("conversation:telegram:" <> chat, text), do: Pepe.Gateways.Telegram.deliver(chat, text)
+
+  def deliver("conversation:" <> key, text) do
+    case Pepe.Webhooks.deliver_to_session(key, text) do
+      :ok -> :ok
+      {:error, reason} -> Logger.warning("[cron] could not deliver to conversation #{key}: #{inspect(reason)}")
+    end
+  end
+
   def deliver(_log_or_unknown, text) do
     Logger.info("[cron] #{text}")
     :ok
   end
 
   # Prefix delivered output with the task name so a chat receiving several crons
-  # can tell them apart.
+  # can tell them apart. Not for a conversation: that is someone else's chat.
+  defp format(%Cron{deliver: "conversation:" <> _}, output), do: output
+
   defp format(%Cron{name: name}, output) when is_binary(name) and name != "",
     do: "🕒 #{name}\n\n#{output}"
 

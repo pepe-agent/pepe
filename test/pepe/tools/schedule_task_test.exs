@@ -136,6 +136,29 @@ defmodule Pepe.Tools.ScheduleTaskTest do
       assert [_only_the_first] = Config.crons()
     end
 
+    test "the tool tells the agent about waking another agent and answering in a conversation" do
+      %{"function" => %{"description" => desc, "parameters" => params}} = ScheduleTask.spec()
+
+      assert desc =~ "wake_agent"
+      assert desc =~ "conversation:<session key>"
+      assert Map.has_key?(params["properties"], "wake_agent")
+      assert params["properties"]["deliver"]["description"] =~ "conversation:"
+    end
+
+    test "asked from a conversation on a channel, the answer goes back into that conversation by default" do
+      ctx = %{agent: %Agent{name: "zak", tools: ["bash"]}, session_key: "slack:support:C123"}
+
+      assert {:ok, _} = ScheduleTask.run(base(%{"command" => "./due.sh"}), ctx)
+      assert [%{deliver: "conversation:slack:support:C123"}] = Config.crons()
+    end
+
+    test "asked from a chat that cannot be answered into later, it reports nowhere" do
+      ctx = %{agent: %Agent{name: "zak", tools: ["bash"]}, session_key: "web:abc"}
+
+      assert {:ok, _} = ScheduleTask.run(base(%{"command" => "./due.sh"}), ctx)
+      assert [%{deliver: "none"}] = Config.crons()
+    end
+
     test "wake_agent without wake is refused" do
       args = base(%{"command" => "./due.sh", "wake_agent" => "talker"})
       assert {:error, msg} = ScheduleTask.run(args, shell_ctx())

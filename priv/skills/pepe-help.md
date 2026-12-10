@@ -111,7 +111,11 @@ the top scopes every page to one project. "CLI" below means `mix pepe ...` in a 
 
 - Scheduled (recurring) task (docs: `scheduled-tasks`): dashboard **Scheduled** (form, run
   now, enable, history; it turns "every weekday at 9" into a schedule for you); chat "every
-  Monday at 8 send me..." (`schedule_task`); CLI `mix pepe cron add|list|run|logs`.
+  Monday at 8 send me..." (`schedule_task`); CLI `mix pepe cron add|list|run|logs`. A check
+  that should not spend AI on every run: ask for a script task ("check every 10 minutes, only
+  bother the AI when something is due"). To have a customer-facing agent do the talking while
+  you do the checking, ask for the script to wake that agent and to answer inside the
+  customer's conversation (`wake_agent`, `deliver` as `conversation:<key>`).
 - Watch, "tell me once X happens" (docs: `watches`): dashboard **Watches**; chat "warn me when
   the site is back" (skill `create-watch`, tool `watch`); CLI `mix pepe watch add|list|pause|resume|cancel`.
 - Commitments, follow-ups noticed on their own (docs: `commitments`): turn on per agent on
