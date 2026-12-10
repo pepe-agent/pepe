@@ -288,7 +288,7 @@ defmodule Pepe.Cron do
     prompt = "#{cron.prompt}\n\nThe check script printed:\n#{printed}"
 
     opts = [source: "cron"] ++ if(cron.model, do: [model: Config.get_model(cron.model)], else: [])
-    Pepe.Agent.oneshot(cron.agent, prompt, opts)
+    Pepe.Agent.oneshot(cron.wake_agent || cron.agent, prompt, opts)
   end
 
   @doc """

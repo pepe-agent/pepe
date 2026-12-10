@@ -264,6 +264,30 @@ defmodule PepeWeb.ScheduledLiveTest do
       assert [%{kind: "script", command: "./due.sh", wake: false}] = Config.crons()
     end
 
+    test "the agent that is woken can be another one, chosen in the form" do
+      {:ok, view, _html} = live(conn(), "/cron")
+      render_click(view, "cron_new")
+
+      html = render_change(view, "cron_validate", %{"cron" => %{"kind" => "script", "wake" => "true", "name" => "F"}})
+      assert html =~ "cron[wake_agent]"
+
+      render_submit(view, "cron_create", %{
+        "cron" => %{
+          "kind" => "script",
+          "name" => "Follow-ups",
+          "command" => "./due.sh",
+          "wake" => "true",
+          "wake_agent" => "assistant",
+          "prompt" => "Decide.",
+          "schedule" => "*/10 * * * *",
+          "agent" => "assistant",
+          "deliver" => "log"
+        }
+      })
+
+      assert [%{wake: true, wake_agent: "assistant"}] = Config.crons()
+    end
+
     test "a script that wakes the agent needs words for it, a script that does not needs none" do
       {:ok, view, _html} = live(conn(), "/cron")
       render_click(view, "cron_new")

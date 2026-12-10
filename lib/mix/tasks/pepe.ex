@@ -7405,6 +7405,7 @@ defmodule Mix.Tasks.Pepe do
           prompt: :string,
           command: :string,
           wake: :boolean,
+          wake_agent: :string,
           schedule: :string,
           timezone: :string,
           model: :string,
@@ -7422,30 +7423,7 @@ defmodule Mix.Tasks.Pepe do
          {:ok, _} <- Pepe.Cron.parse(schedule) do
       agent = opts[:agent] || Config.default_agent_name()
 
-      if is_nil(agent) do
-        error("no agent. pass --agent NAME or set a default agent")
-      else
-        cron = %Pepe.Config.Cron{
-          id: cron_id(name),
-          name: name,
-          agent: agent,
-          prompt: prompt,
-          kind: if(opts[:command], do: "script", else: "prompt"),
-          command: opts[:command],
-          wake: opts[:wake] == true,
-          schedule: schedule,
-          timezone: opts[:timezone] || Config.default_timezone(),
-          model: opts[:model],
-          deliver: opts[:deliver] || "none",
-          enabled: true,
-          overlap: opts[:overlap] == true
-        }
-
-        Config.put_cron(cron)
-        ok("scheduled task #{green(cron.id)} created")
-        print_cron(cron)
-        warn_frequent_ai(cron)
-      end
+      add_cron(opts, name, prompt, schedule, agent)
     else
       {:error, :missing, key} -> error("cron add needs --#{key}")
       {:error, msg} -> error("invalid --schedule: #{msg}")
@@ -7516,7 +7494,7 @@ defmodule Mix.Tasks.Pepe do
           [--model M] [--deliver telegram:<chat_id>|none]
           [--overlap]                                   create a task
       add --name N --command "./check.sh" --schedule "*/10 * * * *"
-          [--wake --prompt "..."]                       a task that is a script, with no AI
+          [--wake --prompt "..." [--wake-agent B]]      a task that is a script, with no AI
       run ID                                            force a task now (preview)
       enable ID | disable ID
       remove ID
@@ -7536,6 +7514,8 @@ defmodule Mix.Tasks.Pepe do
     prints something, that is delivered as it is, or, with --wake, handed to the agent together
     with --prompt, so the model is paid for only when there is something to judge. A non-zero
     exit is a failed run. The script keeps its own record of what it already handled.
+    --wake-agent B wakes another agent instead: the script still runs as --agent (the one with a
+    shell), and B, which needs none, reads what it printed and decides what to say.
     """)
   end
 
@@ -7551,6 +7531,36 @@ defmodule Mix.Tasks.Pepe do
     )
   end
 
+  defp add_cron(_opts, _name, _prompt, _schedule, nil), do: error("no agent. pass --agent NAME or set a default agent")
+
+  defp add_cron(opts, name, prompt, schedule, agent) do
+    if opts[:wake_agent] && is_nil(Config.get_agent(opts[:wake_agent])) do
+      error("no agent named #{opts[:wake_agent]} to wake")
+    else
+      cron = %Pepe.Config.Cron{
+        id: cron_id(name),
+        name: name,
+        agent: agent,
+        prompt: prompt,
+        kind: if(opts[:command], do: "script", else: "prompt"),
+        command: opts[:command],
+        wake: opts[:wake] == true,
+        wake_agent: if(opts[:wake] == true, do: opts[:wake_agent]),
+        schedule: schedule,
+        timezone: opts[:timezone] || Config.default_timezone(),
+        model: opts[:model],
+        deliver: opts[:deliver] || "none",
+        enabled: true,
+        overlap: opts[:overlap] == true
+      }
+
+      Config.put_cron(cron)
+      ok("scheduled task #{green(cron.id)} created")
+      print_cron(cron)
+      warn_frequent_ai(cron)
+    end
+  end
+
   defp print_cron(%Pepe.Config.Cron{} = c) do
     next = Pepe.Cron.next_run(c)
     state = if c.enabled, do: green("enabled"), else: dim("disabled")
@@ -7562,7 +7572,8 @@ defmodule Mix.Tasks.Pepe do
     info(dim("   deliver: #{c.deliver}"))
 
     if c.kind == "script",
-      do: info(dim("   script:  #{c.command}#{if c.wake, do: "  (wakes the agent when it prints something)", else: ""}"))
+      do:
+        info(dim("   script:  #{c.command}#{if c.wake, do: "  (wakes #{c.wake_agent || "the agent"} when it prints something)", else: ""}"))
 
     if c.last_run, do: info(dim("   last:    #{learn_date(c.last_run)}"))
   end

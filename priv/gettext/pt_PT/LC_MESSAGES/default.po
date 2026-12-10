@@ -313,7 +313,7 @@ msgstr "/help para ver os comandos, /exit para sair"
 #: lib/pepe/gateways/tui.ex:74
 #: lib/pepe_web/live/channels_live.ex:367
 #: lib/pepe_web/live/chat_live.ex:597
-#: lib/pepe_web/live/scheduled_live.ex:198
+#: lib/pepe_web/live/scheduled_live.ex:206
 #: lib/pepe_web/live/seen_channels_component.ex:104
 #: lib/pepe_web/live/tokens_live.ex:89
 #: lib/pepe_web/live/traces_live.ex:319
@@ -331,7 +331,7 @@ msgstr "Agente"
 #: lib/pepe_web/live/hooks_live.ex:165
 #: lib/pepe_web/live/models_live.ex:396
 #: lib/pepe_web/live/models_live.ex:484
-#: lib/pepe_web/live/scheduled_live.ex:204
+#: lib/pepe_web/live/scheduled_live.ex:212
 #: lib/pepe_web/live/traces_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "Model"
@@ -623,7 +623,7 @@ msgstr "Token do bot"
 #: lib/pepe_web/live/plugin_accounts_component.ex:67
 #: lib/pepe_web/live/plugins_live.ex:140
 #: lib/pepe_web/live/projects_live.ex:194
-#: lib/pepe_web/live/scheduled_live.ex:228
+#: lib/pepe_web/live/scheduled_live.ex:236
 #: lib/pepe_web/live/tokens_live.ex:159
 #: lib/pepe_web/live/tool_servers_live.ex:244
 #, elixir-autogen, elixir-format
@@ -638,7 +638,7 @@ msgstr "Cancelar"
 msgid "Chat"
 msgstr "Chat"
 
-#: lib/pepe_web/live/scheduled_live.ex:162
+#: lib/pepe_web/live/scheduled_live.ex:170
 #, elixir-autogen, elixir-format
 msgid "Check the 06:00 XML load and report anything off."
 msgstr "Verifica a carga de XML das 06:00 e indica qualquer anomalia."
@@ -659,7 +659,7 @@ msgstr "A compactar o histórico..."
 msgid "Console"
 msgstr "Consola"
 
-#: lib/pepe_web/live/scheduled_live.ex:227
+#: lib/pepe_web/live/scheduled_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Create task"
 msgstr "Criar tarefa"
@@ -689,7 +689,7 @@ msgstr "Eliminar sessão"
 msgid "Delete session %{key}?"
 msgstr "Eliminar a sessão %{key}?"
 
-#: lib/pepe_web/live/scheduled_live.ex:299
+#: lib/pepe_web/live/scheduled_live.ex:307
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr "Desativar"
@@ -702,7 +702,7 @@ msgstr "Desativar"
 #: lib/pepe_web/live/plugin_accounts_component.ex:41
 #: lib/pepe_web/live/projects_live.ex:93
 #: lib/pepe_web/live/projects_live.ex:111
-#: lib/pepe_web/live/scheduled_live.ex:298
+#: lib/pepe_web/live/scheduled_live.ex:306
 #: lib/pepe_web/live/tool_servers_live.ex:146
 #, elixir-autogen, elixir-format
 msgid "Edit"
@@ -718,32 +718,32 @@ msgstr "Editar"
 msgid "Edit %{name}"
 msgstr "Editar %{name}"
 
-#: lib/pepe_web/live/scheduled_live.ex:299
+#: lib/pepe_web/live/scheduled_live.ex:307
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr "Ativar"
 
-#: lib/pepe_web/live/scheduled_live.ex:172
+#: lib/pepe_web/live/scheduled_live.ex:180
 #, elixir-autogen, elixir-format
 msgid "Every 15 minutes"
 msgstr "De 15 em 15 minutos"
 
-#: lib/pepe_web/live/scheduled_live.ex:173
+#: lib/pepe_web/live/scheduled_live.ex:181
 #, elixir-autogen, elixir-format
 msgid "Every Monday 09:00"
 msgstr "Todas as segundas às 09:00"
 
-#: lib/pepe_web/live/scheduled_live.ex:170
+#: lib/pepe_web/live/scheduled_live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Every day at 08:00"
 msgstr "Todos os dias às 08:00"
 
-#: lib/pepe_web/live/scheduled_live.ex:171
+#: lib/pepe_web/live/scheduled_live.ex:179
 #, elixir-autogen, elixir-format
 msgid "Every hour"
 msgstr "Todas as horas"
 
-#: lib/pepe_web/live/scheduled_live.ex:174
+#: lib/pepe_web/live/scheduled_live.ex:182
 #, elixir-autogen, elixir-format
 msgid "First of the month"
 msgstr "No primeiro dia do mês"
@@ -812,12 +812,12 @@ msgstr "Fornecedor"
 msgid "Remove bot %{name}?"
 msgstr "Remover o bot %{name}?"
 
-#: lib/pepe_web/live/scheduled_live.ex:300
+#: lib/pepe_web/live/scheduled_live.ex:308
 #, elixir-autogen, elixir-format
 msgid "Remove scheduled task %{name}?"
 msgstr "Remover a tarefa agendada %{name}?"
 
-#: lib/pepe_web/live/scheduled_live.ex:295
+#: lib/pepe_web/live/scheduled_live.ex:303
 #: lib/pepe_web/live/skill_curator_component.ex:59
 #, elixir-autogen, elixir-format
 msgid "Run now"
@@ -837,7 +837,7 @@ msgstr "Executar agora"
 #: lib/pepe_web/live/models_live.ex:498
 #: lib/pepe_web/live/plugins_live.ex:139
 #: lib/pepe_web/live/projects_live.ex:193
-#: lib/pepe_web/live/scheduled_live.ex:227
+#: lib/pepe_web/live/scheduled_live.ex:235
 #: lib/pepe_web/live/seen_channels_component.ex:90
 #: lib/pepe_web/live/seen_channels_component.ex:159
 #: lib/pepe_web/live/tokens_live.ex:233
@@ -870,13 +870,13 @@ msgstr "Tornar predefinido"
 msgid "Stop"
 msgstr "Parar"
 
-#: lib/pepe_web/live/scheduled_live.ex:444
+#: lib/pepe_web/live/scheduled_live.ex:452
 #, elixir-autogen, elixir-format
 msgid "Task created."
 msgstr "Tarefa criada."
 
-#: lib/pepe_web/live/scheduled_live.ex:334
-#: lib/pepe_web/live/scheduled_live.ex:385
+#: lib/pepe_web/live/scheduled_live.ex:342
+#: lib/pepe_web/live/scheduled_live.ex:393
 #, elixir-autogen, elixir-format
 msgid "Task not found."
 msgstr "Tarefa não encontrada."
@@ -887,7 +887,7 @@ msgstr "Tarefa não encontrada."
 msgid "Telegram"
 msgstr "Telegram"
 
-#: lib/pepe_web/live/scheduled_live.ex:215
+#: lib/pepe_web/live/scheduled_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "The app log"
 msgstr "O registo da app"
@@ -903,7 +903,7 @@ msgstr "A execução falhou. Verifica a ligação do modelo."
 msgid "This bot talks to"
 msgstr "Este bot fala com"
 
-#: lib/pepe_web/live/scheduled_live.ex:190
+#: lib/pepe_web/live/scheduled_live.ex:198
 #, elixir-autogen, elixir-format
 msgid "Timezone"
 msgstr "Fuso horário"
@@ -928,13 +928,13 @@ msgstr "Comando desconhecido: %{cmd}"
 msgid "Web"
 msgstr "Web"
 
-#: lib/pepe_web/live/scheduled_live.ex:159
+#: lib/pepe_web/live/scheduled_live.ex:167
 #, elixir-autogen, elixir-format
 msgid "What to do"
 msgstr "O que fazer"
 
-#: lib/pepe_web/live/scheduled_live.ex:168
-#: lib/pepe_web/live/scheduled_live.ex:304
+#: lib/pepe_web/live/scheduled_live.ex:176
+#: lib/pepe_web/live/scheduled_live.ex:312
 #: lib/pepe_web/live/traces_live.ex:405
 #: lib/pepe_web/live/usage_live.ex:217
 #, elixir-autogen, elixir-format
@@ -955,7 +955,7 @@ msgstr "ativo"
 #: lib/pepe_web/live/channels_live.ex:287
 #: lib/pepe_web/live/channels_live.ex:323
 #: lib/pepe_web/live/learning_live.ex:73
-#: lib/pepe_web/live/scheduled_live.ex:312
+#: lib/pepe_web/live/scheduled_live.ex:320
 #, elixir-autogen, elixir-format
 msgid "Agent:"
 msgstr "Agente:"
@@ -982,12 +982,12 @@ msgstr "vazio"
 msgid "default"
 msgstr "predefinido"
 
-#: lib/pepe_web/live/scheduled_live.ex:282
+#: lib/pepe_web/live/scheduled_live.ex:290
 #, elixir-autogen, elixir-format
 msgid "disabled"
 msgstr "desativada"
 
-#: lib/pepe_web/live/scheduled_live.ex:282
+#: lib/pepe_web/live/scheduled_live.ex:290
 #, elixir-autogen, elixir-format
 msgid "enabled"
 msgstr "ativada"
@@ -1024,7 +1024,7 @@ msgstr "id do modelo (ex.: gpt-5)"
 msgid "Model:"
 msgstr "Modelo:"
 
-#: lib/pepe_web/live/scheduled_live.ex:304
+#: lib/pepe_web/live/scheduled_live.ex:312
 #, elixir-autogen, elixir-format
 msgid "next"
 msgstr "seguinte"
@@ -1155,7 +1155,7 @@ msgstr "Canais"
 msgid "Config saved."
 msgstr "Configuração guardada."
 
-#: lib/pepe_web/live/scheduled_live.ex:175
+#: lib/pepe_web/live/scheduled_live.ex:183
 #, elixir-autogen, elixir-format
 msgid "Custom..."
 msgstr "Personalizado..."
@@ -1339,7 +1339,7 @@ msgstr "Por modelo"
 msgid "Calls"
 msgstr "Chamadas"
 
-#: lib/pepe_web/live/scheduled_live.ex:309
+#: lib/pepe_web/live/scheduled_live.ex:317
 #: lib/pepe_web/live/traces_live.ex:411
 #: lib/pepe_web/live/traces_live.ex:543
 #: lib/pepe_web/live/usage_live.ex:172
@@ -1694,7 +1694,7 @@ msgstr "Voltar aos agentes"
 msgid "Back to tasks"
 msgstr "Voltar às tarefas"
 
-#: lib/pepe_web/live/scheduled_live.ex:321
+#: lib/pepe_web/live/scheduled_live.ex:329
 #, elixir-autogen, elixir-format
 msgid "No scheduled tasks yet. Create one with “+ New task”."
 msgstr "Ainda não há tarefas agendadas. Cria uma com \"+ Nova tarefa\"."
@@ -1731,7 +1731,7 @@ msgstr "Voltar aos servidores"
 msgid "No MCP servers yet. Add one with “+ New server”."
 msgstr "Ainda não há servidores MCP. Adiciona um com \"+ Novo servidor\"."
 
-#: lib/pepe_web/live/scheduled_live.ex:504
+#: lib/pepe_web/live/scheduled_live.ex:520
 #, elixir-autogen, elixir-format
 msgid "Invalid: %{msg}"
 msgstr "Inválido: %{msg}"
@@ -1796,7 +1796,7 @@ msgstr ""
 "Este workspace atingiu o limite de gastos do mês. Volta a funcionar no mês "
 "seguinte, ou um administrador pode aumentar o limite."
 
-#: lib/pepe_web/live/scheduled_live.ex:444
+#: lib/pepe_web/live/scheduled_live.ex:452
 #, elixir-autogen, elixir-format
 msgid "Task updated."
 msgstr "Tarefa atualizada."
@@ -1957,7 +1957,7 @@ msgstr "A IA não conseguiu gerar um valor válido. Tenta reformular."
 
 #: lib/pepe_web/live/ai_fill.ex:114
 #: lib/pepe_web/live/hooks_live.ex:325
-#: lib/pepe_web/live/scheduled_live.ex:459
+#: lib/pepe_web/live/scheduled_live.ex:467
 #, elixir-autogen, elixir-format
 msgid "Add a model first."
 msgstr "Adiciona primeiro um modelo."
@@ -1978,7 +1978,7 @@ msgid "Describe it and let AI fill this field"
 msgstr "Descreve e deixa a IA preencher este campo"
 
 #: lib/pepe_web/live/hooks_live.ex:322
-#: lib/pepe_web/live/scheduled_live.ex:456
+#: lib/pepe_web/live/scheduled_live.ex:464
 #, elixir-autogen, elixir-format
 msgid "Describe what you want first."
 msgstr "Descreve primeiro o que queres."
@@ -2003,7 +2003,7 @@ msgstr "Modelo a usar"
 msgid "SSN, phone"
 msgstr "SSN, telefone"
 
-#: lib/pepe_web/live/scheduled_live.ex:182
+#: lib/pepe_web/live/scheduled_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "e.g. every weekday at 9:30"
 msgstr "ex.: todos os dias úteis às 9:30"
@@ -2013,12 +2013,12 @@ msgstr "ex.: todos os dias úteis às 9:30"
 msgid "e.g. hide Brazilian medical license numbers (CRM)"
 msgstr "ex.: ocultar números de cédula médica brasileira (CRM)"
 
-#: lib/pepe_web/live/scheduled_live.ex:289
+#: lib/pepe_web/live/scheduled_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "running"
 msgstr "em execução"
 
-#: lib/pepe_web/live/scheduled_live.ex:295
+#: lib/pepe_web/live/scheduled_live.ex:303
 #: lib/pepe_web/live/skill_curator_component.ex:59
 #, elixir-autogen, elixir-format
 msgid "Running..."
@@ -2039,28 +2039,28 @@ msgstr "o modelo vê"
 msgid "you get back"
 msgstr "recebes de volta"
 
-#: lib/pepe_web/live/scheduled_live.ex:297
+#: lib/pepe_web/live/scheduled_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Log"
 msgstr "Registo"
 
-#: lib/pepe_web/live/scheduled_live.ex:258
+#: lib/pepe_web/live/scheduled_live.ex:266
 #, elixir-autogen, elixir-format
 msgid "No runs yet."
 msgstr "Ainda não há execuções."
 
-#: lib/pepe_web/live/scheduled_live.ex:255
+#: lib/pepe_web/live/scheduled_live.ex:263
 #, elixir-autogen, elixir-format
 msgid "Run log"
 msgstr "Registo de execuções"
 
-#: lib/pepe_web/live/scheduled_live.ex:313
+#: lib/pepe_web/live/scheduled_live.ex:321
 #: lib/pepe_web/live/skill_curator_component.ex:74
 #, elixir-autogen, elixir-format
 msgid "Last run"
 msgstr "Última execução"
 
-#: lib/pepe_web/live/scheduled_live.ex:315
+#: lib/pepe_web/live/scheduled_live.ex:323
 #, elixir-autogen, elixir-format
 msgid "See log"
 msgstr "Ver registo"
@@ -2291,7 +2291,7 @@ msgstr "Esse token já é usado por outro bot."
 msgid "Admin (yours)"
 msgstr "Admin (teu)"
 
-#: lib/pepe_web/live/scheduled_live.ex:206
+#: lib/pepe_web/live/scheduled_live.ex:214
 #, elixir-autogen, elixir-format
 msgid "Agent's default"
 msgstr "Predefinição do agente"
@@ -4249,7 +4249,7 @@ msgstr "+ Adicionar um agente..."
 msgid "+ New token"
 msgstr "+ Novo token"
 
-#: lib/pepe_web/live/scheduled_live.ex:217
+#: lib/pepe_web/live/scheduled_live.ex:225
 #, elixir-autogen, elixir-format
 msgid "A Telegram chat by id"
 msgstr "Uma conversa do Telegram, por id"
@@ -4476,7 +4476,7 @@ msgstr "Não"
 msgid "No other agent in this project to pick."
 msgstr "Não há mais agentes neste projeto para escolher."
 
-#: lib/pepe_web/live/scheduled_live.ex:322
+#: lib/pepe_web/live/scheduled_live.ex:330
 #, elixir-autogen, elixir-format
 msgid "No scheduled tasks in this project yet. Create one with “+ New task”."
 msgstr ""
@@ -4560,7 +4560,7 @@ msgstr "Domingo"
 msgid "Support"
 msgstr "Suporte"
 
-#: lib/pepe_web/live/scheduled_live.ex:220
+#: lib/pepe_web/live/scheduled_live.ex:228
 #, elixir-autogen, elixir-format
 msgid "Telegram chat id"
 msgstr "Id da conversa do Telegram"
@@ -4576,7 +4576,7 @@ msgstr "Testar ligação"
 msgid "The whole think-and-act loop that drives one turn."
 msgstr "O ciclo de pensar e agir que conduz cada turno."
 
-#: lib/pepe_web/live/scheduled_live.ex:239
+#: lib/pepe_web/live/scheduled_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "This task no longer exists. Go back to the list to pick another one."
 msgstr "Esta tarefa já não existe. Volta à lista e escolhe outra."
@@ -6117,7 +6117,7 @@ msgstr "(ou cola uma chave nova)"
 msgid "(overrides the board's setting)"
 msgstr "(substitui a definição do board)"
 
-#: lib/pepe_web/live/scheduled_live.ex:164
+#: lib/pepe_web/live/scheduled_live.ex:172
 #, elixir-autogen, elixir-format
 msgid "(starts fresh each time, it does not remember past chats)"
 msgstr "(começa do zero de cada vez, não se lembra de conversas anteriores)"
@@ -6133,7 +6133,7 @@ msgstr "(arrumado, à espera do teu OK)"
 msgid "+ Add a backup model..."
 msgstr "+ Adicionar um modelo de reserva..."
 
-#: lib/pepe_web/live/scheduled_live.ex:186
+#: lib/pepe_web/live/scheduled_live.ex:194
 #, elixir-autogen, elixir-format
 msgid "5 fields: minute, hour, day, month, weekday. For example \"30 9 * * 1-5\" is 09:30 on weekdays."
 msgstr ""
@@ -6755,7 +6755,7 @@ msgid "Install is locked until you tick the box above."
 msgstr "A instalação fica bloqueada até marcares a caixa acima."
 
 #: lib/pepe_web/live/agents_live.ex:316
-#: lib/pepe_web/live/scheduled_live.ex:247
+#: lib/pepe_web/live/scheduled_live.ex:255
 #: lib/pepe_web/live/traces_live.ex:546
 #, elixir-autogen, elixir-format
 msgid "Instructions"
@@ -7038,7 +7038,7 @@ msgstr "Não definido (usa o predefinido do fornecedor)"
 msgid "Nothing reused from cache yet"
 msgstr "Ainda nada reaproveitado da cache"
 
-#: lib/pepe_web/live/scheduled_live.ex:214
+#: lib/pepe_web/live/scheduled_live.ex:222
 #, elixir-autogen, elixir-format
 msgid "Nowhere (just keep the history)"
 msgstr "Em lado nenhum (só guarda o histórico)"
@@ -7363,14 +7363,14 @@ msgstr "Segundos a esperar pela transcrição antes de desistir."
 msgid "See usage and billing (/v1/usage)"
 msgstr "Ver utilização e faturação (/v1/usage)"
 
-#: lib/pepe_web/live/scheduled_live.ex:223
+#: lib/pepe_web/live/scheduled_live.ex:231
 #, elixir-autogen, elixir-format
 msgid "Send /whoami to the bot to get it. If left blank, the result is not sent anywhere."
 msgstr ""
 "Envia /whoami ao bot para o obter. Se ficar em branco, o resultado não é "
 "enviado para lado nenhum."
 
-#: lib/pepe_web/live/scheduled_live.ex:212
+#: lib/pepe_web/live/scheduled_live.ex:220
 #, elixir-autogen, elixir-format
 msgid "Send the result to"
 msgstr "Enviar o resultado para"
@@ -8948,12 +8948,12 @@ msgstr "Repor os cartões"
 msgid "A script checks, with no AI"
 msgstr "Um script verifica, sem IA"
 
-#: lib/pepe_web/live/scheduled_live.ex:310
+#: lib/pepe_web/live/scheduled_live.ex:318
 #, elixir-autogen, elixir-format
 msgid "AI call on every run, about %{count} a day"
 msgstr "Uma chamada à IA em cada execução, cerca de %{count} por dia"
 
-#: lib/pepe_web/live/scheduled_live.ex:267
+#: lib/pepe_web/live/scheduled_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "AI woken"
 msgstr "IA acionada"
@@ -8968,13 +8968,13 @@ msgstr "Como corre"
 msgid "It should keep its own record of what it already handled. A non-zero exit counts as a failed run."
 msgstr "Deve guardar o seu próprio registo do que já tratou. Uma saída diferente de zero conta como execução falhada."
 
-#: lib/pepe_web/live/scheduled_live.ex:260
+#: lib/pepe_web/live/scheduled_live.ex:268
 #, elixir-autogen, elixir-format
 msgid "Last checked %{when}. Runs that found nothing are not listed here."
 msgstr "Última verificação: %{when}. As execuções que não encontraram nada não aparecem aqui."
 
 #: lib/pepe_web/live/scheduled_live.ex:147
-#: lib/pepe_web/live/scheduled_live.ex:305
+#: lib/pepe_web/live/scheduled_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "Script"
 msgstr "Script"
@@ -8989,7 +8989,7 @@ msgstr "A IA faz de cada vez"
 msgid "The script runs in the agent's workspace. If it prints nothing, nothing happens and nothing is spent."
 msgstr "O script corre na área de trabalho do agente. Se não imprimir nada, não acontece nada e não se gasta nada."
 
-#: lib/pepe_web/live/scheduled_live.ex:159
+#: lib/pepe_web/live/scheduled_live.ex:167
 #, elixir-autogen, elixir-format
 msgid "What the AI should do with what the script printed"
 msgstr "O que a IA deve fazer com o que o script imprimiu"
@@ -8999,12 +8999,27 @@ msgstr "O que a IA deve fazer com o que o script imprimiu"
 msgid "When it prints something, let the AI decide what to do"
 msgstr "Quando imprimir algo, a IA decide o que fazer"
 
-#: lib/pepe_web/live/scheduled_live.ex:307
+#: lib/pepe_web/live/scheduled_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "no AI"
 msgstr "sem IA"
 
-#: lib/pepe_web/live/scheduled_live.ex:307
+#: lib/pepe_web/live/scheduled_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "no AI until it prints something"
 msgstr "sem IA até imprimir algo"
+
+#: lib/pepe_web/live/scheduled_live.ex:162
+#, elixir-autogen, elixir-format
+msgid "Pick another agent when the one with the shell should not be the one that talks. It needs no shell of its own."
+msgstr "Escolhe outro agente quando quem tem o terminal não deve ser quem fala. Ele não precisa de terminal próprio."
+
+#: lib/pepe_web/live/scheduled_live.ex:159
+#, elixir-autogen, elixir-format
+msgid "The same agent that runs the script"
+msgstr "O mesmo agente que corre o script"
+
+#: lib/pepe_web/live/scheduled_live.ex:157
+#, elixir-autogen, elixir-format
+msgid "Who decides"
+msgstr "Quem decide"

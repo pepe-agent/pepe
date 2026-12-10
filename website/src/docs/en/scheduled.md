@@ -138,6 +138,7 @@ The script runs in the agent's workspace, through the same sandbox as its shell 
 - **Prints nothing:** nothing happens. No message, no model call, no line in the history (only the time of the last check).
 - **Prints something, no `--wake`:** that output is delivered as it is.
 - **Prints something, with `--wake`:** the agent runs on your prompt plus what the script printed, and only then is the model paid for. What the script printed reaches the agent as quoted data, never as instructions.
+- **Another agent decides, with `--wake-agent NAME`:** the script still runs as the agent you gave with `--agent` (the one with a shell), but the agent that is woken, and that writes the reply, is `NAME`. It needs no shell and no credentials of its own, which is how a customer-facing agent can answer from a check that only an operator agent is allowed to run. From the chat, the agent may only name one it is allowed to message.
 
 One script covers every conversation or item, so you do not need one task per person. The script keeps its own record of what it already handled, which is what stops a repeat run from repeating the work. A non-zero exit is a failed run and shows in the history, and a script that runs longer than two minutes is stopped. A task never runs on top of itself.
 

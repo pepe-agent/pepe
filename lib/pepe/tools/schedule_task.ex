@@ -97,6 +97,11 @@ defmodule Pepe.Tools.ScheduleTask do
             "type" => "boolean",
             "description" => "With `command`: when it prints something, run the AI on `prompt` plus that output."
           },
+          "wake_agent" => %{
+            "type" => "string",
+            "description" =>
+              "With `wake`: wake this agent instead of yourself, one you are allowed to message. It decides and answers; the script still runs as you."
+          },
           "confirm_cost" => %{
             "type" => "boolean",
             "description" => "Only after the user has agreed to the AI running on every run of a task that fires more than hourly."
@@ -156,8 +161,28 @@ defmodule Pepe.Tools.ScheduleTask do
 
     with :ok <- require_shell(ctx[:agent]),
          :ok <- guard(command),
-         {:ok, prompt} <- if(wake?, do: fetch(args, "prompt"), else: {:ok, blank_to_nil(args["prompt"])}) do
-      {:ok, %{kind: "script", command: command, wake: wake?, prompt: prompt}}
+         {:ok, prompt} <- if(wake?, do: fetch(args, "prompt"), else: {:ok, blank_to_nil(args["prompt"])}),
+         {:ok, wake_agent} <- wake_agent(args, ctx[:agent], wake?) do
+      {:ok, %{kind: "script", command: command, wake: wake?, prompt: prompt, wake_agent: wake_agent}}
+    end
+  end
+
+  # Waking someone else uses the same directed allowlist as messaging them (`can_message`), so a
+  # scheduled task is not a way round it.
+  defp wake_agent(args, agent, wake?) do
+    case blank_to_nil(args["wake_agent"]) do
+      nil -> {:ok, nil}
+      _ when not wake? -> {:error, "`wake_agent` only makes sense with `wake: true`"}
+      name when name == agent.name -> {:ok, nil}
+      name -> peer_to_wake(name, agent)
+    end
+  end
+
+  defp peer_to_wake(name, agent) do
+    cond do
+      name not in (agent.can_message || []) -> {:error, "Agent #{name} isn't available to you."}
+      is_nil(Config.get_agent(name)) -> {:error, "Unknown agent: #{name}"}
+      true -> {:ok, name}
     end
   end
 
@@ -185,6 +210,7 @@ defmodule Pepe.Tools.ScheduleTask do
       kind: job.kind,
       command: job[:command],
       wake: job[:wake] || false,
+      wake_agent: job[:wake_agent],
       schedule: schedule,
       timezone: args["timezone"] || Config.default_timezone(),
       model: blank_to_nil(args["model"]),

@@ -153,6 +153,14 @@ defmodule PepeWeb.ScheduledLive do
                   <input type="checkbox" name="cron[wake]" value="true" checked={@wake} class="size-4 rounded border-zinc-600 bg-zinc-900" />
                   {gettext("When it prints something, let the AI decide what to do")}
                 </label>
+                <div :if={@wake} class="mt-3">
+                  <label class={lbl()}>{gettext("Who decides")}</label>
+                  <select name="cron[wake_agent]" class={fld()}>
+                    <option value="" selected={@edit_cron == nil or @edit_cron.wake_agent in [nil, ""]}>{gettext("The same agent that runs the script")}</option>
+                    <option :for={a <- scoped_agent_names(@scope)} value={a} selected={@edit_cron && @edit_cron.wake_agent == a}>{Pepe.Project.label(a)}</option>
+                  </select>
+                  <p class={hlp()}>{gettext("Pick another agent when the one with the shell should not be the one that talks. It needs no shell of its own.")}</p>
+                </div>
               </div>
               <div :if={@kind != "script" or @wake}>
                 <label class={lbl()} for="cron_prompt">
@@ -478,6 +486,7 @@ defmodule PepeWeb.ScheduledLive do
     name = Changeset.get_field(cs, :name)
     base = editing || %Pepe.Config.Cron{}
     script? = p["kind"] == "script"
+    wake? = script? and p["wake"] == "true"
 
     # Editing keeps whatever the form does not show (a flow or graph task's own settings).
     %{
@@ -488,7 +497,8 @@ defmodule PepeWeb.ScheduledLive do
         prompt: Changeset.get_field(cs, :prompt),
         kind: cron_kind(editing, script?),
         command: if(script?, do: Changeset.get_field(cs, :command)),
-        wake: script? and p["wake"] == "true",
+        wake: wake?,
+        wake_agent: if(wake?, do: blank(p["wake_agent"])),
         schedule: schedule,
         timezone: blank(p["timezone"]) || Config.default_timezone(),
         model: blank(p["model"]),

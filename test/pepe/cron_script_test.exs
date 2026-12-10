@@ -83,6 +83,18 @@ defmodule Pepe.CronScriptTest do
     assert [%{"ok" => true, "woke" => true}] = Log.tail("check")
   end
 
+  test "wake_agent: the script runs as one agent and another, with no shell, is the one woken" do
+    # "silent" has the shell but a dead model, "assistant" a working model: if the run reaches
+    # the model it was the woken agent's, not the script owner's.
+    Config.put_agent(%Agent{name: "talker", system_prompt: "x", tools: [], model: "mock"})
+
+    cron = script("echo TRIGGER_SPEAK", %{agent: "silent", wake: true, wake_agent: "talker", prompt: "Decide."})
+    Config.put_cron(cron)
+
+    assert {:ok, "Something happened!"} = Pepe.Cron.run(cron, :scheduler)
+    assert Config.get_cron("check").wake_agent == "talker"
+  end
+
   test "a failing script is a failed run, with its output kept, and nothing is delivered" do
     cron = script("echo broke; exit 3")
     Config.put_cron(cron)

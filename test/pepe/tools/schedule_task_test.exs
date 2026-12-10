@@ -122,6 +122,26 @@ defmodule Pepe.Tools.ScheduleTaskTest do
       assert {:ok, _} = ScheduleTask.run(base(%{"prompt" => "check", "schedule" => "0 * * * *"}), ctx())
     end
 
+    test "wake_agent wakes another agent, but only one the caller may message" do
+      Config.put_agent(%Agent{name: "talker", tools: []})
+      ctx = %{agent: %Agent{name: "zak", tools: ["bash"], can_message: ["talker"]}, session_key: nil}
+      args = base(%{"command" => "./due.sh", "wake" => true, "prompt" => "decide", "wake_agent" => "talker"})
+
+      assert {:ok, _} = ScheduleTask.run(args, ctx)
+      assert [%{wake_agent: "talker"}] = Config.crons()
+
+      stranger = %{ctx | agent: %Agent{name: "zak", tools: ["bash"], can_message: []}}
+      assert {:error, msg} = ScheduleTask.run(%{args | "name" => "Other"}, stranger)
+      assert msg =~ "isn't available"
+      assert [_only_the_first] = Config.crons()
+    end
+
+    test "wake_agent without wake is refused" do
+      args = base(%{"command" => "./due.sh", "wake_agent" => "talker"})
+      assert {:error, msg} = ScheduleTask.run(args, shell_ctx())
+      assert msg =~ "wake"
+    end
+
     test "a script needs no confirmation, spends nothing, and needs no prompt unless it wakes the agent" do
       assert {:ok, out} =
                ScheduleTask.run(base(%{"command" => "./due.sh"}), shell_ctx())

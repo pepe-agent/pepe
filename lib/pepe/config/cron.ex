@@ -40,6 +40,10 @@ defmodule Pepe.Config.Cron do
             # This is the cheap-check, expensive-judgment split: the model is only paid for
             # when the script found something worth judging.
             wake: false,
+            # Only with `wake`: the agent that is woken, when it is not the one that runs the
+            # script. The script needs a shell, the one deciding what to say may need none
+            # (a customer-facing agent), so they can be two different agents. nil = `agent`.
+            wake_agent: nil,
             # standard cron expression, e.g. "0 8 * * *"
             schedule: nil,
             timezone: "Etc/UTC",
@@ -73,6 +77,7 @@ defmodule Pepe.Config.Cron do
       graph: map["graph"],
       command: map["command"],
       wake: Map.get(map, "wake", false),
+      wake_agent: map["wake_agent"],
       schedule: map["schedule"],
       timezone: map["timezone"] || "Etc/UTC",
       model: map["model"],
