@@ -11,7 +11,7 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/pepe/gateways/telegram.ex:2323
+#: lib/pepe/gateways/telegram.ex:2328
 #: lib/pepe/gateways/tui.ex:342
 #: lib/pepe_web/live/agents_live.ex:239
 #: lib/pepe_web/live/channels_live.ex:287
@@ -21,13 +21,13 @@ msgstr ""
 msgid "(default)"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3565
+#: lib/pepe/gateways/telegram.ex:3570
 #, elixir-autogen, elixir-format
 msgid "(empty response)"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2324
-#: lib/pepe/gateways/telegram.ex:2497
+#: lib/pepe/gateways/telegram.ex:2329
+#: lib/pepe/gateways/telegram.ex:2502
 #: lib/pepe/gateways/tui.ex:343
 #: lib/pepe/gateways/tui.ex:379
 #: lib/pepe_web/live/chat_live.ex:1640
@@ -35,25 +35,25 @@ msgstr ""
 msgid "(unset)"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2322
+#: lib/pepe/gateways/telegram.ex:2327
 #: lib/pepe/gateways/tui.ex:341
 #, elixir-autogen, elixir-format
 msgid "Agent: %{agent}\nModel: %{model}\nTurns: %{turns}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2478
+#: lib/pepe/gateways/telegram.ex:2483
 #: lib/pepe/gateways/tui.ex:403
 #, elixir-autogen, elixir-format
 msgid "Commands:"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2280
+#: lib/pepe/gateways/telegram.ex:2285
 #: lib/pepe/gateways/tui.ex:333
 #, elixir-autogen, elixir-format
 msgid "I couldn't summarize right now. Try again shortly?"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1686
+#: lib/pepe/gateways/telegram.ex:1691
 #, elixir-autogen, elixir-format
 msgid "I'm having a connection problem right now. Could you try again?"
 msgstr ""
@@ -63,7 +63,7 @@ msgstr ""
 msgid "List commands"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1701
+#: lib/pepe/gateways/telegram.ex:1706
 #, elixir-autogen, elixir-format
 msgid "My credentials need to be refreshed. Please ask the team to reconnect."
 msgstr ""
@@ -73,7 +73,7 @@ msgstr ""
 msgid "Show session info"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1728
+#: lib/pepe/gateways/telegram.ex:1733
 #, elixir-autogen, elixir-format
 msgid "Sorry, something went wrong on my end. Try again in a moment?"
 msgstr ""
@@ -100,12 +100,12 @@ msgstr ""
 msgid "Switched to agent %{name}."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1698
+#: lib/pepe/gateways/telegram.ex:1703
 #, elixir-autogen, elixir-format
 msgid "That took too long. Could you try again, please?"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1704
+#: lib/pepe/gateways/telegram.ex:1709
 #, elixir-autogen, elixir-format
 msgid "The model returned an error just now. Could you try again?"
 msgstr ""
@@ -116,42 +116,42 @@ msgstr ""
 msgid "Undo your last message"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2312
+#: lib/pepe/gateways/telegram.ex:2317
 #: lib/pepe/gateways/tui.ex:358
 #, elixir-autogen, elixir-format
 msgid "Unknown agent: %{name}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2469
+#: lib/pepe/gateways/telegram.ex:2474
 #: lib/pepe/gateways/tui.ex:412
 #, elixir-autogen, elixir-format
 msgid "Unknown command: /%{cmd}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2285
+#: lib/pepe/gateways/telegram.ex:2290
 #: lib/pepe/gateways/tui.ex:350
 #, elixir-autogen, elixir-format
 msgid "Usage: /agent <name>"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2212
+#: lib/pepe/gateways/telegram.ex:2217
 #: lib/pepe/gateways/tui.ex:274
 #, elixir-autogen, elixir-format
 msgid "↩️ Undid your last message."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2276
+#: lib/pepe/gateways/telegram.ex:2281
 #: lib/pepe/gateways/tui.ex:332
 #, elixir-autogen, elixir-format
 msgid "🗜️ History compacted."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2458
+#: lib/pepe/gateways/telegram.ex:2463
 #, elixir-autogen, elixir-format
 msgid "🧠 Pepe ready."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2202
+#: lib/pepe/gateways/telegram.ex:2207
 #: lib/pepe/gateways/tui.ex:267
 #: lib/pepe_web/live/chat_live.ex:813
 #: lib/pepe_web/live/chat_live.ex:1415
@@ -165,7 +165,7 @@ msgstr ""
 msgid "not allowed"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2800
+#: lib/pepe/gateways/telegram.ex:2805
 #, elixir-autogen, elixir-format
 msgid "Always allowed (clear with /approve clear <tool>):"
 msgstr ""
@@ -175,13 +175,13 @@ msgstr ""
 msgid "Ask a side question that isn't saved - /btw <q>"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2763
+#: lib/pepe/gateways/telegram.ex:2768
 #: lib/pepe/gateways/tui.ex:423
 #, elixir-autogen, elixir-format
 msgid "Available skills (run with /skill <name>):"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2810
+#: lib/pepe/gateways/telegram.ex:2815
 #, elixir-autogen, elixir-format
 msgid "Cleared all saved permissions."
 msgstr ""
@@ -212,19 +212,19 @@ msgstr ""
 msgid "Manage saved tool permissions - /approve"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2792
-#: lib/pepe/gateways/telegram.ex:2831
+#: lib/pepe/gateways/telegram.ex:2797
+#: lib/pepe/gateways/telegram.ex:2836
 #, elixir-autogen, elixir-format
 msgid "No agent is configured."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2760
+#: lib/pepe/gateways/telegram.ex:2765
 #: lib/pepe/gateways/tui.ex:420
 #, elixir-autogen, elixir-format
 msgid "No skills are available yet."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2818
+#: lib/pepe/gateways/telegram.ex:2823
 #, elixir-autogen, elixir-format
 msgid "Removed %{tool}."
 msgstr ""
@@ -244,16 +244,16 @@ msgstr ""
 msgid "Show your Telegram ids"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2565
+#: lib/pepe/gateways/telegram.ex:2570
 #: lib/pepe/gateways/tui.ex:478
 #: lib/pepe_web/live/chat_live.ex:1686
 #, elixir-autogen, elixir-format
 msgid "There's no agent to set the model on."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2529
-#: lib/pepe/gateways/telegram.ex:2562
-#: lib/pepe/gateways/telegram.ex:2632
+#: lib/pepe/gateways/telegram.ex:2534
+#: lib/pepe/gateways/telegram.ex:2567
+#: lib/pepe/gateways/telegram.ex:2637
 #: lib/pepe/gateways/tui.ex:446
 #: lib/pepe/gateways/tui.ex:475
 #: lib/pepe_web/live/chat_live.ex:1652
@@ -262,29 +262,29 @@ msgstr ""
 msgid "Unknown model: %{name}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2779
+#: lib/pepe/gateways/telegram.ex:2784
 #: lib/pepe/gateways/tui.ex:435
 #: lib/pepe_web/live/chat_live.ex:1377
 #, elixir-autogen, elixir-format
 msgid "Unknown skill: %{name}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2823
+#: lib/pepe/gateways/telegram.ex:2828
 #, elixir-autogen, elixir-format
 msgid "Usage: /approve, /approve clear, /approve clear <tool>"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2434
+#: lib/pepe/gateways/telegram.ex:2439
 #, elixir-autogen, elixir-format
 msgid "Usage: /btw <question>"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2490
+#: lib/pepe/gateways/telegram.ex:2495
 #, elixir-autogen, elixir-format
 msgid "Your user id: %{user}\nThis chat id: %{chat}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2371
+#: lib/pepe/gateways/telegram.ex:2376
 #, elixir-autogen, elixir-format
 msgid "Nothing is running right now."
 msgstr ""
@@ -295,7 +295,7 @@ msgstr ""
 msgid "Stop the current run"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2370
+#: lib/pepe/gateways/telegram.ex:2375
 #, elixir-autogen, elixir-format
 msgid "🛑 Stopped."
 msgstr ""
@@ -313,7 +313,7 @@ msgstr ""
 #: lib/pepe/gateways/tui.ex:74
 #: lib/pepe_web/live/channels_live.ex:367
 #: lib/pepe_web/live/chat_live.ex:597
-#: lib/pepe_web/live/scheduled_live.ex:206
+#: lib/pepe_web/live/scheduled_live.ex:210
 #: lib/pepe_web/live/seen_channels_component.ex:104
 #: lib/pepe_web/live/tokens_live.ex:89
 #: lib/pepe_web/live/traces_live.ex:319
@@ -331,7 +331,7 @@ msgstr ""
 #: lib/pepe_web/live/hooks_live.ex:165
 #: lib/pepe_web/live/models_live.ex:396
 #: lib/pepe_web/live/models_live.ex:484
-#: lib/pepe_web/live/scheduled_live.ex:212
+#: lib/pepe_web/live/scheduled_live.ex:216
 #: lib/pepe_web/live/traces_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "Model"
@@ -342,97 +342,97 @@ msgstr ""
 msgid "Session"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2614
+#: lib/pepe/gateways/telegram.ex:2619
 #, elixir-autogen, elixir-format
 msgid "Available models"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2700
+#: lib/pepe/gateways/telegram.ex:2705
 #, elixir-autogen, elixir-format
 msgid "Available tools"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2723
+#: lib/pepe/gateways/telegram.ex:2728
 #, elixir-autogen, elixir-format
 msgid "Change a Pepe setting."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2714
+#: lib/pepe/gateways/telegram.ex:2719
 #, elixir-autogen, elixir-format
 msgid "Create or overwrite a file."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2718
+#: lib/pepe/gateways/telegram.ex:2723
 #, elixir-autogen, elixir-format
 msgid "Fetch a URL (HTTP GET)."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2717
+#: lib/pepe/gateways/telegram.ex:2722
 #, elixir-autogen, elixir-format
 msgid "List files in a directory."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2716
+#: lib/pepe/gateways/telegram.ex:2721
 #, elixir-autogen, elixir-format
 msgid "Move or rename a file or directory."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2720
+#: lib/pepe/gateways/telegram.ex:2725
 #, elixir-autogen, elixir-format
 msgid "Read a skill (a how-to guide)."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2713
+#: lib/pepe/gateways/telegram.ex:2718
 #, elixir-autogen, elixir-format
 msgid "Read a text file."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2722
+#: lib/pepe/gateways/telegram.ex:2727
 #, elixir-autogen, elixir-format
 msgid "Read the Pepe configuration."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2715
+#: lib/pepe/gateways/telegram.ex:2720
 #, elixir-autogen, elixir-format
 msgid "Replace text in a file."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2711
+#: lib/pepe/gateways/telegram.ex:2716
 #, elixir-autogen, elixir-format
 msgid "Run a shell command and return its output."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2719
+#: lib/pepe/gateways/telegram.ex:2724
 #, elixir-autogen, elixir-format
 msgid "Search the web."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2721
+#: lib/pepe/gateways/telegram.ex:2726
 #, elixir-autogen, elixir-format
 msgid "Send a message to another agent."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2712
+#: lib/pepe/gateways/telegram.ex:2717
 #, elixir-autogen, elixir-format
 msgid "Write and run a program for complex tasks."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2737
+#: lib/pepe/gateways/telegram.ex:2742
 #, elixir-autogen, elixir-format
 msgid "Change which agents can message each other."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2738
+#: lib/pepe/gateways/telegram.ex:2743
 #, elixir-autogen, elixir-format
 msgid "Create, edit, audit or improve a skill."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2729
+#: lib/pepe/gateways/telegram.ex:2734
 #, elixir-autogen, elixir-format
 msgid "How to install a new tool when asked."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2741
+#: lib/pepe/gateways/telegram.ex:2746
 #, elixir-autogen, elixir-format
 msgid "Tackle a complex task by writing and running a script."
 msgstr ""
@@ -483,7 +483,7 @@ msgstr ""
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1689
+#: lib/pepe/gateways/telegram.ex:1694
 #, elixir-autogen, elixir-format
 msgid "I couldn't download that file. Could you send it again?"
 msgstr ""
@@ -493,7 +493,7 @@ msgstr ""
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2735
+#: lib/pepe/gateways/telegram.ex:2740
 #, elixir-autogen, elixir-format
 msgid "Understand a voice/audio/image/file the user sent."
 msgstr ""
@@ -508,7 +508,7 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2359
+#: lib/pepe/gateways/telegram.ex:2364
 #, elixir-autogen, elixir-format
 msgid "No agent to learn with."
 msgstr ""
@@ -518,7 +518,7 @@ msgstr ""
 msgid "Save what I learned to memory/skills"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2357
+#: lib/pepe/gateways/telegram.ex:2362
 #: lib/pepe/gateways/tui.ex:327
 #, elixir-autogen, elixir-format
 msgid "🧠 Reviewing what I learned..."
@@ -622,7 +622,7 @@ msgstr ""
 #: lib/pepe_web/live/plugin_accounts_component.ex:67
 #: lib/pepe_web/live/plugins_live.ex:140
 #: lib/pepe_web/live/projects_live.ex:194
-#: lib/pepe_web/live/scheduled_live.ex:236
+#: lib/pepe_web/live/scheduled_live.ex:240
 #: lib/pepe_web/live/tokens_live.ex:159
 #: lib/pepe_web/live/tool_servers_live.ex:244
 #, elixir-autogen, elixir-format
@@ -637,7 +637,7 @@ msgstr ""
 msgid "Chat"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:170
+#: lib/pepe_web/live/scheduled_live.ex:174
 #, elixir-autogen, elixir-format
 msgid "Check the 06:00 XML load and report anything off."
 msgstr ""
@@ -658,7 +658,7 @@ msgstr ""
 msgid "Console"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:235
+#: lib/pepe_web/live/scheduled_live.ex:239
 #, elixir-autogen, elixir-format
 msgid "Create task"
 msgstr ""
@@ -688,7 +688,7 @@ msgstr ""
 msgid "Delete session %{key}?"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:307
+#: lib/pepe_web/live/scheduled_live.ex:311
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr ""
@@ -701,7 +701,7 @@ msgstr ""
 #: lib/pepe_web/live/plugin_accounts_component.ex:41
 #: lib/pepe_web/live/projects_live.ex:93
 #: lib/pepe_web/live/projects_live.ex:111
-#: lib/pepe_web/live/scheduled_live.ex:306
+#: lib/pepe_web/live/scheduled_live.ex:310
 #: lib/pepe_web/live/tool_servers_live.ex:146
 #, elixir-autogen, elixir-format
 msgid "Edit"
@@ -717,38 +717,38 @@ msgstr ""
 msgid "Edit %{name}"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:307
+#: lib/pepe_web/live/scheduled_live.ex:311
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:180
+#: lib/pepe_web/live/scheduled_live.ex:184
 #, elixir-autogen, elixir-format
 msgid "Every 15 minutes"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:181
+#: lib/pepe_web/live/scheduled_live.ex:185
 #, elixir-autogen, elixir-format
 msgid "Every Monday 09:00"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:178
+#: lib/pepe_web/live/scheduled_live.ex:182
 #, elixir-autogen, elixir-format
 msgid "Every day at 08:00"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:179
+#: lib/pepe_web/live/scheduled_live.ex:183
 #, elixir-autogen, elixir-format
 msgid "Every hour"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:182
+#: lib/pepe_web/live/scheduled_live.ex:186
 #, elixir-autogen, elixir-format
 msgid "First of the month"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2358
-#: lib/pepe/gateways/telegram.ex:2362
+#: lib/pepe/gateways/telegram.ex:2363
+#: lib/pepe/gateways/telegram.ex:2367
 #, elixir-autogen, elixir-format
 msgid "Learning is off for this chat."
 msgstr ""
@@ -811,12 +811,12 @@ msgstr ""
 msgid "Remove bot %{name}?"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:308
+#: lib/pepe_web/live/scheduled_live.ex:312
 #, elixir-autogen, elixir-format
 msgid "Remove scheduled task %{name}?"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:303
+#: lib/pepe_web/live/scheduled_live.ex:307
 #: lib/pepe_web/live/skill_curator_component.ex:59
 #, elixir-autogen, elixir-format
 msgid "Run now"
@@ -836,7 +836,7 @@ msgstr ""
 #: lib/pepe_web/live/models_live.ex:498
 #: lib/pepe_web/live/plugins_live.ex:139
 #: lib/pepe_web/live/projects_live.ex:193
-#: lib/pepe_web/live/scheduled_live.ex:235
+#: lib/pepe_web/live/scheduled_live.ex:239
 #: lib/pepe_web/live/seen_channels_component.ex:90
 #: lib/pepe_web/live/seen_channels_component.ex:159
 #: lib/pepe_web/live/tokens_live.ex:233
@@ -869,13 +869,13 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:452
+#: lib/pepe_web/live/scheduled_live.ex:457
 #, elixir-autogen, elixir-format
 msgid "Task created."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:342
-#: lib/pepe_web/live/scheduled_live.ex:393
+#: lib/pepe_web/live/scheduled_live.ex:346
+#: lib/pepe_web/live/scheduled_live.ex:397
 #, elixir-autogen, elixir-format
 msgid "Task not found."
 msgstr ""
@@ -886,7 +886,7 @@ msgstr ""
 msgid "Telegram"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:223
+#: lib/pepe_web/live/scheduled_live.ex:227
 #, elixir-autogen, elixir-format
 msgid "The app log"
 msgstr ""
@@ -902,7 +902,7 @@ msgstr ""
 msgid "This bot talks to"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:198
+#: lib/pepe_web/live/scheduled_live.ex:202
 #, elixir-autogen, elixir-format
 msgid "Timezone"
 msgstr ""
@@ -927,13 +927,13 @@ msgstr ""
 msgid "Web"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:167
+#: lib/pepe_web/live/scheduled_live.ex:171
 #, elixir-autogen, elixir-format
 msgid "What to do"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:176
-#: lib/pepe_web/live/scheduled_live.ex:312
+#: lib/pepe_web/live/scheduled_live.ex:180
+#: lib/pepe_web/live/scheduled_live.ex:316
 #: lib/pepe_web/live/traces_live.ex:405
 #: lib/pepe_web/live/usage_live.ex:217
 #, elixir-autogen, elixir-format
@@ -954,7 +954,7 @@ msgstr ""
 #: lib/pepe_web/live/channels_live.ex:287
 #: lib/pepe_web/live/channels_live.ex:323
 #: lib/pepe_web/live/learning_live.ex:73
-#: lib/pepe_web/live/scheduled_live.ex:320
+#: lib/pepe_web/live/scheduled_live.ex:324
 #, elixir-autogen, elixir-format
 msgid "Agent:"
 msgstr ""
@@ -981,12 +981,12 @@ msgstr ""
 msgid "default"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:290
+#: lib/pepe_web/live/scheduled_live.ex:294
 #, elixir-autogen, elixir-format
 msgid "disabled"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:290
+#: lib/pepe_web/live/scheduled_live.ex:294
 #, elixir-autogen, elixir-format
 msgid "enabled"
 msgstr ""
@@ -1023,7 +1023,7 @@ msgstr ""
 msgid "Model:"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:312
+#: lib/pepe_web/live/scheduled_live.ex:316
 #, elixir-autogen, elixir-format
 msgid "next"
 msgstr ""
@@ -1080,7 +1080,7 @@ msgstr ""
 msgid "Connecting..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2732
+#: lib/pepe/gateways/telegram.ex:2737
 #, elixir-autogen, elixir-format
 msgid "Install a skill from a URL, with a security review first."
 msgstr ""
@@ -1153,7 +1153,7 @@ msgstr ""
 msgid "Config saved."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:183
+#: lib/pepe_web/live/scheduled_live.ex:187
 #, elixir-autogen, elixir-format
 msgid "Custom..."
 msgstr ""
@@ -1256,37 +1256,37 @@ msgstr ""
 msgid "Watches"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3231
+#: lib/pepe/gateways/telegram.ex:3236
 #, elixir-autogen, elixir-format
 msgid "checking with another agent..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3222
+#: lib/pepe/gateways/telegram.ex:3227
 #, elixir-autogen, elixir-format
 msgid "fetching a page..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3219
+#: lib/pepe/gateways/telegram.ex:3224
 #, elixir-autogen, elixir-format
 msgid "looking things up..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3225
+#: lib/pepe/gateways/telegram.ex:3230
 #, elixir-autogen, elixir-format
 msgid "running something..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3234
+#: lib/pepe/gateways/telegram.ex:3239
 #, elixir-autogen, elixir-format
 msgid "using a connected tool..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3237
+#: lib/pepe/gateways/telegram.ex:3242
 #, elixir-autogen, elixir-format
 msgid "working on it..."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3228
+#: lib/pepe/gateways/telegram.ex:3233
 #, elixir-autogen, elixir-format
 msgid "working with files..."
 msgstr ""
@@ -1335,7 +1335,7 @@ msgstr ""
 msgid "Calls"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:317
+#: lib/pepe_web/live/scheduled_live.ex:321
 #: lib/pepe_web/live/traces_live.ex:411
 #: lib/pepe_web/live/traces_live.ex:543
 #: lib/pepe_web/live/usage_live.ex:172
@@ -1690,7 +1690,7 @@ msgstr ""
 msgid "Back to tasks"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:329
+#: lib/pepe_web/live/scheduled_live.ex:333
 #, elixir-autogen, elixir-format
 msgid "No scheduled tasks yet. Create one with “+ New task”."
 msgstr ""
@@ -1727,7 +1727,7 @@ msgstr ""
 msgid "No MCP servers yet. Add one with “+ New server”."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:520
+#: lib/pepe_web/live/scheduled_live.ex:527
 #, elixir-autogen, elixir-format
 msgid "Invalid: %{msg}"
 msgstr ""
@@ -1785,12 +1785,12 @@ msgstr ""
 msgid "Monthly budget"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1707
+#: lib/pepe/gateways/telegram.ex:1712
 #, elixir-autogen, elixir-format
 msgid "This workspace has hit its monthly spending limit. It resumes next month, or an admin can raise the cap."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:452
+#: lib/pepe_web/live/scheduled_live.ex:457
 #, elixir-autogen, elixir-format
 msgid "Task updated."
 msgstr ""
@@ -1950,7 +1950,7 @@ msgstr ""
 
 #: lib/pepe_web/live/ai_fill.ex:114
 #: lib/pepe_web/live/hooks_live.ex:325
-#: lib/pepe_web/live/scheduled_live.ex:467
+#: lib/pepe_web/live/scheduled_live.ex:472
 #, elixir-autogen, elixir-format
 msgid "Add a model first."
 msgstr ""
@@ -1971,7 +1971,7 @@ msgid "Describe it and let AI fill this field"
 msgstr ""
 
 #: lib/pepe_web/live/hooks_live.ex:322
-#: lib/pepe_web/live/scheduled_live.ex:464
+#: lib/pepe_web/live/scheduled_live.ex:469
 #, elixir-autogen, elixir-format
 msgid "Describe what you want first."
 msgstr ""
@@ -1996,7 +1996,7 @@ msgstr ""
 msgid "SSN, phone"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:190
+#: lib/pepe_web/live/scheduled_live.ex:194
 #, elixir-autogen, elixir-format
 msgid "e.g. every weekday at 9:30"
 msgstr ""
@@ -2006,12 +2006,12 @@ msgstr ""
 msgid "e.g. hide Brazilian medical license numbers (CRM)"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:297
+#: lib/pepe_web/live/scheduled_live.ex:301
 #, elixir-autogen, elixir-format
 msgid "running"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:303
+#: lib/pepe_web/live/scheduled_live.ex:307
 #: lib/pepe_web/live/skill_curator_component.ex:59
 #, elixir-autogen, elixir-format
 msgid "Running..."
@@ -2032,28 +2032,28 @@ msgstr ""
 msgid "you get back"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:305
+#: lib/pepe_web/live/scheduled_live.ex:309
 #, elixir-autogen, elixir-format
 msgid "Log"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:266
+#: lib/pepe_web/live/scheduled_live.ex:270
 #, elixir-autogen, elixir-format
 msgid "No runs yet."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:263
+#: lib/pepe_web/live/scheduled_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Run log"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:321
+#: lib/pepe_web/live/scheduled_live.ex:325
 #: lib/pepe_web/live/skill_curator_component.ex:74
 #, elixir-autogen, elixir-format
 msgid "Last run"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:323
+#: lib/pepe_web/live/scheduled_live.ex:327
 #, elixir-autogen, elixir-format
 msgid "See log"
 msgstr ""
@@ -2284,7 +2284,7 @@ msgstr ""
 msgid "Admin (yours)"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:214
+#: lib/pepe_web/live/scheduled_live.ex:218
 #, elixir-autogen, elixir-format
 msgid "Agent's default"
 msgstr ""
@@ -2483,22 +2483,22 @@ msgstr ""
 msgid "Available models:"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2542
+#: lib/pepe/gateways/telegram.ex:2547
 #: lib/pepe/gateways/tui.ex:456
 #: lib/pepe_web/live/chat_live.ex:1665
 #, elixir-autogen, elixir-format
 msgid "Change to %{name} for this conversation only, or for everyone? Reply /model %{name} session or /model %{name} global."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2559
+#: lib/pepe/gateways/telegram.ex:2564
 #: lib/pepe/gateways/tui.ex:472
 #: lib/pepe_web/live/chat_live.ex:1679
 #, elixir-autogen, elixir-format
 msgid "Model set to %{name} (%{scope})."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2342
-#: lib/pepe/gateways/telegram.ex:2549
+#: lib/pepe/gateways/telegram.ex:2347
+#: lib/pepe/gateways/telegram.ex:2554
 #: lib/pepe/gateways/tui.ex:386
 #: lib/pepe/gateways/tui.ex:463
 #: lib/pepe_web/live/chat_live.ex:1647
@@ -2507,9 +2507,9 @@ msgstr ""
 msgid "Usage: /model NAME [session|global]"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2532
-#: lib/pepe/gateways/telegram.ex:2635
-#: lib/pepe/gateways/telegram.ex:2662
+#: lib/pepe/gateways/telegram.ex:2537
+#: lib/pepe/gateways/telegram.ex:2640
+#: lib/pepe/gateways/telegram.ex:2667
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change the model here."
 msgstr ""
@@ -2560,22 +2560,22 @@ msgstr ""
 msgid "Pick an agent for this widget."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2676
+#: lib/pepe/gateways/telegram.ex:2681
 #, elixir-autogen, elixir-format
 msgid "<< Back"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2682
+#: lib/pepe/gateways/telegram.ex:2687
 #, elixir-autogen, elixir-format
 msgid "Change to %{name} for this conversation only, or for everyone?"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2675
+#: lib/pepe/gateways/telegram.ex:2680
 #, elixir-autogen, elixir-format
 msgid "Everyone"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2674
+#: lib/pepe/gateways/telegram.ex:2679
 #, elixir-autogen, elixir-format
 msgid "This conversation only"
 msgstr ""
@@ -2585,32 +2585,32 @@ msgstr ""
 msgid "Manage token"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2512
+#: lib/pepe/gateways/telegram.ex:2517
 #, elixir-autogen, elixir-format
 msgid "Browse models"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2500
+#: lib/pepe/gateways/telegram.ex:2505
 #, elixir-autogen, elixir-format
 msgid "Current: %{model}"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2502
+#: lib/pepe/gateways/telegram.ex:2507
 #, elixir-autogen, elixir-format
 msgid "Tap below to browse models, or use:"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2505
+#: lib/pepe/gateways/telegram.ex:2510
 #, elixir-autogen, elixir-format
 msgid "list them all"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2504
+#: lib/pepe/gateways/telegram.ex:2509
 #, elixir-autogen, elixir-format
 msgid "switch"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2570
+#: lib/pepe/gateways/telegram.ex:2575
 #: lib/pepe/gateways/tui.ex:483
 #: lib/pepe_web/live/chat_live.ex:1689
 #: lib/pepe_web/live/seen_channels_component.ex:348
@@ -2619,7 +2619,7 @@ msgstr ""
 msgid "everyone"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2569
+#: lib/pepe/gateways/telegram.ex:2574
 #: lib/pepe/gateways/tui.ex:482
 #: lib/pepe_web/live/chat_live.ex:1688
 #, elixir-autogen, elixir-format
@@ -2772,7 +2772,7 @@ msgstr ""
 msgid "Monthly message limit"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1713
+#: lib/pepe/gateways/telegram.ex:1718
 #, elixir-autogen, elixir-format
 msgid "This workspace has hit its monthly message limit. It resumes next month, or an admin can raise the cap."
 msgstr ""
@@ -2814,27 +2814,27 @@ msgstr ""
 msgid "In a group, require an @mention or not - /mention on|off"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2266
+#: lib/pepe/gateways/telegram.ex:2271
 #, elixir-autogen, elixir-format
 msgid "Mention requirement is currently: %{status}.\nUse /mention on or /mention off."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2263
+#: lib/pepe/gateways/telegram.ex:2268
 #, elixir-autogen, elixir-format
 msgid "off (I reply without being mentioned)"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2264
+#: lib/pepe/gateways/telegram.ex:2269
 #, elixir-autogen, elixir-format
 msgid "on (I need an @mention)"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2254
+#: lib/pepe/gateways/telegram.ex:2259
 #, elixir-autogen, elixir-format
 msgid "👂 I'll reply here without being @mentioned, until /new."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2258
+#: lib/pepe/gateways/telegram.ex:2263
 #, elixir-autogen, elixir-format
 msgid "📣 @mention required again in this chat."
 msgstr ""
@@ -3044,7 +3044,7 @@ msgstr ""
 msgid "Usage: /inline TEXT"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2417
+#: lib/pepe/gateways/telegram.ex:2422
 #, elixir-autogen, elixir-format
 msgid "➕ Fed into the running turn."
 msgstr ""
@@ -3079,7 +3079,7 @@ msgstr ""
 msgid "Labeled “%{title}”."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2392
+#: lib/pepe/gateways/telegram.ex:2397
 #: lib/pepe/gateways/tui.ex:308
 #: lib/pepe_web/live/chat_live.ex:1535
 #, elixir-autogen, elixir-format
@@ -3098,7 +3098,7 @@ msgstr ""
 msgid "Show this month's spend and message count"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2406
+#: lib/pepe/gateways/telegram.ex:2411
 #: lib/pepe/gateways/tui.ex:322
 #: lib/pepe_web/live/chat_live.ex:1592
 #, elixir-autogen, elixir-format
@@ -3115,7 +3115,7 @@ msgstr ""
 msgid "Wait for the current turn to finish."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:3661
+#: lib/pepe/gateways/telegram.ex:3666
 #, elixir-autogen, elixir-format
 msgid "That command isn't available here."
 msgstr ""
@@ -3272,8 +3272,8 @@ msgstr ""
 msgid "List models available to this project"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2584
-#: lib/pepe/gateways/telegram.ex:2605
+#: lib/pepe/gateways/telegram.ex:2589
+#: lib/pepe/gateways/telegram.ex:2610
 #: lib/pepe/gateways/tui.ex:367
 #: lib/pepe_web/live/chat_live.ex:1478
 #, elixir-autogen, elixir-format
@@ -3870,7 +3870,7 @@ msgstr ""
 msgid "Any of these covers calls like this one, which flag no risk. Anything riskier will ask again."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1693
+#: lib/pepe/gateways/telegram.ex:1698
 #, elixir-autogen, elixir-format
 msgid "That file is too big for me to download here - Telegram bots can only fetch files up to 20MB this way. Could you send a smaller version, or share it another way?"
 msgstr ""
@@ -4189,7 +4189,7 @@ msgstr ""
 msgid "+ New token"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:225
+#: lib/pepe_web/live/scheduled_live.ex:229
 #, elixir-autogen, elixir-format
 msgid "A Telegram chat by id"
 msgstr ""
@@ -4412,7 +4412,7 @@ msgstr ""
 msgid "No other agent in this project to pick."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:330
+#: lib/pepe_web/live/scheduled_live.ex:334
 #, elixir-autogen, elixir-format
 msgid "No scheduled tasks in this project yet. Create one with “+ New task”."
 msgstr ""
@@ -4492,7 +4492,7 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:228
+#: lib/pepe_web/live/scheduled_live.ex:232
 #, elixir-autogen, elixir-format
 msgid "Telegram chat id"
 msgstr ""
@@ -4508,7 +4508,7 @@ msgstr ""
 msgid "The whole think-and-act loop that drives one turn."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:247
+#: lib/pepe_web/live/scheduled_live.ex:251
 #, elixir-autogen, elixir-format
 msgid "This task no longer exists. Go back to the list to pick another one."
 msgstr ""
@@ -4778,7 +4778,7 @@ msgstr ""
 msgid "Model selection"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1710
+#: lib/pepe/gateways/telegram.ex:1715
 #, elixir-autogen, elixir-format
 msgid "This workspace is out of prepaid balance. An admin needs to add funds before it can continue."
 msgstr ""
@@ -4833,7 +4833,7 @@ msgstr ""
 msgid "Not allowed."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2100
+#: lib/pepe/gateways/telegram.ex:2105
 #, elixir-autogen, elixir-format
 msgid "⌛ This request expired. Ask again and a new one with buttons to tap will show up."
 msgstr ""
@@ -4853,27 +4853,27 @@ msgstr ""
 msgid "Allow me to run the %{tool} tool: %{desc}?"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1651
+#: lib/pepe/gateways/telegram.ex:1656
 #, elixir-autogen, elixir-format
 msgid "I'm still on the previous message; send /stop to cancel it."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2795
+#: lib/pepe/gateways/telegram.ex:2800
 #, elixir-autogen, elixir-format
 msgid "Nothing is pre-approved: I'll ask before risky tools."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2418
+#: lib/pepe/gateways/telegram.ex:2423
 #, elixir-autogen, elixir-format
 msgid "Nothing is running; just send it as a normal message."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2410
+#: lib/pepe/gateways/telegram.ex:2415
 #, elixir-autogen, elixir-format
 msgid "Usage: /inline <message>, feeds it into the running turn."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:2989
+#: lib/pepe/gateways/telegram.ex:2994
 #, elixir-autogen, elixir-format
 msgid "♻️ Recovered reply (I restarted while sending this, so it might be a duplicate):\n\n"
 msgstr ""
@@ -4933,7 +4933,7 @@ msgstr ""
 msgid "Allowed for this session (this call shape only)."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1791
+#: lib/pepe/gateways/telegram.ex:1796
 #, elixir-autogen, elixir-format
 msgid "Buttons not working? Reply with text instead: allow / allow all / deny"
 msgstr ""
@@ -5028,7 +5028,7 @@ msgid_plural "Rewound %{count} turns. That was the whole conversation."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/pepe/gateways/telegram.ex:2239
+#: lib/pepe/gateways/telegram.ex:2244
 #: lib/pepe/gateways/tui.ex:293
 #: lib/pepe_web/live/chat_live.ex:1567
 #, elixir-autogen, elixir-format
@@ -5402,7 +5402,7 @@ msgid_plural "Removed %{count} files those turns created: %{files}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/pepe/gateways/telegram.ex:2395
+#: lib/pepe/gateways/telegram.ex:2400
 #: lib/pepe/gateways/tui.ex:311
 #: lib/pepe_web/live/chat_live.ex:1538
 #, elixir-autogen, elixir-format
@@ -5428,17 +5428,17 @@ msgid_plural "The saved copy of %{count} files has expired: %{files}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/pepe/gateways/telegram.ex:2299
+#: lib/pepe/gateways/telegram.ex:2304
 #, elixir-autogen, elixir-format
 msgid "Agent switching is locked on this bot."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1723
+#: lib/pepe/gateways/telegram.ex:1728
 #, elixir-autogen, elixir-format
 msgid "No agent is configured for this bot yet, so I can't answer. An operator needs to create one first - from the dashboard, or with `pepe agent add` (`pepe setup` walks through both)."
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1717
+#: lib/pepe/gateways/telegram.ex:1722
 #, elixir-autogen, elixir-format
 msgid "No model connection is set up yet, so I can't answer. An operator needs to add one first - from the dashboard, or with `pepe model add` (`pepe setup` walks through both)."
 msgstr ""
@@ -5977,7 +5977,7 @@ msgstr ""
 msgid "(overrides the board's setting)"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:172
+#: lib/pepe_web/live/scheduled_live.ex:176
 #, elixir-autogen, elixir-format
 msgid "(starts fresh each time, it does not remember past chats)"
 msgstr ""
@@ -5993,7 +5993,7 @@ msgstr ""
 msgid "+ Add a backup model..."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:194
+#: lib/pepe_web/live/scheduled_live.ex:198
 #, elixir-autogen, elixir-format
 msgid "5 fields: minute, hour, day, month, weekday. For example \"30 9 * * 1-5\" is 09:30 on weekdays."
 msgstr ""
@@ -6521,7 +6521,7 @@ msgid "Install is locked until you tick the box above."
 msgstr ""
 
 #: lib/pepe_web/live/agents_live.ex:316
-#: lib/pepe_web/live/scheduled_live.ex:255
+#: lib/pepe_web/live/scheduled_live.ex:259
 #: lib/pepe_web/live/traces_live.ex:546
 #, elixir-autogen, elixir-format
 msgid "Instructions"
@@ -6764,7 +6764,7 @@ msgstr ""
 msgid "Nothing reused from cache yet"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:222
+#: lib/pepe_web/live/scheduled_live.ex:226
 #, elixir-autogen, elixir-format
 msgid "Nowhere (just keep the history)"
 msgstr ""
@@ -7037,12 +7037,12 @@ msgstr ""
 msgid "See usage and billing (/v1/usage)"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:231
+#: lib/pepe_web/live/scheduled_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Send /whoami to the bot to get it. If left blank, the result is not sent anywhere."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:220
+#: lib/pepe_web/live/scheduled_live.ex:224
 #, elixir-autogen, elixir-format
 msgid "Send the result to"
 msgstr ""
@@ -7900,7 +7900,7 @@ msgstr ""
 msgid "answers the channels that have no agent of their own"
 msgstr ""
 
-#: lib/pepe/gateways/telegram.ex:1683
+#: lib/pepe/gateways/telegram.ex:1688
 #, elixir-autogen, elixir-format
 msgid "I'm restarting right now. Send that again in a minute."
 msgstr ""
@@ -8542,12 +8542,12 @@ msgstr ""
 msgid "A script checks, with no AI"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:318
+#: lib/pepe_web/live/scheduled_live.ex:322
 #, elixir-autogen, elixir-format
 msgid "AI call on every run, about %{count} a day"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:275
+#: lib/pepe_web/live/scheduled_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "AI woken"
 msgstr ""
@@ -8562,13 +8562,13 @@ msgstr ""
 msgid "It should keep its own record of what it already handled. A non-zero exit counts as a failed run."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:268
+#: lib/pepe_web/live/scheduled_live.ex:272
 #, elixir-autogen, elixir-format
 msgid "Last checked %{when}. Runs that found nothing are not listed here."
 msgstr ""
 
 #: lib/pepe_web/live/scheduled_live.ex:147
-#: lib/pepe_web/live/scheduled_live.ex:313
+#: lib/pepe_web/live/scheduled_live.ex:317
 #, elixir-autogen, elixir-format
 msgid "Script"
 msgstr ""
@@ -8583,7 +8583,7 @@ msgstr ""
 msgid "The script runs in the agent's workspace. If it prints nothing, nothing happens and nothing is spent."
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:167
+#: lib/pepe_web/live/scheduled_live.ex:171
 #, elixir-autogen, elixir-format
 msgid "What the AI should do with what the script printed"
 msgstr ""
@@ -8593,12 +8593,12 @@ msgstr ""
 msgid "When it prints something, let the AI decide what to do"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:315
+#: lib/pepe_web/live/scheduled_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "no AI"
 msgstr ""
 
-#: lib/pepe_web/live/scheduled_live.ex:315
+#: lib/pepe_web/live/scheduled_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "no AI until it prints something"
 msgstr ""
@@ -8617,3 +8617,13 @@ msgstr "The same agent that runs the script"
 #, elixir-autogen, elixir-format
 msgid "Who decides"
 msgstr "Who decides"
+
+#: lib/pepe_web/live/scheduled_live.ex:166
+#, elixir-autogen, elixir-format
+msgid "Optional. A script that runs after the answer, with what the check printed and the answer as JSON on stdin. Re-check and send from here."
+msgstr "Optional. A script that runs after the answer, with what the check printed and the answer as JSON on stdin. Re-check and send from here."
+
+#: lib/pepe_web/live/scheduled_live.ex:163
+#, elixir-autogen, elixir-format
+msgid "Then, once it answered"
+msgstr "Then, once it answered"

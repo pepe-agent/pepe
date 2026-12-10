@@ -7406,6 +7406,7 @@ defmodule Mix.Tasks.Pepe do
           command: :string,
           wake: :boolean,
           wake_agent: :string,
+          then: :string,
           schedule: :string,
           timezone: :string,
           model: :string,
@@ -7494,7 +7495,8 @@ defmodule Mix.Tasks.Pepe do
           [--model M] [--deliver telegram:<chat_id>|none]
           [--overlap]                                   create a task
       add --name N --command "./check.sh" --schedule "*/10 * * * *"
-          [--wake --prompt "..." [--wake-agent B]]      a task that is a script, with no AI
+          [--wake --prompt "..." [--wake-agent B] [--then "./send.sh"]]
+                                                        a task that is a script, with no AI
       run ID                                            force a task now (preview)
       enable ID | disable ID
       remove ID
@@ -7516,6 +7518,9 @@ defmodule Mix.Tasks.Pepe do
     exit is a failed run. The script keeps its own record of what it already handled.
     --wake-agent B wakes another agent instead: the script still runs as --agent (the one with a
     shell), and B, which needs none, reads what it printed and decides what to say.
+    --then "./send.sh" runs after the agent answered, as --agent, with what the check printed and the
+    agent's reply as JSON on stdin (and in the file $PEPE_CRON_INPUT): the place for the final
+    re-check and the sending, so the destination comes from the check, never from the reply.
     """)
   end
 
@@ -7546,6 +7551,7 @@ defmodule Mix.Tasks.Pepe do
         command: opts[:command],
         wake: opts[:wake] == true,
         wake_agent: if(opts[:wake] == true, do: opts[:wake_agent]),
+        then: if(opts[:wake] == true, do: opts[:then]),
         schedule: schedule,
         timezone: opts[:timezone] || Config.default_timezone(),
         model: opts[:model],
@@ -7574,6 +7580,8 @@ defmodule Mix.Tasks.Pepe do
     if c.kind == "script",
       do:
         info(dim("   script:  #{c.command}#{if c.wake, do: "  (wakes #{c.wake_agent || "the agent"} when it prints something)", else: ""}"))
+
+    if c.then, do: info(dim("   then:    #{c.then}"))
 
     if c.last_run, do: info(dim("   last:    #{learn_date(c.last_run)}"))
   end

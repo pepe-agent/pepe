@@ -150,6 +150,12 @@ defmodule Pepe.Cron do
           Config.put_cron(%{cron | last_run: System.system_time(:second), last_result: "(nothing to report)"})
           {:ok, ""}
 
+        # The follow-up step acted on the agent's answer and had nothing to print: the run is
+        # recorded (the model was paid) and there is nothing left to deliver.
+        {:handled, reply} ->
+          record(cron, source, true, reply, true)
+          {:ok, reply}
+
         {:ok, output, _messages} ->
           record(cron, source, true, output, cron.kind == "script" and cron.wake)
           deliver(cron.deliver, format(cron, output))
@@ -263,19 +269,36 @@ defmodule Pepe.Cron do
     end
   end
 
-  defp exec(command, agent) do
+  defp exec(command, agent, input \\ nil) do
     cwd = Pepe.Agent.Workspace.cwd_in_ctx(%{agent: agent})
+    {argv, env, cleanup} = prepare(command, input)
 
     task =
       Task.async(fn ->
-        Pepe.Sandbox.cmd("sh", ["-c", command], [cd: cwd, stderr_to_stdout: true], agent)
+        Pepe.Sandbox.cmd("sh", argv, [cd: cwd, env: env, stderr_to_stdout: true], agent)
       end)
 
-    case Task.yield(task, @script_timeout) || Task.shutdown(task, :brutal_kill) do
-      {:ok, {output, 0}} -> {:ok, output}
-      {:ok, {output, status}} -> {:error, {:script_exit, status, clip(output)}}
-      nil -> {:error, {:script_timeout, @script_timeout}}
+    try do
+      case Task.yield(task, @script_timeout) || Task.shutdown(task, :brutal_kill) do
+        {:ok, {output, 0}} -> {:ok, output}
+        {:ok, {output, status}} -> {:error, {:script_exit, status, clip(output)}}
+        nil -> {:error, {:script_timeout, @script_timeout}}
+      end
+    after
+      cleanup.()
     end
+  end
+
+  # Input for a command (what the check printed and what the agent answered) goes in a private
+  # temp file, handed to the command on stdin and by path in PEPE_CRON_INPUT, then removed.
+  defp prepare(command, nil), do: {["-c", command], [], fn -> :ok end}
+
+  defp prepare(command, input) do
+    path = Path.join(System.tmp_dir!(), "pepe_cron_#{System.unique_integer([:positive])}.json")
+    File.write!(path, input)
+    File.chmod!(path, 0o600)
+    quoted = "'" <> String.replace(path, "'", "'\\''") <> "'"
+    {["-c", "{\n" <> command <> "\n} < " <> quoted], [{"PEPE_CRON_INPUT", path}], fn -> File.rm(path) end}
   end
 
   defp script_result(_cron, ""), do: {:ok, "", []}
@@ -288,7 +311,28 @@ defmodule Pepe.Cron do
     prompt = "#{cron.prompt}\n\nThe check script printed:\n#{printed}"
 
     opts = [source: "cron"] ++ if(cron.model, do: [model: Config.get_model(cron.model)], else: [])
-    Pepe.Agent.oneshot(cron.wake_agent || cron.agent, prompt, opts)
+
+    case Pepe.Agent.oneshot(cron.wake_agent || cron.agent, prompt, opts) do
+      {:ok, reply, _messages} = answered -> follow_up(cron, output, reply, answered)
+      other -> other
+    end
+  end
+
+  # The step after the agent's answer: a command, run as the task's own agent, that is handed what
+  # the check printed and what the agent said. Without one, the answer is the result.
+  defp follow_up(%Cron{then: nil}, _printed, _reply, answered), do: answered
+
+  defp follow_up(%Cron{then: command} = cron, printed, reply, _answered) do
+    input = Jason.encode!(%{"printed" => printed, "reply" => reply})
+
+    with %{} = agent <- Config.get_agent(cron.agent) || {:error, {:unknown_agent, cron.agent}},
+         :ok <- guard_command(command),
+         {:ok, out} <- exec(command, agent, input) do
+      case String.trim(out) do
+        "" -> {:handled, reply}
+        text -> {:ok, text, []}
+      end
+    end
   end
 
   @doc """

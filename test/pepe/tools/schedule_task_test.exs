@@ -159,6 +159,19 @@ defmodule Pepe.Tools.ScheduleTaskTest do
       assert [%{deliver: "none"}] = Config.crons()
     end
 
+    test "then is kept with wake, refused without it, and described to the agent" do
+      args = base(%{"command" => "./due.sh", "wake" => true, "prompt" => "decide", "then" => "./send.sh"})
+      assert {:ok, _} = ScheduleTask.run(args, shell_ctx())
+      assert [%{then: "./send.sh"}] = Config.crons()
+
+      assert {:error, msg} = ScheduleTask.run(base(%{"name" => "B", "command" => "./due.sh", "then" => "./send.sh"}), shell_ctx())
+      assert msg =~ "wake"
+
+      %{"function" => %{"description" => desc}} = ScheduleTask.spec()
+      assert desc =~ "`then`"
+      assert desc =~ "PEPE_CRON_INPUT"
+    end
+
     test "wake_agent without wake is refused" do
       args = base(%{"command" => "./due.sh", "wake_agent" => "talker"})
       assert {:error, msg} = ScheduleTask.run(args, shell_ctx())

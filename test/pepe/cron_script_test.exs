@@ -95,6 +95,71 @@ defmodule Pepe.CronScriptTest do
     assert Config.get_cron("check").wake_agent == "talker"
   end
 
+  describe "then: the step after the agent answered" do
+    test "it gets what the check printed and the agent's reply, and acts on them" do
+      out = Path.join(System.tmp_dir!(), "pepe_then_#{System.unique_integer([:positive])}.txt")
+      on_exit(fn -> File.rm(out) end)
+
+      # The destination (conv-42) comes from the check, never from the reply.
+      cron =
+        script("echo conv-42; echo TRIGGER_SPEAK", %{
+          wake: true,
+          prompt: "Decide.",
+          then: "cat > #{out}"
+        })
+
+      Config.put_cron(cron)
+
+      # The step printed nothing (it sent by itself), so there is nothing left to deliver.
+      assert {:ok, "Something happened!"} = Pepe.Cron.run(cron, :scheduler)
+
+      assert %{"printed" => printed, "reply" => "Something happened!"} = out |> File.read!() |> Jason.decode!()
+      assert printed =~ "conv-42"
+      assert [%{"ok" => true, "woke" => true, "output" => "Something happened!"}] = Log.tail("check")
+    end
+
+    test "what the step prints is the result that gets delivered" do
+      cron = script("echo TRIGGER_SPEAK", %{wake: true, prompt: "Decide.", then: "echo sent to conv-42"})
+      Config.put_cron(cron)
+
+      assert {:ok, "sent to conv-42"} = Pepe.Cron.run(cron, :scheduler)
+    end
+
+    test "the input is also a file named by PEPE_CRON_INPUT, and it is removed afterwards" do
+      cron = script("echo TRIGGER_SPEAK", %{wake: true, prompt: "Decide.", then: "echo $PEPE_CRON_INPUT"})
+      Config.put_cron(cron)
+
+      assert {:ok, path} = Pepe.Cron.run(cron, :scheduler)
+      assert path =~ "pepe_cron_"
+      refute File.exists?(path)
+    end
+
+    test "a failing step is a failed run" do
+      cron = script("echo TRIGGER_SPEAK", %{wake: true, prompt: "Decide.", then: "echo no >&2; exit 4"})
+      Config.put_cron(cron)
+
+      assert {:error, {:script_exit, 4, _}} = Pepe.Cron.run(cron, :scheduler)
+      assert [%{"ok" => false}] = Log.tail("check")
+    end
+
+    test "it never runs when the check printed nothing, so the agent is never woken either" do
+      marker = Path.join(System.tmp_dir!(), "pepe_then_ran_#{System.unique_integer([:positive])}")
+      on_exit(fn -> File.rm(marker) end)
+      cron = script("true", %{wake: true, prompt: "Decide.", then: "touch #{marker}"})
+      Config.put_cron(cron)
+
+      assert {:ok, ""} = Pepe.Cron.run(cron, :scheduler)
+      refute File.exists?(marker)
+    end
+
+    test "the same refusals as any shell apply to it" do
+      cron = script("echo TRIGGER_SPEAK", %{wake: true, prompt: "Decide.", then: "rm -rf /"})
+      Config.put_cron(cron)
+
+      assert {:error, {:refused, _}} = Pepe.Cron.run(cron, :scheduler)
+    end
+  end
+
   test "a failing script is a failed run, with its output kept, and nothing is delivered" do
     cron = script("echo broke; exit 3")
     Config.put_cron(cron)

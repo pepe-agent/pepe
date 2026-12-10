@@ -44,6 +44,12 @@ defmodule Pepe.Config.Cron do
             # script. The script needs a shell, the one deciding what to say may need none
             # (a customer-facing agent), so they can be two different agents. nil = `agent`.
             wake_agent: nil,
+            # Only with `wake`: a second shell command that runs AFTER the woken agent answered,
+            # as the task's own agent (the one with the shell). It gets the check script's output
+            # and the agent's reply as JSON on stdin and in the file named by PEPE_CRON_INPUT, so
+            # the code that finally acts (re-check, send, never send twice) is code, not the
+            # model: the destination comes from what the script selected, not from the reply.
+            then: nil,
             # standard cron expression, e.g. "0 8 * * *"
             schedule: nil,
             timezone: "Etc/UTC",
@@ -78,6 +84,7 @@ defmodule Pepe.Config.Cron do
       command: map["command"],
       wake: Map.get(map, "wake", false),
       wake_agent: map["wake_agent"],
+      then: map["then"],
       schedule: map["schedule"],
       timezone: map["timezone"] || "Etc/UTC",
       model: map["model"],

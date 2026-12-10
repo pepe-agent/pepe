@@ -203,6 +203,13 @@ O script corre na área de trabalho do agente, pelo mesmo isolamento da ferramen
 - **Imprime algo, sem `--wake`:** a saída é entregue tal como veio.
 - **Imprime algo, com `--wake`:** o agente corre com o teu texto mais o que o script imprimiu, e só então o modelo é pago. O que o script imprimiu chega ao agente como dado citado, nunca como instrução.
 - **Outro agente decide, com `--wake-agent NOME`:** o script continua a correr como o agente de `--agent` (o que tem terminal), mas quem é acordado e escreve a resposta é o `NOME`. Ele não precisa de terminal nem de credenciais próprias, e é assim que um agente de atendimento responde a partir de uma verificação que só um agente de operação pode correr. Pela conversa, o agente só pode indicar um que já tenha permissão para contactar.
+- **Um último passo teu, com `--then "./enviar.sh"`:** um segundo script que corre depois de o agente acordado ter respondido, como o próprio agente da tarefa. Recebe o que o primeiro script imprimiu e a resposta do agente em JSON na entrada padrão (o mesmo JSON fica no ficheiro indicado por `$PEPE_CRON_INPUT`, apagado depois). É um comando fixo, escrito quando a tarefa é criada: a resposta é dado, nunca parte do comando. É aqui que fica o trabalho final, para que a decisão de um modelo nunca aja sozinha. Escreve-o de modo a que:
+  - o destino venha do que o primeiro script selecionou, nunca da resposta;
+  - a resposta seja exatamente uma das que esperas (enviar ou não enviar), e qualquer outra, ou qualquer ambiguidade, não envie nada;
+  - a conversa seja lida de novo mesmo antes do envio, e nada seja enviado se mudou, se uma pessoa assumiu ou se já foi respondida;
+  - registe "tentado" antes de enviar, para que um envio de resultado incerto nunca seja repetido. O Pepe nunca repete uma execução por si.
+
+  Se não imprimir nada, a execução fica registada como tratada; o que imprimir é entregue como qualquer outra saída. Se a verificação não imprimiu nada, nem o agente nem este passo correm.
 
 Um só script trata de todas as conversas ou itens, por isso não precisas de uma tarefa por pessoa. O script guarda o seu próprio registo do que já tratou, e é isso que impede uma nova execução de repetir o trabalho. Uma saída diferente de zero é uma execução falhada e aparece no histórico, e um script que passe dos dois minutos é interrompido. Uma tarefa nunca corre por cima de si mesma.
 
