@@ -1042,9 +1042,13 @@ defmodule Pepe.Agent.Session do
     {:noreply, %{state | running: running, pending_resume: text}}
   end
 
-  # Reply to every caller whose message was folded into the turn that just finished
-  # (see `midrun_fold`) with the same result the primary caller got.
-  defp reply_folded(froms, reply), do: Enum.each(froms, &GenServer.reply(&1, reply))
+  # Unblock every caller whose message was folded into the turn that just finished (see
+  # `midrun_fold`). The turn has ONE answer and the caller that started it already got it, so
+  # a folded caller is told `{:error, :folded}`: "your message was heard, the answer is the
+  # other one". Handing each of them a copy of the same text made a channel send the same
+  # reply once per message the person had typed while the agent was busy.
+  defp reply_folded(froms, {:error, :stopped} = stopped), do: Enum.each(froms, &GenServer.reply(&1, stopped))
+  defp reply_folded(froms, _answer), do: Enum.each(froms, &GenServer.reply(&1, {:error, :folded}))
 
   # True on a session's first-ever turn: an empty history or just the base system prompt.
   defp first_turn?(messages), do: Enum.count_until(messages, 2) <= 1

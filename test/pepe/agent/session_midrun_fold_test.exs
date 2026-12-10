@@ -152,8 +152,10 @@ defmodule Pepe.Agent.SessionMidRunFoldTest do
     run2 = Task.async(fn -> Session.chat(key, "wait, make it 3pm") end)
     assert_receive {:hit, :classify}, 2_000
 
+    # The turn has one answer, and the message that started it gets it. The folded one is
+    # told it joined that turn, instead of receiving a second copy of the same text.
     assert {:ok, "final answer"} = Task.await(run1, 5_000)
-    assert {:ok, "final answer"} = Task.await(run2, 5_000)
+    assert {:error, :folded} = Task.await(run2, 5_000)
 
     # ONE turn ran (one bash round trip), and the steered-in text sits as a user
     # message between the tool result and the final answer, inside that same turn.
@@ -178,7 +180,7 @@ defmodule Pepe.Agent.SessionMidRunFoldTest do
     assert_receive {:hit, :classify}, 2_000
 
     assert {:ok, "final answer"} = Task.await(run1, 5_000)
-    assert {:ok, "final answer"} = Task.await(run2, 5_000)
+    assert {:error, :folded} = Task.await(run2, 5_000)
 
     assert tool_message_count(key) == 1
     folded = "<system-reminder>\nCurrent sender: Jhonathas\n</system-reminder>\nwait, make it 3pm"
@@ -300,7 +302,7 @@ defmodule Pepe.Agent.SessionMidRunFoldTest do
     run3 = Task.async(fn -> Session.chat(key, "also unrelated") end)
 
     assert {:ok, "final answer"} = Task.await(run1, 5_000)
-    assert {:ok, "final answer"} = Task.await(run2, 5_000)
+    assert {:error, :folded} = Task.await(run2, 5_000)
     # run3 queued directly (never classified) and ran as its own turn.
     assert_receive {:hit, :main}, 5_000
     assert_receive {:hit, :main}, 5_000
