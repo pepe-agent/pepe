@@ -182,6 +182,30 @@ pepe cron logs morning-brief
 El campo `source` de cada línea puede ser `scheduler` (lo disparó el temporizador),
 `manual` (lo forzaste tú desde la CLI o el panel) o `agent` (lo forzó un chat).
 
+### Un script en lugar de la IA
+
+Una tarea que llama al modelo en cada ejecución cuesta dinero en cada ejecución, también en las veces en que no había nada que hacer. Una comprobación cada 10 minutos son unas 144 llamadas al día, pase algo o no. Para "mirar a menudo y actuar solo cuando importa", haz que la tarea sea un **script**:
+
+```bash
+pepe cron add \
+  --name "followups" \
+  --command "./revisa-followups.sh" \
+  --wake --prompt "Decide si cada conversación impresa abajo todavía merece un seguimiento y, si es así, envíalo." \
+  --schedule "*/10 * * * *"
+```
+
+El script se ejecuta en el espacio de trabajo del agente, con el mismo aislamiento que su herramienta de terminal, y **no llama a ningún modelo**. Lo que imprime decide el resto:
+
+- **No imprime nada:** no pasa nada. Ningún mensaje, ninguna llamada al modelo, ninguna línea en el historial (solo la hora de la última comprobación).
+- **Imprime algo, sin `--wake`:** esa salida se entrega tal cual.
+- **Imprime algo, con `--wake`:** el agente se ejecuta con tu texto más lo que imprimió el script, y solo entonces se paga el modelo. Lo que imprimió el script llega al agente como dato citado, nunca como instrucción.
+
+Un solo script cubre todas las conversaciones o elementos, así que no hace falta una tarea por persona. El script lleva su propio registro de lo que ya trató, y eso es lo que evita que una nueva ejecución repita el trabajo. Una salida distinta de cero es una ejecución fallida y aparece en el historial, y un script que pasa de dos minutos se detiene. Una tarea nunca se ejecuta encima de sí misma.
+
+En el panel, elige **Un script comprueba, sin IA** en el formulario de creación. La tarjeta de la tarea dice "sin IA", y el historial marca con **IA activada** las ejecuciones que llamaron al agente. Las tareas que llaman al modelo en cada ejecución con un horario que se dispara más de una vez por hora muestran el coste en la tarjeta (aproximadamente cuántas llamadas al día).
+
+<div class="note">Programar un script desde el chat exige que el agente ya tenga la herramienta de terminal, así que una tarea no le da a un agente un terminal que no tenía. Y cuando un agente intenta crear una tarea que llama al modelo en cada ejecución con un horario que se dispara más de una vez por hora, la herramienta lo rechaza y le dice la cifra, salvo que hayas aceptado ese coste.</div>
+
 ### Desde el chat
 
 Si tiene la herramienta `schedule_task` en su conjunto de herramientas, un agente puede

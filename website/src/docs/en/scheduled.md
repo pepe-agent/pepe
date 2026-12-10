@@ -121,6 +121,30 @@ pepe cron logs morning-brief
 
 The `source` on each line is one of `scheduler` (the timer fired it), `manual` (you forced it from the CLI or the dashboard), or `agent` (a chat forced it).
 
+### A script instead of the AI
+
+A task that calls the model on every run costs money on every run, including the runs where there was nothing to do. A check that fires every 10 minutes is about 144 model calls a day, whether or not anything happened. For "look often, act only when it matters", make the task a **script**:
+
+```bash
+pepe cron add \
+  --name "followups" \
+  --command "./check-followups.sh" \
+  --wake --prompt "Decide whether each conversation printed below still deserves a follow-up, and send it if so." \
+  --schedule "*/10 * * * *"
+```
+
+The script runs in the agent's workspace, through the same sandbox as its shell tool, and calls **no model**. What it prints decides the rest:
+
+- **Prints nothing:** nothing happens. No message, no model call, no line in the history (only the time of the last check).
+- **Prints something, no `--wake`:** that output is delivered as it is.
+- **Prints something, with `--wake`:** the agent runs on your prompt plus what the script printed, and only then is the model paid for. What the script printed reaches the agent as quoted data, never as instructions.
+
+One script covers every conversation or item, so you do not need one task per person. The script keeps its own record of what it already handled, which is what stops a repeat run from repeating the work. A non-zero exit is a failed run and shows in the history, and a script that runs longer than two minutes is stopped. A task never runs on top of itself.
+
+In the dashboard, choose **A script checks, with no AI** in the create form. The task's card says "no AI", and the run history marks the runs that woke the agent with **AI woken**. Tasks that call the model on every run of a schedule firing more than hourly show their cost on the card (about how many calls a day).
+
+<div class="note">Scheduling a script from chat needs the agent to already have the shell tool, so a task cannot give an agent a shell it did not have. And when an agent tries to create a task that calls the model on every run of a schedule firing more than hourly, the tool refuses and tells it the number, unless you have agreed to that cost.</div>
+
 ### Do it by chat
 
 An agent can create and manage its own scheduled tasks during a conversation, in the CLI chat or any connected channel, if it has the `schedule_task` tool in its toolset. Ask in plain language:

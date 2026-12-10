@@ -97,4 +97,62 @@ defmodule Pepe.Tools.ScheduleTaskTest do
     assert {:ok, _} = ScheduleTask.run(%{"action" => "remove", "id" => id}, ctx())
     assert Config.crons() == []
   end
+
+  describe "scripts and the cost of the AI" do
+    defp base(extra) do
+      Map.merge(%{"action" => "create", "name" => "Follow-ups", "schedule" => "*/10 * * * *"}, extra)
+    end
+
+    defp shell_ctx, do: %{agent: %Agent{name: "zak", tools: ["bash"]}, session_key: nil}
+
+    test "a prompt task that calls the AI every few minutes is refused, with the number" do
+      assert {:error, msg} = ScheduleTask.run(base(%{"prompt" => "check"}), ctx())
+      assert msg =~ "times a day"
+      assert msg =~ "wake"
+      assert Config.crons() == []
+    end
+
+    test "it goes through once the person has agreed to the cost" do
+      assert {:ok, out} = ScheduleTask.run(base(%{"prompt" => "check", "confirm_cost" => true}), ctx())
+      assert out =~ "an AI call on every run"
+      assert [%{kind: "prompt"}] = Config.crons()
+    end
+
+    test "an hourly or slower task never asks" do
+      assert {:ok, _} = ScheduleTask.run(base(%{"prompt" => "check", "schedule" => "0 * * * *"}), ctx())
+    end
+
+    test "a script needs no confirmation, spends nothing, and needs no prompt unless it wakes the agent" do
+      assert {:ok, out} =
+               ScheduleTask.run(base(%{"command" => "./due.sh"}), shell_ctx())
+
+      assert out =~ "no AI"
+      assert [%{kind: "script", command: "./due.sh", wake: false}] = Config.crons()
+    end
+
+    test "a script that wakes the agent has to say what to do with what it printed" do
+      assert {:error, msg} = ScheduleTask.run(base(%{"command" => "./due.sh", "wake" => true}), shell_ctx())
+      assert msg =~ "prompt"
+
+      assert {:ok, out} =
+               ScheduleTask.run(
+                 base(%{"command" => "./due.sh", "wake" => true, "prompt" => "Decide."}),
+                 shell_ctx()
+               )
+
+      assert out =~ "no AI until the script prints something"
+      assert [%{wake: true, prompt: "Decide."}] = Config.crons()
+    end
+
+    test "an agent without a shell tool cannot get one by scheduling a script" do
+      assert {:error, msg} = ScheduleTask.run(base(%{"command" => "./due.sh"}), ctx())
+      assert msg =~ "no shell tool"
+      assert Config.crons() == []
+    end
+
+    test "the same refusals as the shell tool apply at creation" do
+      assert {:error, msg} = ScheduleTask.run(base(%{"command" => "rm -rf /"}), shell_ctx())
+      assert msg =~ "refused"
+    end
+  end
 end

@@ -125,7 +125,7 @@ defmodule Mix.Tasks.Pepe do
       mix pepe tools                           # list built-in tools
       mix pepe timelearn [AGENT]               # what the agent has learned, on a timeline
       mix pepe learn consolidate|auto [AGENT]    # tidy memory now, or schedule nightly consolidation
-      mix pepe cron list|add|run|logs ...        # scheduled tasks (recurring agent jobs)
+      mix pepe cron list|add|run|logs ...        # scheduled tasks (recurring agent jobs, or scripts with no AI: add --command)
       mix pepe board list|add|card ...           # durable task cards, with dependencies
       mix pepe usage [--project CO] ...          # token usage & cost by cycle (billing)
       mix pepe usage export --project CO ...     # generate a client invoice (md/csv)
@@ -7403,6 +7403,8 @@ defmodule Mix.Tasks.Pepe do
           name: :string,
           agent: :string,
           prompt: :string,
+          command: :string,
+          wake: :boolean,
           schedule: :string,
           timezone: :string,
           model: :string,
@@ -7411,8 +7413,11 @@ defmodule Mix.Tasks.Pepe do
         ]
       )
 
+    # A script needs no prompt unless it wakes the agent; anything else is the agent's job.
+    needs_prompt? = is_nil(opts[:command]) or opts[:wake] == true
+
     with {:ok, name} <- require_opt(opts, :name),
-         {:ok, prompt} <- require_opt(opts, :prompt),
+         {:ok, prompt} <- if(needs_prompt?, do: require_opt(opts, :prompt), else: {:ok, opts[:prompt]}),
          {:ok, schedule} <- require_opt(opts, :schedule),
          {:ok, _} <- Pepe.Cron.parse(schedule) do
       agent = opts[:agent] || Config.default_agent_name()
@@ -7425,6 +7430,9 @@ defmodule Mix.Tasks.Pepe do
           name: name,
           agent: agent,
           prompt: prompt,
+          kind: if(opts[:command], do: "script", else: "prompt"),
+          command: opts[:command],
+          wake: opts[:wake] == true,
           schedule: schedule,
           timezone: opts[:timezone] || Config.default_timezone(),
           model: opts[:model],
@@ -7436,6 +7444,7 @@ defmodule Mix.Tasks.Pepe do
         Config.put_cron(cron)
         ok("scheduled task #{green(cron.id)} created")
         print_cron(cron)
+        warn_frequent_ai(cron)
       end
     else
       {:error, :missing, key} -> error("cron add needs --#{key}")
@@ -7506,6 +7515,8 @@ defmodule Mix.Tasks.Pepe do
           [--agent A] [--timezone America/Sao_Paulo]
           [--model M] [--deliver telegram:<chat_id>|none]
           [--overlap]                                   create a task
+      add --name N --command "./check.sh" --schedule "*/10 * * * *"
+          [--wake --prompt "..."]                       a task that is a script, with no AI
       run ID                                            force a task now (preview)
       enable ID | disable ID
       remove ID
@@ -7519,6 +7530,12 @@ defmodule Mix.Tasks.Pepe do
     than its own schedule allows. It is skipped rather than piled up because a task here
     is an agent turn: it costs a model call, it has side effects, and every run of it
     shares one agent workspace. `--overlap` runs it anyway, where that is what you want.
+
+    A task with --command runs that script in the agent's workspace (like its shell tool) and
+    calls no model. If the script prints nothing, nothing happens and nothing is spent. If it
+    prints something, that is delivered as it is, or, with --wake, handed to the agent together
+    with --prompt, so the model is paid for only when there is something to judge. A non-zero
+    exit is a failed run. The script keeps its own record of what it already handled.
     """)
   end
 
@@ -7543,7 +7560,23 @@ defmodule Mix.Tasks.Pepe do
     if next, do: info(dim("   next:    #{Calendar.strftime(next, "%Y-%m-%d %H:%M %Z")}"))
     info(dim("   agent:   #{c.agent}#{if c.model, do: ", model #{c.model}", else: ""}"))
     info(dim("   deliver: #{c.deliver}"))
+
+    if c.kind == "script",
+      do: info(dim("   script:  #{c.command}#{if c.wake, do: "  (wakes the agent when it prints something)", else: ""}"))
+
     if c.last_run, do: info(dim("   last:    #{learn_date(c.last_run)}"))
+  end
+
+  # Not a refusal here (the operator typed it), but the number is worth seeing once.
+  defp warn_frequent_ai(%Pepe.Config.Cron{} = cron) do
+    if Pepe.Cron.frequent_ai?(cron) do
+      info(
+        yellow(
+          "   heads up: this calls the AI on every run, about #{Pepe.Cron.runs_per_day(cron.schedule)} times a day. " <>
+            "If a cheap check can tell when it is needed, use --command (a script that prints nothing when there is nothing to do) and --wake."
+        )
+      )
+    end
   end
 
   defp require_opt(opts, key) do
