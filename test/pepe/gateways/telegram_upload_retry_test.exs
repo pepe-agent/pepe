@@ -34,31 +34,63 @@ defmodule Pepe.Gateways.TelegramUploadRetryTest do
     %{png: file}
   end
 
-  # Closes the first `drops` connections at once, then answers every request with a 200.
+  # Closes the first `drops` *uploads* without an answer, and answers everything else with a 200.
+  #
+  # It accepts connections for as long as the test runs, and tells an upload from anything else
+  # by the request line. The app is really running here, so its own Telegram traffic (polling
+  # for updates, registering commands) can reach this address too; a server that took exactly two
+  # connections and stopped would hand one of those the slot meant for the upload, and the upload
+  # would then wait on a socket nobody accepts until the test timed out.
   defp serve(drops) do
     {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true, ip: {127, 0, 0, 1}])
     {:ok, port} = :inet.port(listen)
     test = self()
+    left = :atomics.new(1, [])
+    :atomics.put(left, 1, drops)
 
-    pid = spawn_link(fn -> accept_loop(listen, drops, test) end)
+    pid = spawn_link(fn -> accept_loop(listen, left, test) end)
 
     Application.put_env(:pepe, :telegram_api_base, "http://127.0.0.1:#{port}")
     on_exit(fn -> Process.unlink(pid) && Process.exit(pid, :kill) end)
   end
 
-  defp accept_loop(listen, drops, test) do
-    Enum.each(1..(drops + 1), fn n ->
-      {:ok, sock} = :gen_tcp.accept(listen)
-      if n <= drops, do: drop(sock, n, test), else: answer(sock, test)
-    end)
+  defp accept_loop(listen, left, test) do
+    case :gen_tcp.accept(listen) do
+      {:ok, sock} ->
+        handler = spawn(fn -> receive_socket(sock, left, test) end)
+        :ok = :gen_tcp.controlling_process(sock, handler)
+        send(handler, :go)
+        accept_loop(listen, left, test)
+
+      {:error, _} ->
+        :ok
+    end
   end
 
-  defp drop(sock, n, test) do
-    :gen_tcp.close(sock)
-    send(test, {:dropped, n})
+  defp receive_socket(sock, left, test) do
+    receive do
+      :go -> handle(sock, left, test)
+    end
   end
 
-  defp answer(sock, test) do
+  defp handle(sock, left, test) do
+    head =
+      case :gen_tcp.recv(sock, 0, 2_000) do
+        {:ok, data} -> data
+        {:error, _} -> ""
+      end
+
+    upload? = String.contains?(head, "/send")
+
+    if upload? and :atomics.sub_get(left, 1, 1) >= 0 do
+      :gen_tcp.close(sock)
+      send(test, {:dropped, 1})
+    else
+      answer(sock, test, upload?)
+    end
+  end
+
+  defp answer(sock, test, upload?) do
     drain(sock)
     body = ~s({"ok":true,"result":{"message_id":1}})
 
@@ -68,7 +100,7 @@ defmodule Pepe.Gateways.TelegramUploadRetryTest do
     ])
 
     :gen_tcp.close(sock)
-    send(test, :answered)
+    if upload?, do: send(test, :answered)
   end
 
   # Reads until the multipart body is complete enough for the client to stop sending.
