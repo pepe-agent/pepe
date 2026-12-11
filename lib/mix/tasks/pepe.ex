@@ -142,6 +142,7 @@ defmodule Mix.Tasks.Pepe do
       mix pepe migrate SOURCE [--dry-run]         # import models/agents from another runtime
       mix pepe eval [SUITE]                     # run an agent eval suite
       mix pepe mcp add|list|tools|login|remove ... # external tool servers (MCP: local or remote)
+      mix pepe http add|list|remove ...         # fixed HTTP tools: an agent calls one address without seeing it or its token
       mix pepe db add|list|remove ...           # external Postgres connections for db_query (see Database)
       mix pepe slot list|set|clear ...          # which plugin (if any) owns an exclusive extension point
       mix pepe policy list|scope ...            # which agents/projects a Pepe.Permissions.Policy applies to
@@ -293,6 +294,7 @@ defmodule Mix.Tasks.Pepe do
   def dispatch(["mcp", "logout" | rest]), do: with_app([], fn -> mcp_cmd(["logout" | rest]) end)
   def dispatch(["mcp" | rest]), do: with_config(fn -> mcp_cmd(rest) end)
   # add/list/remove only ever touch config - no live connection needed to configure one.
+  def dispatch(["http" | rest]), do: with_config(fn -> http_cmd(rest) end)
   def dispatch(["db" | rest]), do: with_config(fn -> db_cmd(rest) end)
   # list/set/clear only ever touch config - a slot's occupant is resolved lazily, per call.
   def dispatch(["slot" | rest]), do: with_config(fn -> slot_cmd(rest) end)
@@ -7886,6 +7888,107 @@ defmodule Mix.Tasks.Pepe do
       info(dim("   recent activity:"))
       Enum.each(recent, fn e -> info(dim("     - #{e["event"]}")) end)
     end
+  end
+
+  ###
+  ### http (fixed HTTP tools)
+  ###
+
+  defp http_cmd(["list" | _]) do
+    case Config.http_tools() do
+      m when map_size(m) == 0 ->
+        info(dim("no HTTP tools. add one: mix pepe http add NAME --url https://... --description \"...\""))
+
+      tools ->
+        info(bold("✦ HTTP tools"))
+        tools |> Enum.sort() |> Enum.each(&print_http_tool/1)
+    end
+  end
+
+  defp http_cmd(["add", name | rest]) do
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [
+          url: :string,
+          method: :string,
+          description: :string,
+          header: :keep,
+          param: :keep,
+          untrusted: :boolean,
+          timeout: :integer
+        ]
+      )
+
+    definition =
+      %{
+        "url" => opts[:url],
+        "method" => String.upcase(opts[:method] || "POST"),
+        "description" => opts[:description],
+        "headers" => parse_headers(opts),
+        "params" => parse_http_params(opts)
+      }
+      |> maybe_put("untrusted", opts[:untrusted])
+      |> maybe_put("timeout_ms", opts[:timeout])
+
+    case Pepe.HttpTools.validate(name, definition) do
+      :ok ->
+        Config.put_http_tool(name, definition)
+        ok("HTTP tool #{green(name)} saved")
+        info(dim("grant it: mix pepe agent ... add http__#{name} to the agent's --tools (and auto_approve if it runs unattended)"))
+
+      {:error, reason} ->
+        error("http add: #{reason}")
+    end
+  end
+
+  defp http_cmd(["remove", name | _]) do
+    case Config.http_tools()[name] do
+      nil ->
+        error("unknown HTTP tool: #{name}")
+
+      _ ->
+        Config.delete_http_tool(name)
+        ok("#{green(name)} removed")
+    end
+  end
+
+  defp http_cmd(_) do
+    info("""
+    mix pepe http - fixed HTTP tools
+
+      add NAME --url https://host/hook --description "what it does" \\
+          [--method POST] [--header "Authorization: Bearer ${TOKEN}"] \\
+          [--param "email:string:required:Registered e-mail"] [--untrusted] [--timeout MS]
+      list
+      remove NAME
+
+    An agent calls one address that you wrote, and sees only the description and the
+    parameters you declare: never the address, never the token. Put tokens as ${ENV_VAR}
+    refs. A --param is NAME:TYPE[:required][:DESCRIPTION] with TYPE one of string, integer,
+    number, boolean; repeat it for each one. Grant an agent the tool by adding http__NAME to
+    its tools (http__* for all), and to its auto_approve when it must run unattended.
+    GET sends the parameters in the query string, the other methods as a JSON body.
+    """)
+  end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  # --param "email:string:required:Registered e-mail", repeatable (see Pepe.HttpTools.parse_param/1).
+  defp parse_http_params(opts) do
+    opts
+    |> Keyword.get_values(:param)
+    |> Enum.flat_map(&List.wrap(Pepe.HttpTools.parse_param(&1)))
+    |> Enum.into(%{})
+  end
+
+  defp print_http_tool({name, cfg}) do
+    info("\n#{bold("http__" <> name)}")
+    info(dim("   #{cfg["method"] || "POST"} #{cfg["url"]}"))
+    info(dim("   #{cfg["description"]}"))
+    params = cfg["params"] || %{}
+    if map_size(params) > 0, do: info(dim("   params: #{params |> Map.keys() |> Enum.sort() |> Enum.join(", ")}"))
+    if map_size(cfg["headers"] || %{}) > 0, do: info(dim("   headers: #{cfg["headers"] |> Map.keys() |> Enum.join(", ")}"))
   end
 
   ###

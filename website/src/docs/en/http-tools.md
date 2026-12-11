@@ -1,0 +1,73 @@
+---
+title: HTTP calls
+description: Let an agent call one address you chose, such as a webhook, without it ever seeing the address or the key.
+---
+
+Sometimes an agent has to trigger something that lives behind a key you do not want it to hold:
+a webhook in your automation tool, an internal API, a form endpoint. Giving it a shell or the
+key itself is the wrong answer, especially for an agent that talks to the public.
+
+An **HTTP call** is the right-sized one. You write the address, the method and the key once.
+The agent sees a tool with a name, a description and the few fields you allow, and nothing
+else. It cannot change the address, cannot add a field you did not declare, and never reads
+the key.
+
+## Create one
+
+From the terminal:
+
+```bash
+mix pepe http add send_pin \
+  --url https://automation.example.com/webhook/send-pin \
+  --description "Send a one-time code to the e-mail registered on an account." \
+  --header "Authorization: Bearer ${AUTOMATION_TOKEN}" \
+  --param "email:string:required:Registered e-mail"
+```
+
+Or open **HTTP calls** in the dashboard, or ask an agent that has `manage_http` to set it up in
+a conversation. The three do the same thing and check the same rules.
+
+- `--method` is `POST` by default. With `GET` the fields go in the query string, with the other
+  methods they go in a JSON body.
+- A `--param` is `name:type[:required][:description]`. Types are `string`, `integer`, `number`
+  and `boolean`. Repeat the option for each field.
+- Write the key as `${ENV_VAR}` so it stays out of `config.json`. A key pasted in plain is saved
+  and flagged, like it is for an MCP server.
+- `--timeout MS` changes the wait (15 seconds by default, 60 at most).
+
+## Give it to an agent
+
+An agent reaches a call as `http__<name>`: `http__send_pin` is one call, `http__*` is all of
+them. Add it to the agent's tools. Every call goes through the permission gate, so an agent that
+has to run on its own, with nobody there to approve, also lists it in `auto_approve`.
+
+```bash
+mix pepe agent ... # add http__send_pin to its tools and to auto_approve
+```
+
+## What keeps it safe
+
+- The address and the key live in the configuration and never reach the model.
+- Only the fields you declared are accepted, with the type you declared. An extra field, a
+  missing required one or the wrong type is refused before anything is sent.
+- Redirects are not followed, so a server cannot send the call somewhere else.
+- The address is trusted because you wrote it, so it can be an internal one.
+- What comes back is marked as outside text. If the answer can carry what strangers wrote (a
+  customer's message, a ticket), turn on `untrusted`: the agent then asks before using its other
+  pre-approved tools.
+- An answer longer than 20,000 characters is cut. A status other than 2xx is returned as it is,
+  because "wrong code" often arrives as a 4xx and the agent has to read it.
+
+## Example: check who is asking before answering
+
+A support agent should tell a customer how their ads are doing, but only to the owner of the
+account. The check belongs in your automation, not in the agent's good judgment:
+
+1. `http__send_pin(email)`: the automation looks the account up and e-mails a code to the
+   address on file. It answers the same way whether the account exists or not.
+2. The customer reads the code and tells the agent.
+3. `http__account_status(email, code)`: the automation checks the code, and only then returns the
+   few fields the agent may share.
+
+Make the last step check the code itself. If the lookup answered without it, an agent that was
+talked into calling it directly would get the data anyway.

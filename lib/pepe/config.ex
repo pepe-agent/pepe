@@ -3570,6 +3570,29 @@ defmodule Pepe.Config do
   end
 
   ###
+  ### http_tools (fixed HTTP calls an agent can use without seeing the address or token)
+  ###
+
+  @doc "Configured fixed HTTP tools as `%{name => %{url, method, headers, params, description}}`."
+  def http_tools, do: load() |> Map.get("http_tools", %{})
+
+  @doc "Create or replace a fixed HTTP tool definition."
+  def put_http_tool(name, map) when is_binary(name) and is_map(map) do
+    update(fn config ->
+      config
+      |> update_in(["http_tools"], fn m -> Map.put(m || %{}, name, map) end)
+    end)
+  end
+
+  @doc "Delete a fixed HTTP tool definition."
+  def delete_http_tool(name) do
+    update(fn config ->
+      config
+      |> update_in(["http_tools"], &Map.delete(&1 || %{}, name))
+    end)
+  end
+
+  ###
   ### db_connections (the `db_query` tool's Postgres connections)
   ###
 

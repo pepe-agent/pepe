@@ -133,6 +133,7 @@ defmodule PepeWeb.Router do
       live "/traces", TracesLive
       live "/mcp", ToolServersLive
       live "/databases", DbConnectionsLive
+      live "/http", HttpToolsLive
       live "/skills", SkillsLive
       live "/plugins", PluginsLive
       live "/hooks", HooksLive

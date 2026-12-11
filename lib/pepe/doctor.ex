@@ -130,6 +130,11 @@ defmodule Pepe.Doctor do
     end)
   end
 
+  # A tool name the doctor should not flag: a built-in or plugin one, or one that is resolved
+  # from config at call time (an MCP server's tool, a fixed HTTP call).
+  defp known_tool?(name, known),
+    do: MapSet.member?(known, name) or Pepe.MCP.mcp_tool?(name) or Pepe.HttpTools.http_tool?(name)
+
   # Agents: model exists, tools known (builtin/plugin/mcp).
   defp agent_checks do
     known = MapSet.new(Pepe.Tools.names())
@@ -149,7 +154,7 @@ defmodule Pepe.Doctor do
 
       unknown =
         agent.tools
-        |> Enum.reject(&(MapSet.member?(known, &1) or Pepe.MCP.mcp_tool?(&1)))
+        |> Enum.reject(&known_tool?(&1, known))
 
       tools_check =
         case unknown do

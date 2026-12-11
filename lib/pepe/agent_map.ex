@@ -36,7 +36,7 @@ defmodule Pepe.AgentMap do
     terminal: ~w(bash run_script run_code),
     database: ~w(db_query manage_db),
     settings:
-      ~w(manage_pepe manage_agent manage_channel manage_token manage_mcp manage_plugin config_set manage_skill skill_manage telegram_access),
+      ~w(manage_pepe manage_agent manage_channel manage_token manage_mcp manage_http manage_plugin config_set manage_skill skill_manage telegram_access),
     files: ~w(write_file edit_file move_file)
   ]
 
@@ -159,7 +159,7 @@ defmodule Pepe.AgentMap do
   end
 
   defp external?(name) do
-    Pepe.MCP.mcp_tool?(name) or
+    Pepe.MCP.mcp_tool?(name) or Pepe.HttpTools.http_tool?(name) or
       case is_binary(name) && Pepe.Tools.get(name) do
         mod when is_atom(mod) and mod not in [nil, false] -> not String.starts_with?(inspect(mod), "Pepe.Tools.")
         _ -> false

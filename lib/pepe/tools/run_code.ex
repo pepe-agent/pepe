@@ -399,7 +399,7 @@ defmodule Pepe.Tools.RunCode do
       # A name no tool anywhere answers to is a typo, not a permission question - catch
       # it before the gate and suggest the closest real name(s), so the model can
       # correct the spelling instead of concluding the tool is forbidden.
-      Tools.get(name) == nil and not Pepe.MCP.mcp_tool?(name) ->
+      Tools.get(name) == nil and not Pepe.MCP.mcp_tool?(name) and not Pepe.HttpTools.http_tool?(name) ->
         {:error, unknown_tool_error(name, ctx)}
 
       # A direct tool call is scoped to `agent.tools` implicitly, by the provider only

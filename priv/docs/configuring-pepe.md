@@ -85,6 +85,7 @@ set that env var - do not paste the secret.
 - `manage_channel` - add/manage Telegram bots. See `channels`.
 - `schedule_task` - create recurring tasks. See `scheduled-tasks`.
 - `manage_mcp` - connect external MCP tool servers. See `mcp`.
+- `manage_http` - set up fixed HTTP calls an agent can use without seeing the address or key. See `http-tools`.
 - `manage_plugin` - install/scan/remove community plugins (tools, channels). See `plugins`.
 - Generic tools (`bash`, `read_file`, `write_file`, `edit_file`, ...) for anything not
   covered by a structured tool.
