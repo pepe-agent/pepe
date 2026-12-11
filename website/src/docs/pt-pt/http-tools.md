@@ -1,0 +1,73 @@
+---
+title: Chamadas HTTP
+description: Deixa um agente chamar um endereço que escolheste, como um webhook, sem que ele alguma vez veja o endereço nem a chave.
+---
+
+Por vezes um agente tem de disparar algo que está atrás de uma chave que não queres que ele
+tenha: um webhook da tua ferramenta de automação, uma API interna, um formulário. Dar-lhe uma
+shell ou a própria chave é a resposta errada, sobretudo num agente que atende o público.
+
+Uma **chamada HTTP** tem o tamanho certo. Escreves o endereço, o método e a chave uma só vez.
+O agente vê uma ferramenta com nome, descrição e os poucos campos que permitiste, e mais nada.
+Não troca o endereço, não acrescenta campos que não declaraste e nunca lê a chave.
+
+## Cria uma
+
+Pelo terminal:
+
+```bash
+mix pepe http add send_pin \
+  --url https://automacao.exemplo.com/webhook/send-pin \
+  --description "Envia um código de utilização única para o e-mail registado numa conta." \
+  --header "Authorization: Bearer ${AUTOMACAO_TOKEN}" \
+  --param "email:string:required:E-mail registado"
+```
+
+Ou abre **Chamadas HTTP** no painel, ou pede a um agente que tenha a `manage_http` para a montar
+na conversa. As três fazem o mesmo e seguem as mesmas regras.
+
+- `--method` é `POST` por omissão. Com `GET`, os campos vão no query string; com os outros
+  métodos, vão num corpo JSON.
+- Um `--param` é `nome:tipo[:required][:descrição]`. Os tipos são `string`, `integer`, `number`
+  e `boolean`. Repete a opção para cada campo.
+- Escreve a chave como `${ENV_VAR}` para ficar fora do `config.json`. Uma chave colada em texto
+  simples fica guardada e sinalizada, como acontece com um servidor MCP.
+- `--timeout MS` muda a espera (15 segundos por omissão, no máximo 60).
+
+## Atribui a um agente
+
+O agente chega à chamada como `http__<nome>`: `http__send_pin` é uma chamada, `http__*` são
+todas. Acrescenta-a à lista de ferramentas do agente. Cada chamada passa pelo controlo de
+permissões, por isso um agente que tem de trabalhar sozinho, sem ninguém para aprovar, também a
+inclui em `auto_approve`.
+
+```bash
+mix pepe agent ... # põe http__send_pin nas ferramentas e no auto_approve
+```
+
+## O que a mantém segura
+
+- O endereço e a chave ficam na configuração e nunca chegam ao modelo.
+- Só são aceites os campos que declaraste, com o tipo declarado. Um campo a mais, um obrigatório
+  em falta ou um tipo errado são recusados antes de se enviar fosse o que fosse.
+- Os redirecionamentos não são seguidos, por isso um servidor não consegue desviar a chamada.
+- O endereço é de confiança porque foste tu a escrevê-lo, logo pode ser interno.
+- O que volta vem marcado como texto externo. Se a resposta puder trazer o que desconhecidos
+  escreveram (mensagem de cliente, pedido de suporte), ativa `untrusted`: o agente passa a pedir
+  autorização antes de usar as outras ferramentas pré-aprovadas.
+- Uma resposta com mais de 20 000 caracteres é cortada. Um estado diferente de 2xx é devolvido
+  tal como veio, porque "código errado" chega muitas vezes como 4xx e o agente tem de o ler.
+
+## Exemplo: confirmar quem pergunta antes de responder
+
+Um agente de atendimento deve dizer ao cliente como estão os anúncios, mas só ao dono da conta.
+Essa verificação pertence à tua automação, não ao bom senso do agente:
+
+1. `http__send_pin(email)`: a automação procura a conta e envia um código para o e-mail
+   registado. A resposta é igual, exista a conta ou não.
+2. O cliente lê o código e diz-o ao agente.
+3. `http__account_status(email, code)`: a automação confere o código e só então devolve os
+   poucos campos que o agente pode partilhar.
+
+Faz com que o último passo confira o código por si. Se a consulta respondesse sem ele, um agente
+convencido a chamá-la diretamente receberia os dados na mesma.

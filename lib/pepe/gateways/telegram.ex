@@ -3235,7 +3235,7 @@ defmodule Pepe.Gateways.Telegram do
       name == "send_to_agent" ->
         "💬 " <> gettext("checking with another agent...")
 
-      String.starts_with?(name, "mcp__") ->
+      String.starts_with?(name, ["mcp__", "http__"]) ->
         "🧰 " <> gettext("using a connected tool...")
 
       true ->

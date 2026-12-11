@@ -538,6 +538,7 @@ defmodule PepeWeb.DashUI do
          {"models", "hero-cpu-chip", gettext("Models")},
          {"mcp", "hero-wrench-screwdriver", "MCP"},
          {"databases", "hero-circle-stack", gettext("Databases")},
+         {"http", "hero-bolt", gettext("HTTP calls")},
          {"skills", "hero-book-open", gettext("Skills")},
          {"plugins", "hero-squares-plus", gettext("Plugins")}
        ]},

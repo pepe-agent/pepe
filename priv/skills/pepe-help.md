@@ -149,6 +149,9 @@ the top scopes every page to one project. "CLI" below means `mix pepe ...` in a 
   CLI `mix pepe slot list|set|clear`.
 - MCP servers, external tools (docs: `mcp`): dashboard **MCP** (add, sign in); chat "connect
   Sentry's MCP" (`manage_mcp`); CLI `mix pepe mcp add|list|tools|login|logout|remove`.
+- HTTP calls, one fixed address an agent can call without seeing it or its key (docs: `http-tools`): dashboard
+  **HTTP calls**; chat "let Support call our send-PIN webhook" (`manage_http`), then grant it as
+  `http__<name>`; CLI `mix pepe http add|list|remove`.
 - Databases, read-only questions over your own Postgres (docs: `database`): dashboard
   **Databases**; chat "add a connection to..." (`manage_db`), then ask questions (`db_query`);
   CLI `mix pepe db add|list|remove`.

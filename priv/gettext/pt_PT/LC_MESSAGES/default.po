@@ -612,10 +612,11 @@ msgstr "Token do bot"
 #: lib/pepe_web/live/channels_live.ex:570
 #: lib/pepe_web/live/chat_live.ex:228
 #: lib/pepe_web/live/connections_component.ex:316
-#: lib/pepe_web/live/dash_ui.ex:688
 #: lib/pepe_web/live/dash_ui.ex:689
+#: lib/pepe_web/live/dash_ui.ex:690
 #: lib/pepe_web/live/db_connections_live.ex:205
 #: lib/pepe_web/live/hooks_live.ex:115
+#: lib/pepe_web/live/http_tools_live.ex:222
 #: lib/pepe_web/live/learning_live.ex:96
 #: lib/pepe_web/live/models_live.ex:330
 #: lib/pepe_web/live/models_live.ex:443
@@ -698,6 +699,7 @@ msgstr "Desativar"
 #: lib/pepe_web/live/channels_live.ex:281
 #: lib/pepe_web/live/connections_component.ex:107
 #: lib/pepe_web/live/db_connections_live.ex:132
+#: lib/pepe_web/live/http_tools_live.ex:160
 #: lib/pepe_web/live/models_live.ex:349
 #: lib/pepe_web/live/plugin_accounts_component.ex:41
 #: lib/pepe_web/live/projects_live.ex:93
@@ -711,6 +713,7 @@ msgstr "Editar"
 #: lib/pepe_web/live/agents_live.ex:259
 #: lib/pepe_web/live/channels_live.ex:397
 #: lib/pepe_web/live/db_connections_live.ex:159
+#: lib/pepe_web/live/http_tools_live.ex:182
 #: lib/pepe_web/live/models_live.ex:368
 #: lib/pepe_web/live/projects_live.ex:140
 #: lib/pepe_web/live/scheduled_live.ex:126
@@ -775,6 +778,7 @@ msgstr "Modelos"
 #: lib/pepe_web/live/board_live.ex:141
 #: lib/pepe_web/live/channels_live.ex:553
 #: lib/pepe_web/live/db_connections_live.ex:167
+#: lib/pepe_web/live/http_tools_live.ex:190
 #: lib/pepe_web/live/models_live.ex:373
 #: lib/pepe_web/live/models_live.ex:464
 #: lib/pepe_web/live/projects_live.ex:150
@@ -832,6 +836,7 @@ msgstr "Executar agora"
 #: lib/pepe_web/live/connections_component.ex:97
 #: lib/pepe_web/live/db_connections_live.ex:204
 #: lib/pepe_web/live/hooks_live.ex:114
+#: lib/pepe_web/live/http_tools_live.ex:221
 #: lib/pepe_web/live/learning_live.ex:95
 #: lib/pepe_web/live/models_live.ex:442
 #: lib/pepe_web/live/models_live.ex:498
@@ -1112,8 +1117,8 @@ msgid "+ New server"
 msgstr "+ Novo servidor"
 
 #: lib/pepe_web/live/channels_live.ex:472
-#: lib/pepe_web/live/dash_ui.ex:706
 #: lib/pepe_web/live/dash_ui.ex:707
+#: lib/pepe_web/live/dash_ui.ex:708
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr "Adicionar"
@@ -1123,7 +1128,7 @@ msgstr "Adicionar"
 msgid "Agents (%{c})"
 msgstr "Agentes: %{c}"
 
-#: lib/pepe_web/live/dash_ui.ex:544
+#: lib/pepe_web/live/dash_ui.ex:545
 #, elixir-autogen, elixir-format
 msgid "Automation"
 msgstr "Automação"
@@ -1144,7 +1149,7 @@ msgid "Cancel watch %{name}?"
 msgstr "Cancelar o watch %{name}?"
 
 #: lib/pepe_web/live/channels_live.ex:188
-#: lib/pepe_web/live/dash_ui.ex:550
+#: lib/pepe_web/live/dash_ui.ex:551
 #: lib/pepe_web/live/overview_live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Channels"
@@ -1165,7 +1170,7 @@ msgstr "Personalizado..."
 msgid "Description"
 msgstr "Descrição"
 
-#: lib/pepe_web/live/dash_ui.ex:553
+#: lib/pepe_web/live/dash_ui.ex:554
 #, elixir-autogen, elixir-format
 msgid "Insight"
 msgstr "Insights"
@@ -1175,7 +1180,7 @@ msgstr "Insights"
 msgid "Invalid JSON: %{msg}"
 msgstr "JSON inválido: %{msg}"
 
-#: lib/pepe_web/live/dash_ui.ex:555
+#: lib/pepe_web/live/dash_ui.ex:556
 #: lib/pepe_web/live/learning_live.ex:62
 #, elixir-autogen, elixir-format
 msgid "Learning"
@@ -1239,12 +1244,12 @@ msgid "Saving replaces the whole file. Invalid JSON is rejected."
 msgstr "Guardar substitui o ficheiro todo. JSON inválido é rejeitado."
 
 #: lib/pepe_web/live/commitments_live.ex:67
-#: lib/pepe_web/live/dash_ui.ex:546
+#: lib/pepe_web/live/dash_ui.ex:547
 #, elixir-autogen, elixir-format
 msgid "Scheduled"
 msgstr "Agendados"
 
-#: lib/pepe_web/live/dash_ui.ex:559
+#: lib/pepe_web/live/dash_ui.ex:560
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr "Sistema"
@@ -1254,7 +1259,7 @@ msgstr "Sistema"
 msgid "The top level must be a JSON object { ... }."
 msgstr "O nível de topo tem de ser um objeto JSON { ... }."
 
-#: lib/pepe_web/live/dash_ui.ex:548
+#: lib/pepe_web/live/dash_ui.ex:549
 #: lib/pepe_web/live/watches_live.ex:35
 #, elixir-autogen, elixir-format
 msgid "Watches"
@@ -1418,7 +1423,7 @@ msgstr "Total"
 msgid "Total tokens"
 msgstr "Total de tokens"
 
-#: lib/pepe_web/live/dash_ui.ex:556
+#: lib/pepe_web/live/dash_ui.ex:557
 #: lib/pepe_web/live/usage_live.ex:103
 #, elixir-autogen, elixir-format
 msgid "Usage & billing"
@@ -1596,7 +1601,7 @@ msgstr "Palavra-passe"
 msgid "Presidio"
 msgstr "Presidio"
 
-#: lib/pepe_web/live/dash_ui.ex:561
+#: lib/pepe_web/live/dash_ui.ex:562
 #: lib/pepe_web/live/hooks_live.ex:55
 #, elixir-autogen, elixir-format
 msgid "Privacy"
@@ -1617,7 +1622,7 @@ msgstr "Iniciar sessão"
 msgid "Sign in to the dashboard"
 msgstr "Inicia sessão no painel"
 
-#: lib/pepe_web/live/dash_ui.ex:725
+#: lib/pepe_web/live/dash_ui.ex:726
 #: lib/pepe_web/live/tool_servers_live.ex:164
 #, elixir-autogen, elixir-format
 msgid "Sign out"
@@ -1731,7 +1736,7 @@ msgstr "Voltar aos servidores"
 msgid "No MCP servers yet. Add one with “+ New server”."
 msgstr "Ainda não há servidores MCP. Adiciona um com \"+ Novo servidor\"."
 
-#: lib/pepe_web/live/scheduled_live.ex:527
+#: lib/pepe_web/live/scheduled_live.ex:535
 #, elixir-autogen, elixir-format
 msgid "Invalid: %{msg}"
 msgstr "Inválido: %{msg}"
@@ -1741,6 +1746,7 @@ msgstr "Inválido: %{msg}"
 #: lib/pepe_web/live/connections_component.ex:172
 #: lib/pepe_web/live/connections_component.ex:422
 #: lib/pepe_web/live/db_connections_live.ex:162
+#: lib/pepe_web/live/http_tools_live.ex:185
 #: lib/pepe_web/live/projects_live.ex:143
 #: lib/pepe_web/live/scheduled_live.ex:128
 #: lib/pepe_web/live/tool_servers_live.ex:199
@@ -1881,7 +1887,7 @@ msgstr "Ferramenta"
 msgid "Trace"
 msgstr "Trace"
 
-#: lib/pepe_web/live/dash_ui.ex:557
+#: lib/pepe_web/live/dash_ui.ex:558
 #: lib/pepe_web/live/traces_live.ex:241
 #, elixir-autogen, elixir-format
 msgid "Traces"
@@ -2075,7 +2081,7 @@ msgstr "Escolhe um agente."
 msgid "Edit %{p} connection"
 msgstr "Editar ligação %{p}"
 
-#: lib/pepe_web/live/dash_ui.ex:551
+#: lib/pepe_web/live/dash_ui.ex:552
 #: lib/pepe_web/live/integrations_live.ex:39
 #, elixir-autogen, elixir-format
 msgid "Integrations"
@@ -2162,7 +2168,7 @@ msgstr "Ainda não há plugins instalados."
 msgid "Nothing flagged."
 msgstr "Nada assinalado."
 
-#: lib/pepe_web/live/dash_ui.ex:542
+#: lib/pepe_web/live/dash_ui.ex:543
 #: lib/pepe_web/live/plugins_live.ex:47
 #, elixir-autogen, elixir-format
 msgid "Plugins"
@@ -2252,7 +2258,7 @@ msgstr "Agentes: Principal"
 
 #: lib/pepe_web/live/board_live.ex:99
 #: lib/pepe_web/live/connections_component.ex:193
-#: lib/pepe_web/live/dash_ui.ex:681
+#: lib/pepe_web/live/dash_ui.ex:682
 #: lib/pepe_web/live/projects_live.ex:88
 #: lib/pepe_web/live/tokens_live.ex:82
 #: lib/pepe_web/live/tokens_live.ex:349
@@ -2395,7 +2401,7 @@ msgstr "Pesquisar conversas"
 msgid "Input tokens → output tokens (%{in} in, %{out} out)."
 msgstr "Tokens de entrada → saída (%{in} entrada, %{out} saída)."
 
-#: lib/pepe_web/live/dash_ui.ex:562
+#: lib/pepe_web/live/dash_ui.ex:563
 #: lib/pepe_web/live/tokens_live.ex:49
 #, elixir-autogen, elixir-format
 msgid "API tokens"
@@ -2897,7 +2903,7 @@ msgstr "Escreve os números a marcar (ex.: 1 3) e prime Enter."
 msgid "empty Enter to finish"
 msgstr "Enter vazio para concluir"
 
-#: lib/mix/tasks/pepe.ex:6476
+#: lib/mix/tasks/pepe.ex:6478
 #, elixir-autogen, elixir-format
 msgid "language set to %{code}"
 msgstr "idioma: %{code}"
@@ -2917,17 +2923,17 @@ msgstr "n = página seguinte, p = página anterior"
 msgid "page %{page}/%{pages}"
 msgstr "página %{page}/%{pages}"
 
-#: lib/mix/tasks/pepe.ex:6253
+#: lib/mix/tasks/pepe.ex:6255
 #, elixir-autogen, elixir-format
 msgid " (a ${ENV_VAR} reference is fine)"
 msgstr " (aceita uma referência ${ENV_VAR})"
 
-#: lib/mix/tasks/pepe.ex:6254
+#: lib/mix/tasks/pepe.ex:6256
 #, elixir-autogen, elixir-format
 msgid " (optional)"
 msgstr " (opcional)"
 
-#: lib/mix/tasks/pepe.ex:6262
+#: lib/mix/tasks/pepe.ex:6264
 #, elixir-autogen, elixir-format
 msgid "\"%{field}\" is required. Please enter it (a ${ENV_VAR} reference is fine)."
 msgstr ""
@@ -3268,15 +3274,15 @@ msgstr "✓ Correu bem"
 msgid "this tool's"
 msgstr "desta ferramenta"
 
-#: lib/pepe_web/live/dash_ui.ex:688
 #: lib/pepe_web/live/dash_ui.ex:689
+#: lib/pepe_web/live/dash_ui.ex:690
 #: lib/pepe_web/live/projects_live.ex:79
 #: lib/pepe_web/live/projects_live.ex:139
 #, elixir-autogen, elixir-format
 msgid "+ New project"
 msgstr "+ Novo projeto"
 
-#: lib/pepe_web/live/dash_ui.ex:680
+#: lib/pepe_web/live/dash_ui.ex:681
 #, elixir-autogen, elixir-format
 msgid "All projects"
 msgstr "Todos os projetos"
@@ -3318,7 +3324,7 @@ msgstr "Lista os modelos disponíveis neste projeto"
 msgid "No models are configured for this project."
 msgstr "Não há modelos configurados para este projeto."
 
-#: lib/pepe_web/live/dash_ui.ex:674
+#: lib/pepe_web/live/dash_ui.ex:675
 #, elixir-autogen, elixir-format
 msgid "Pick a project to see and configure only its agents, models and automations."
 msgstr ""
@@ -3327,8 +3333,8 @@ msgstr ""
 
 #: lib/pepe_web/live/board_live.ex:142
 #: lib/pepe_web/live/connections_component.ex:191
-#: lib/pepe_web/live/dash_ui.ex:672
-#: lib/pepe_web/live/dash_ui.ex:677
+#: lib/pepe_web/live/dash_ui.ex:673
+#: lib/pepe_web/live/dash_ui.ex:678
 #: lib/pepe_web/live/skills_live.ex:189
 #: lib/pepe_web/live/tokens_live.ex:80
 #, elixir-autogen, elixir-format
@@ -3378,7 +3384,7 @@ msgstr "Esse projeto não existe."
 msgid "Top projects by spend"
 msgstr "Projetos com mais gasto"
 
-#: lib/pepe_web/live/dash_ui.ex:698
+#: lib/pepe_web/live/dash_ui.ex:699
 #, elixir-autogen, elixir-format
 msgid "project name"
 msgstr "nome do projeto"
@@ -3608,7 +3614,7 @@ msgid "Back"
 msgstr "Voltar"
 
 #: lib/pepe_web/live/board_live.ex:123
-#: lib/pepe_web/live/dash_ui.ex:547
+#: lib/pepe_web/live/dash_ui.ex:548
 #, elixir-autogen, elixir-format
 msgid "Board"
 msgstr "Board"
@@ -3817,7 +3823,7 @@ msgid "Cancel commitment %{name}?"
 msgstr "Cancelar o compromisso %{name}?"
 
 #: lib/pepe_web/live/commitments_live.ex:47
-#: lib/pepe_web/live/dash_ui.ex:549
+#: lib/pepe_web/live/dash_ui.ex:550
 #, elixir-autogen, elixir-format
 msgid "Commitments"
 msgstr "Compromissos"
@@ -3981,13 +3987,13 @@ msgstr "URL"
 msgid "Back to conversations"
 msgstr "Voltar às conversas"
 
-#: lib/pepe_web/live/dash_ui.ex:642
-#: lib/pepe_web/live/dash_ui.ex:715
+#: lib/pepe_web/live/dash_ui.ex:643
+#: lib/pepe_web/live/dash_ui.ex:716
 #, elixir-autogen, elixir-format
 msgid "Navigation menu"
 msgstr "Menu de navegação"
 
-#: lib/pepe_web/live/dash_ui.ex:589
+#: lib/pepe_web/live/dash_ui.ex:590
 #, elixir-autogen, elixir-format
 msgid "Open the menu"
 msgstr "Abrir menu"
@@ -4205,7 +4211,7 @@ msgstr ""
 msgid "not installed"
 msgstr "não instalado"
 
-#: lib/mix/tasks/pepe.ex:195
+#: lib/mix/tasks/pepe.ex:196
 #, elixir-autogen, elixir-format
 msgid "No more input (stdin closed). Aborting."
 msgstr "Sem mais entrada (stdin fechado). A abortar."
@@ -4997,7 +5003,7 @@ msgstr "⚠️ Permitir tudo nesta sessão"
 msgid "⚠️ Allowed everything for this session."
 msgstr "⚠️ Tudo permitido nesta sessão."
 
-#: lib/pepe_web/live/dash_ui.ex:727
+#: lib/pepe_web/live/dash_ui.ex:728
 #, elixir-autogen, elixir-format
 msgid "Pepe"
 msgstr "Pepe"
@@ -5290,7 +5296,7 @@ msgstr "Skill %{name}: %{action}. %{peek}"
 msgid "Skill curator"
 msgstr "Curador de skills"
 
-#: lib/pepe_web/live/dash_ui.ex:541
+#: lib/pepe_web/live/dash_ui.ex:542
 #: lib/pepe_web/live/skills_live.ex:48
 #, elixir-autogen, elixir-format
 msgid "Skills"
@@ -5672,7 +5678,7 @@ msgstr "Desativar em todos os canais"
 msgid "Warning"
 msgstr "Atenção"
 
-#: lib/pepe_web/live/dash_ui.ex:570
+#: lib/pepe_web/live/dash_ui.ex:571
 #, elixir-autogen, elixir-format
 msgid "Home"
 msgstr "Início"
@@ -5971,7 +5977,7 @@ msgstr "Na cache"
 
 #: lib/pepe_web/live/config_live.ex:19
 #: lib/pepe_web/live/config_live.ex:47
-#: lib/pepe_web/live/dash_ui.ex:563
+#: lib/pepe_web/live/dash_ui.ex:564
 #, elixir-autogen, elixir-format
 msgid "Configuration"
 msgstr "Configuração"
@@ -9033,3 +9039,145 @@ msgstr "Opcional. Um script que corre depois da resposta, com o que a verificaç
 #, elixir-autogen, elixir-format
 msgid "Then, once it answered"
 msgstr "Depois, quando ele responder"
+
+#: lib/pepe_web/live/http_tools_live.ex:182
+#, elixir-autogen, elixir-format
+msgid "+ New HTTP call"
+msgstr "+ Nova chamada HTTP"
+
+#: lib/pepe_web/live/http_tools_live.ex:151
+#, elixir-autogen, elixir-format
+msgid "+ New call"
+msgstr "+ Nova chamada"
+
+#: lib/pepe_web/live/http_tools_live.ex:199
+#, elixir-autogen, elixir-format
+msgid "Address"
+msgstr "Endereço"
+
+#: lib/pepe_web/live/http_tools_live.ex:152
+#, elixir-autogen, elixir-format
+msgid "Back to calls"
+msgstr "Voltar às chamadas"
+
+#: lib/pepe_web/live/http_tools_live.ex:166
+#, elixir-autogen, elixir-format
+msgid "Call"
+msgstr "Chamada"
+
+#: lib/pepe_web/live/http_tools_live.ex:213
+#, elixir-autogen, elixir-format
+msgid "Fields"
+msgstr "Campos"
+
+#: lib/pepe_web/live/http_tools_live.ex:167
+#: lib/pepe_web/live/http_tools_live.ex:211
+#, elixir-autogen, elixir-format
+msgid "Fields the agent fills in"
+msgstr "Campos que o agente preenche"
+
+#: lib/pepe_web/live/http_tools_live.ex:282
+#, elixir-autogen, elixir-format
+msgid "HTTP call %{name} saved. Give an agent http__%{name} to use it."
+msgstr "Chamada HTTP %{name} guardada. Atribui http__%{name} a um agente para ele a poder usar."
+
+#: lib/pepe_web/live/dash_ui.ex:541
+#: lib/pepe_web/live/http_tools_live.ex:147
+#, elixir-autogen, elixir-format
+msgid "HTTP calls"
+msgstr "Chamadas HTTP"
+
+#: lib/pepe_web/live/http_tools_live.ex:150
+#, elixir-autogen, elixir-format
+msgid "HTTP calls docs ↗"
+msgstr "Docs de chamadas HTTP ↗"
+
+#: lib/pepe_web/live/http_tools_live.ex:206
+#, elixir-autogen, elixir-format
+msgid "Headers"
+msgstr "Cabeçalhos"
+
+#: lib/pepe_web/live/http_tools_live.ex:204
+#, elixir-autogen, elixir-format
+msgid "Key"
+msgstr "Chave"
+
+#: lib/pepe_web/live/http_tools_live.ex:148
+#, elixir-autogen, elixir-format
+msgid "Lets an agent call one address that you chose, such as a webhook, without ever seeing the address or the key. The agent only fills in the fields you allow."
+msgstr "Permite que um agente chame um endereço que escolheste, como um webhook, sem nunca ver o endereço nem a chave. O agente só preenche os campos que autorizares."
+
+#: lib/pepe_web/live/http_tools_live.ex:191
+#, elixir-autogen, elixir-format
+msgid "Lowercase letters, numbers and underscores. The agent uses it as http__ followed by this name."
+msgstr "Letras minúsculas, números e sublinhados. O agente usa-a como http__ seguido deste nome."
+
+#: lib/pepe_web/live/http_tools_live.ex:197
+#, elixir-autogen, elixir-format
+msgid "Method"
+msgstr "Método"
+
+#: lib/pepe_web/live/http_tools_live.ex:170
+#, elixir-autogen, elixir-format
+msgid "Name for the agent"
+msgstr "Nome para o agente"
+
+#: lib/pepe_web/live/http_tools_live.ex:176
+#, elixir-autogen, elixir-format
+msgid "No HTTP calls yet. Add one with “+ New call”."
+msgstr "Ainda não há chamadas HTTP. Adiciona uma com “+ Nova chamada”."
+
+#: lib/pepe_web/live/http_tools_live.ex:207
+#, elixir-autogen, elixir-format
+msgid "One per line, as Name: value. Write keys as ${ENV_VAR} so they stay out of the settings file."
+msgstr "Uma por linha, no formato Nome: valor. Escreve as chaves como ${ENV_VAR} para que fiquem fora do ficheiro de definições."
+
+#: lib/pepe_web/live/http_tools_live.ex:214
+#, elixir-autogen, elixir-format
+msgid "One per line, as name:type, with required and a short description after it if you want. Types: string, integer, number, boolean. The agent cannot send anything else."
+msgstr "Um por linha, no formato nome:tipo, seguido de required e de uma descrição curta, se quiseres. Tipos: string, integer, number, boolean. O agente não consegue enviar mais nada."
+
+#: lib/pepe_web/live/http_tools_live.ex:161
+#, elixir-autogen, elixir-format
+msgid "Remove the HTTP call %{name}?"
+msgstr "Remover a chamada HTTP %{name}?"
+
+#: lib/pepe_web/live/http_tools_live.ex:192
+#, elixir-autogen, elixir-format
+msgid "Renaming saves a new copy and deletes the old one. Update the agents that used the old name."
+msgstr "Ao mudar o nome, guarda-se uma cópia nova e apaga-se a antiga. Atualiza os agentes que usavam o nome antigo."
+
+#: lib/pepe_web/live/http_tools_live.ex:173
+#, elixir-autogen, elixir-format
+msgid "Sends a key in a header"
+msgstr "Envia uma chave num cabeçalho"
+
+#: lib/pepe_web/live/http_tools_live.ex:194
+#, elixir-autogen, elixir-format
+msgid "Sends a one-time code to the e-mail registered on an account."
+msgstr "Envia um código de utilização única para o e-mail registado numa conta."
+
+#: lib/pepe_web/live/http_tools_live.ex:195
+#, elixir-autogen, elixir-format
+msgid "The agent reads this to decide when to use the call."
+msgstr "O agente lê isto para decidir quando usar a chamada."
+
+#: lib/pepe_web/live/http_tools_live.ex:216
+#, elixir-autogen, elixir-format
+msgid "The answer may contain text written by strangers"
+msgstr "A resposta pode conter texto escrito por desconhecidos"
+
+#: lib/pepe_web/live/http_tools_live.ex:188
+#, elixir-autogen, elixir-format
+msgid "The call"
+msgstr "A chamada"
+
+#: lib/pepe_web/live/http_tools_live.ex:217
+#, elixir-autogen, elixir-format
+msgid "Turn this on when the answer can carry what customers typed. The agent then asks before using its other pre-approved tools."
+msgstr "Ativa quando a resposta puder trazer o que os clientes escreveram. O agente passa a pedir autorização antes de usar as outras ferramentas pré-aprovadas."
+
+#: lib/pepe_web/live/http_tools_live.ex:194
+#, elixir-autogen, elixir-format
+msgid "What it does"
+msgstr "O que faz"

@@ -791,7 +791,10 @@ defmodule Pepe.Agent.Runtime do
   # outside content when it hands it back into the session; a second copy of
   # @outside_content in either place would silently drift from this one.
   @doc false
-  def outside_content?(name), do: name in @outside_content or Pepe.MCP.mcp_tool?(name) or Tools.outside_content?(name)
+  def outside_content?(name),
+    do:
+      name in @outside_content or Pepe.MCP.mcp_tool?(name) or Pepe.HttpTools.outside_content?(name) or
+        Tools.outside_content?(name)
 
   @doc false
   def taint_if_outside(name), do: if(outside_content?(name), do: Pepe.Permissions.taint(), else: :ok)

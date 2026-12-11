@@ -36,6 +36,7 @@ defmodule Pepe.Tools do
   alias Pepe.Tools.ManageChannel
   alias Pepe.Tools.ManageDb
   alias Pepe.Tools.ManageGraph
+  alias Pepe.Tools.ManageHttp
   alias Pepe.Tools.ManageMcp
   alias Pepe.Tools.ManagePepe
   alias Pepe.Tools.ManagePlugin
@@ -103,6 +104,7 @@ defmodule Pepe.Tools do
     ManageDb,
     Insight,
     InsightPredict,
+    ManageHttp,
     ManageMcp,
     ManagePepe,
     ManagePlugin,
@@ -202,7 +204,7 @@ defmodule Pepe.Tools do
     internal = Enum.filter(@internal, &internal_offered?(&1, ctx))
     builtin = (listed ++ internal) |> Enum.uniq() |> Enum.map(&spec_for(&1, ctx))
 
-    case builtin ++ Pepe.MCP.specs_for(names) do
+    case builtin ++ Pepe.MCP.specs_for(names) ++ Pepe.HttpTools.specs_for(names) do
       [] -> nil
       specs -> specs
     end
@@ -288,10 +290,10 @@ defmodule Pepe.Tools do
   """
   @spec run_only(map(), map()) :: String.t()
   def run_only(%{"function" => %{"name" => name, "arguments" => raw_args}}, ctx \\ %{}) do
-    if Pepe.MCP.mcp_tool?(name) do
-      execute_mcp(name, raw_args)
-    else
-      execute_builtin(name, raw_args, ctx)
+    cond do
+      Pepe.MCP.mcp_tool?(name) -> execute_mcp(name, raw_args)
+      Pepe.HttpTools.http_tool?(name) -> execute_http(name, raw_args)
+      true -> execute_builtin(name, raw_args, ctx)
     end
   end
 
@@ -407,6 +409,18 @@ defmodule Pepe.Tools do
       Pepe.Security.ExternalContent.mark_untrusted("mcp:#{name}", to_string(out))
     else
       {:error, reason} -> annotate_error("Error: #{name} failed: #{inspect(reason)}")
+    end
+  end
+
+  # A fixed HTTP tool is an endpoint the operator wrote down, so its answer is data to read, not
+  # a third party's page: it is wrapped as untrusted text by `Pepe.HttpTools.call/2`, and it
+  # taints the run only when the operator says the endpoint returns what strangers wrote.
+  defp execute_http(name, raw_args) do
+    with {:ok, args} <- decode_args(raw_args),
+         {:ok, out} <- Pepe.HttpTools.call(name, args) do
+      out
+    else
+      {:error, reason} -> annotate_error("Error: #{name} failed: #{reason}")
     end
   end
 
