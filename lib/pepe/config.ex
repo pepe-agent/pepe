@@ -242,11 +242,24 @@ defmodule Pepe.Config do
     # so a reader never sees a half-written config and a crash mid-write leaves the old file
     # intact rather than a truncated one (which `load/0` would now refuse anyway). Chmod the temp
     # to 0600 *before* the rename so the file is never briefly world-readable between the two.
-    tmp = path() <> ".tmp"
+    #
+    # The temp name is unique to this write. A fixed `config.json.tmp` let two saves that overlap
+    # (the writer process and a read path that migrates an old shape and saves it back) trample
+    # each other: one renamed the file away and the other's rename then failed with ENOENT.
+    tmp = "#{path()}.#{System.unique_integer([:positive])}.tmp"
     File.write!(tmp, Jason.encode!(map, pretty: true))
     _ = File.chmod(tmp, 0o600)
-    File.rename!(tmp, path())
+    rename_into_place(tmp, path())
     cache_put(map)
+  end
+
+  # A failed rename must not leave its temp file behind: with a name per write, they would pile up.
+  defp rename_into_place(tmp, target) do
+    File.rename!(tmp, target)
+  rescue
+    error ->
+      _ = File.rm(tmp)
+      reraise error, __STACKTRACE__
   end
 
   @doc """
