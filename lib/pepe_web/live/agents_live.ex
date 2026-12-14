@@ -34,6 +34,7 @@ defmodule PepeWeb.AgentsLive do
        default_agent: Config.default_agent_name(),
        models: Config.chat_models(),
        edit_agent: nil,
+       offered_tools: [],
        form: agent_form(""),
        agent_tab: "persona",
        draft: nil,
@@ -75,6 +76,8 @@ defmodule PepeWeb.AgentsLive do
 
     assign(socket,
       edit_agent: edit,
+      # What the saved agent held: unchecking a box must not take the box away before Save.
+      offered_tools: edit.tools,
       opened_grants: opened,
       form: agent_form(if(edit.new?, do: "", else: edit.name)),
       agent_tab: "persona",
@@ -460,7 +463,7 @@ defmodule PepeWeb.AgentsLive do
                   >ⓘ</span>
                 </label>
                 <div class="grid gap-2 sm:grid-cols-2">
-                  <.check_card :for={t <- tool_options(@edit_agent.tools)} name="tools[]" value={t}
+                  <.check_card :for={t <- tool_options(@offered_tools ++ @edit_agent.tools)} name="tools[]" value={t}
                     checked={t in @edit_agent.tools} hint={tool_hint(t)} />
                 </div>
               </div>

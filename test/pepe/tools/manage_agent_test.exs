@@ -566,10 +566,21 @@ defmodule Pepe.Tools.ManageAgentTest do
       assert Config.get_agent("sales").auto_approve == []
 
       assert {:ok, _} = act("allow_unattended", "http__send_pin", admin)
-      assert Config.get_agent("sales").auto_approve == ["http__send_pin"]
+      assert Config.get_agent("sales").auto_approve == ["http__send_pin:any"]
 
       assert {:ok, _} = act("require_approval", "http__send_pin", admin)
       assert Config.get_agent("sales").auto_approve == []
+    end
+
+    test "asking again also drops a standing \"always\" answer, saved or for the session" do
+      admin = ctx(["sales"])
+      act("add_tool", "http__send_pin", admin)
+      Config.allow_tool("sales", "http__send_pin:none")
+      Pepe.Permissions.SessionStore.allow("telegram:1", "http__send_pin:none")
+
+      assert {:ok, _} = act("require_approval", "http__send_pin", admin)
+      assert Config.get_agent("sales").auto_approve == []
+      refute Pepe.Permissions.SessionStore.member?("telegram:1", "http__send_pin")
     end
 
     test "revoking the call takes its unattended grant with it" do
@@ -619,7 +630,7 @@ defmodule Pepe.Tools.ManageAgentTest do
 
     assert {:ok, _} = act.("allow_unattended", "mcp__crm__find")
     assert {:error, _} = act.("allow_unattended", "mcp__crm__*")
-    assert Config.get_agent("sales").auto_approve == ["mcp__crm__find"]
+    assert Config.get_agent("sales").auto_approve == ["mcp__crm__find:any"]
   end
 
   test "an MCP tool is granted when its server is configured" do

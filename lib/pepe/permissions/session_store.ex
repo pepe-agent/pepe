@@ -64,6 +64,21 @@ defmodule Pepe.Permissions.SessionStore do
     :ok
   end
 
+  @doc """
+  Forget the grants for `tool` in every session. For taking an approval back from an agent: its
+  sessions are not tracked by agent, and asking once more elsewhere is the harmless direction.
+  """
+  def disallow_everywhere(tool) do
+    ensure_table()
+
+    @table
+    |> :ets.select([{{{:"$1", :"$2"}}, [], [{{:"$1", :"$2"}}]}])
+    |> Enum.filter(fn {_key, grant} -> Pepe.Permissions.Grant.parse(grant) |> elem(0) == tool end)
+    |> Enum.each(&:ets.delete(@table, &1))
+
+    :ok
+  end
+
   @impl true
   def init(:ok) do
     ensure_table()

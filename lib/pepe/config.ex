@@ -2045,10 +2045,22 @@ defmodule Pepe.Config do
   is no narrower thing to undo once several grants for the same tool have folded together.
   """
   def revoke_tool(agent_name, tool) do
+    update_agent(agent_name, fn agent -> %{agent | auto_approve: without_grants(agent.auto_approve, tool)} end)
+  end
+
+  @doc "Give `agent_name` one more tool. Changes only its tool list, on the agent as it is now."
+  def add_agent_tool(agent_name, tool) do
+    update_agent(agent_name, fn agent -> %{agent | tools: Enum.uniq(agent.tools ++ [tool])} end)
+  end
+
+  @doc "Take a tool from `agent_name`, and every standing approval it had for it."
+  def remove_agent_tool(agent_name, tool) do
     update_agent(agent_name, fn agent ->
-      %{agent | auto_approve: Enum.reject(agent.auto_approve, &(elem(Pepe.Permissions.Grant.parse(&1), 0) == tool))}
+      %{agent | tools: List.delete(agent.tools, tool), auto_approve: without_grants(agent.auto_approve, tool)}
     end)
   end
+
+  defp without_grants(grants, tool), do: Enum.reject(grants, &(elem(Pepe.Permissions.Grant.parse(&1), 0) == tool))
 
   # Canonicalize a route/authority target relative to `from`'s scope: a bare `to` qualifies into
   # `from`'s project, then resolves to the target agent's canonical handle - so add/remove match
@@ -4192,28 +4204,25 @@ defmodule Pepe.Config do
   stays a deliberate hand-edit of the config.
   """
   @spec add_expose_env([String.t()]) :: [String.t()]
-  def add_expose_env(names) when is_list(names) do
-    merged = Enum.uniq(expose_env() ++ Enum.map(names, &to_string/1))
-
-    update(fn config ->
-      secrets = Map.put(config["secrets"] || %{}, "expose_env", merged)
-      Map.put(config, "secrets", secrets)
-    end)
-
-    merged
-  end
+  def add_expose_env(names) when is_list(names), do: add_secret_names("expose_env", names)
 
   @doc "Add environment-variable names to `secrets.vault_env`, keeping the ones already there."
   @spec add_vault_env([String.t()]) :: [String.t()]
-  def add_vault_env(names) when is_list(names) do
-    merged = Enum.uniq(vault_env() ++ Enum.map(names, &to_string/1))
+  def add_vault_env(names) when is_list(names), do: add_secret_names("vault_env", names)
 
-    update(fn config ->
-      secrets = Map.put(config["secrets"] || %{}, "vault_env", merged)
-      Map.put(config, "secrets", secrets)
-    end)
+  # The union is taken inside the write, so two additions at once both survive.
+  defp add_secret_names(key, names) do
+    config =
+      update(fn config ->
+        secrets = config["secrets"] || %{}
+        merged = Enum.uniq(List.wrap(secrets[key]) ++ Enum.map(names, &to_string/1))
+        Map.put(config, "secrets", Map.put(secrets, key, merged))
+      end)
 
-    merged
+    case config do
+      %{"secrets" => %{^key => merged}} -> merged
+      _ -> get_in(load(), ["secrets", key])
+    end
   end
 
   @doc """

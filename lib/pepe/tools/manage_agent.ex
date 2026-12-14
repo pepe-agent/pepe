@@ -39,6 +39,9 @@ defmodule Pepe.Tools.ManageAgent do
   alias Pepe.AgentMap
   alias Pepe.Config
   alias Pepe.Config.Agent
+  alias Pepe.Permissions.Grant
+  alias Pepe.Permissions.Grants
+  alias Pepe.Permissions.SessionStore
   alias Pepe.Project
 
   @impl true
@@ -316,7 +319,7 @@ defmodule Pepe.Tools.ManageAgent do
     with {:ok, tool} <- fetch(args, "value"),
          {:ok, agent} <- get(target) do
       if Pepe.Tools.grantable?(tool) do
-        Config.put_agent(%{agent | tools: Enum.uniq(agent.tools ++ [tool])})
+        Config.add_agent_tool(target, tool)
         {:ok, "Granted #{tool} to #{target}." <> unattended_hint(agent, tool)}
       else
         {:error, "unknown tool: #{tool}#{http_calls_note()}"}
@@ -326,9 +329,10 @@ defmodule Pepe.Tools.ManageAgent do
 
   defp dispatch("remove_tool", target, args) do
     with {:ok, tool} <- fetch(args, "value"),
-         {:ok, agent} <- get(target) do
+         {:ok, _agent} <- get(target) do
       # A grant that runs unattended goes with the tool: granting it again later starts by asking.
-      Config.put_agent(%{agent | tools: List.delete(agent.tools, tool), auto_approve: List.delete(agent.auto_approve, tool)})
+      Config.remove_agent_tool(target, tool)
+      SessionStore.disallow_everywhere(tool)
       {:ok, "Revoked #{tool} from #{target}."}
     end
   end
@@ -340,10 +344,10 @@ defmodule Pepe.Tools.ManageAgent do
     with {:ok, tool} <- fetch(args, "value"),
          {:ok, agent} <- get(target),
          :ok <- ensure_held_call(agent, target, tool) do
-      if "*" in agent.auto_approve do
+      if Enum.any?(agent.auto_approve, &Grant.wildcard?/1) do
         {:ok, "#{target} already runs every tool without asking."}
       else
-        Config.put_agent(%{agent | auto_approve: Enum.uniq(agent.auto_approve ++ [tool])})
+        Grants.grant(target, tool, "manage_agent")
         {:ok, "#{target} can now run #{tool} without asking anyone."}
       end
     end
@@ -352,10 +356,11 @@ defmodule Pepe.Tools.ManageAgent do
   defp dispatch("require_approval", target, args) do
     with {:ok, tool} <- fetch(args, "value"),
          {:ok, agent} <- get(target) do
-      if "*" in agent.auto_approve do
+      if Enum.any?(agent.auto_approve, &Grant.wildcard?/1) do
         {:error, "#{target} runs every tool without asking; change that on the dashboard or the terminal."}
       else
-        Config.put_agent(%{agent | auto_approve: List.delete(agent.auto_approve, tool)})
+        Config.revoke_tool(target, tool)
+        SessionStore.disallow_everywhere(tool)
         {:ok, "#{target} asks before running #{tool} now."}
       end
     end
@@ -427,7 +432,7 @@ defmodule Pepe.Tools.ManageAgent do
   end
 
   defp unattended_hint(agent, tool) do
-    if single_external_call?(tool) and "*" not in agent.auto_approve and tool not in agent.auto_approve do
+    if single_external_call?(tool) and not Grant.covers?(agent.auto_approve, tool, []) do
       " It asks for approval on each call; if #{agent.name} answers people with nobody there to approve, " <>
         "use allow_unattended with the same tool."
     else

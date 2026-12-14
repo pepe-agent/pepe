@@ -40,6 +40,11 @@ defmodule PepeWeb.AgentsLiveHttpToolsTest do
     assert html =~ ~s(value="http__send_pin")
     assert html =~ "Send a PIN"
 
+    # Unchecking keeps the box, so it can be checked again before saving.
+    unchecked = view |> form("form[phx-submit=agent_save]") |> render_change(%{"tools" => ["http__send_pin"]})
+    assert unchecked =~ ~s(value="mcp__crm__find")
+    view |> form("form[phx-submit=agent_save]") |> render_change(%{"tools" => ["http__send_pin", "mcp__crm__find"]})
+
     view
     |> form("form[phx-submit=agent_save]", %{"agent" => %{"name" => "assistant"}})
     |> render_submit()
