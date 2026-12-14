@@ -64,6 +64,20 @@ defmodule Pepe.Tools.ManageHttpTest do
     assert {:error, _} = ManageHttp.run(%{"action" => "remove", "name" => "send_pin"}, ctx)
   end
 
+  test "says at once when a header cannot be resolved, and how to fix it", %{ctx: ctx} do
+    assert {:ok, msg} = ManageHttp.run(Map.put(@add, "headers", %{"Authorization" => "${PEPE_TEST_HTTP_UNSET}"}), ctx)
+    assert msg =~ "will not work yet"
+    assert msg =~ "Authorization"
+    assert msg =~ "secrets.vault_env"
+    refute msg =~ "PEPE_TEST_HTTP_UNSET"
+  end
+
+  test "says nothing when the reference resolves", %{ctx: ctx} do
+    assert {:ok, msg} = ManageHttp.run(Map.put(@add, "headers", %{"Authorization" => "exec:printf 'Basic abc'"}), ctx)
+    refute msg =~ "will not work yet"
+    refute msg =~ "revoke"
+  end
+
   test "needs a calling agent" do
     assert {:error, _} = ManageHttp.run(@add, %{})
   end

@@ -34,8 +34,14 @@ defmodule Pepe.Tools.ManageHttp do
       "manage_http",
       """
       Set up fixed HTTP tools: a named call to one address that another agent can use \
-      without seeing the address or the token. Put tokens as ${ENV_VAR} references, never \
-      raw. Actions:
+      without seeing the address or the token. Never put a token raw. A header value may be \
+      ${ENV_VAR}, or a vault reference that is the whole value: \
+      "exec:op read 'op://Vault/item/field'" (1Password, or any command that prints the \
+      secret) or "file:/path". So a key that lives in a vault needs no environment variable \
+      and no change to the server: point the header at it. The command only sees the \
+      variables in secrets.vault_env (e.g. OP_SERVICE_ACCOUNT_TOKEN). The stored value must \
+      be the full header, such as "Basic abc..."; to build it from a username and password, \
+      compose it inside the command. Actions:
       - add: needs `name` (lowercase, like send_pin), `url`, `description` (what the agent \
         reading it should know to decide when to call it). Optional: `method` (GET, POST, \
         PUT, PATCH or DELETE, default POST), `headers` (e.g. {"Authorization": "Bearer \
@@ -57,7 +63,7 @@ defmodule Pepe.Tools.ManageHttp do
           "url" => %{"type" => "string", "description" => "The address to call."},
           "description" => %{"type" => "string", "description" => "What it does and when to use it."},
           "method" => %{"type" => "string", "enum" => ~w(GET POST PUT PATCH DELETE)},
-          "headers" => %{"type" => "object", "description" => "Request headers (values may be ${ENV_VAR})."},
+          "headers" => %{"type" => "object", "description" => "Request headers (values may be ${ENV_VAR}, exec:<command> or file:<path>)."},
           "params" => %{"type" => "object", "description" => "The fields the agent may send."},
           "untrusted" => %{"type" => "boolean"},
           "timeout_ms" => %{"type" => "integer"}
@@ -93,7 +99,7 @@ defmodule Pepe.Tools.ManageHttp do
           "and list it in auto_approve if it has to run unattended."
 
       secrets = Pepe.Secrets.plaintext_in(definition["headers"] || %{})
-      {:ok, saved <> Pepe.Secrets.warning(secrets, "the HTTP tool #{name}")}
+      {:ok, saved <> Pepe.Secrets.warning(secrets, "the HTTP tool #{name}") <> HttpTools.credential_warning(definition)}
     end
   end
 

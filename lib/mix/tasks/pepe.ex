@@ -7934,6 +7934,8 @@ defmodule Mix.Tasks.Pepe do
       :ok ->
         Config.put_http_tool(name, definition)
         ok("HTTP tool #{green(name)} saved")
+        warning = Pepe.HttpTools.credential_warning(definition)
+        if warning != "", do: error(String.trim(warning))
         info(dim("grant it: mix pepe agent ... add http__#{name} to the agent's --tools (and auto_approve if it runs unattended)"))
 
       {:error, reason} ->
@@ -7967,6 +7969,9 @@ defmodule Mix.Tasks.Pepe do
     refs. A --param is NAME:TYPE[:required][:DESCRIPTION] with TYPE one of string, integer,
     number, boolean; repeat it for each one. Grant an agent the tool by adding http__NAME to
     its tools (http__* for all), and to its auto_approve when it must run unattended.
+    A header can also come straight from a vault, as the whole value:
+      --header "Authorization: exec:op read 'op://Vault/item/field'"
+    The command only sees the variables named in secrets.vault_env.
     GET sends the parameters in the query string, the other methods as a JSON body.
     """)
   end

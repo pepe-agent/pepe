@@ -45,6 +45,21 @@ então um agente que precisa rodar sozinho, sem ninguém para aprovar, também a
 mix pepe agent ... # coloque http__send_pin nas ferramentas e no auto_approve
 ```
 
+## Uma chave guardada no cofre
+
+O header pode apontar para o seu cofre em vez de uma variável de ambiente, então a chave não
+precisa ser copiada para o servidor:
+
+```bash
+--header "Authorization: exec:op read 'op://Cofre/item/campo'"
+```
+
+`exec:` roda um comando que imprime o segredo (1Password, HashiCorp Vault, a CLI de uma nuvem) e
+`file:` lê de um arquivo. A referência é o valor inteiro do header, então o que ela devolve
+precisa ser o header completo, como `Basic abc...`. O comando só enxerga as variáveis que você
+listar em `secrets.vault_env` no `config.json`; no 1Password, `OP_SERVICE_ACCOUNT_TOKEN`. Se o
+valor não puder ser obtido, a chamada não é feita.
+
 ## O que a mantém segura
 
 - O endereço e a chave ficam na configuração e nunca chegam ao modelo.

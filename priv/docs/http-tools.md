@@ -25,6 +25,22 @@ Then grant an agent `http__<name>` (or `http__*`) with `manage_agent` (add_tool)
 `auto_approve` if it has to run with nobody to approve each call. CLI: `mix pepe http add|list|remove`.
 Dashboard: **HTTP calls**. Website docs: `http-tools`.
 
+## A key that lives in a vault
+
+A header value can be `exec:<command>` or `file:<path>` instead of `${ENV_VAR}`, for example
+`exec:op read 'op://Vault/item/field'` for 1Password. No environment variable and no server
+change is needed for the key itself, and you never see it. Rules:
+
+- The reference is the whole header value, so the command must print the full header
+  (`Basic abc...`, `Bearer abc...`). From a username and password:
+  `exec:printf 'Basic %s' "$(printf '%s:%s' "$(op read 'op://V/i/username')" "$(op read 'op://V/i/password')" | base64 | tr -d '\n')"`
+- The command only sees the variables named in `secrets.vault_env` in `config.json`
+  (for 1Password, `OP_SERVICE_ACCOUNT_TOKEN`). Having it in `expose_env` is not enough.
+- If it cannot be resolved, the call is not made and the error says which header failed.
+
+So do not report that a key "is not available on the server" when you can read it from a vault:
+point the header at it, make one real call, and report the HTTP status you got.
+
 ## When the call guards personal data
 
 The check that the person asking owns the account belongs in the endpoint, not in you. Prefer an

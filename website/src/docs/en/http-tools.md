@@ -45,6 +45,21 @@ has to run on its own, with nobody there to approve, also lists it in `auto_appr
 mix pepe agent ... # add http__send_pin to its tools and to auto_approve
 ```
 
+## A key kept in a vault
+
+A header can point at your vault instead of an environment variable, so the key never has to be
+copied to the server:
+
+```bash
+--header "Authorization: exec:op read 'op://Vault/item/field'"
+```
+
+`exec:` runs a command that prints the secret (1Password, HashiCorp Vault, a cloud CLI) and
+`file:` reads it from a file. The reference is the whole header value, so what it returns must be
+the full header, such as `Basic abc...`. The command only sees the variables you name in
+`secrets.vault_env` in `config.json`, for 1Password `OP_SERVICE_ACCOUNT_TOKEN`. If the value
+cannot be resolved, the call is not made.
+
 ## What keeps it safe
 
 - The address and the key live in the configuration and never reach the model.

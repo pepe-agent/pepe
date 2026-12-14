@@ -36,6 +36,12 @@ defmodule Pepe.HttpTools do
         }
       }
 
+  A header value, and the url, may also point at a vault instead of an environment variable:
+  `exec:<command>` or `file:<path>` (see `Pepe.Secrets.Vault`), so a key kept in 1Password
+  never has to be copied into the server's environment. The reference is the whole value. A
+  vault command only sees the variables named in `secrets.vault_env`. A reference that cannot
+  be resolved stops the call: it is never sent half-authenticated.
+
   `method` is GET (parameters go in the query string) or POST/PUT/PATCH/DELETE (parameters go
   in a JSON body). `params` types are `string`, `integer`, `number` and `boolean`.
   """
@@ -63,6 +69,26 @@ defmodule Pepe.HttpTools do
   @doc "Is this a name that can be used for a connection? Lowercase words joined by a single underscore."
   @spec valid_name?(term()) :: boolean()
   def valid_name?(name), do: is_binary(name) and name != "" and Regex.match?(@name_format, name)
+
+  @doc """
+  What to tell whoever just saved a connection when a header's reference cannot be resolved
+  right now, or `""` when all of them can. Said at save time so a missing token or a locked
+  vault is found by the person (or agent) setting it up, not by the first customer whose
+  request fails. Names the header, never what it points at.
+  """
+  @spec credential_warning(map()) :: String.t()
+  def credential_warning(definition) do
+    case for {key, value} <- definition["headers"] || %{}, blank?(Config.interpolate(value)), do: key do
+      [] ->
+        ""
+
+      names ->
+        "\nWARNING: saved, but it will not work yet: the #{Enum.join(Enum.sort(names), ", ")} header could not be " <>
+          "resolved. For ${ENV_VAR}, the variable is not set on this server. To take the key from a vault instead, " <>
+          "make the whole header value a reference such as exec:op read 'op://Vault/item/field', and name the " <>
+          "variable the vault needs (OP_SERVICE_ACCOUNT_TOKEN for 1Password) in secrets.vault_env in config.json."
+    end
+  end
 
   @doc """
   One parameter written on a single line, the way the terminal and the dashboard take it:
@@ -107,7 +133,7 @@ defmodule Pepe.HttpTools do
       not valid_name?(name) ->
         {:error, "the name must be lowercase words joined by one underscore, like send_pin"}
 
-      not (is_binary(map["url"]) and String.match?(map["url"], ~r{^(https?://|\$\{)})) ->
+      not (is_binary(map["url"]) and String.match?(map["url"], ~r{^(https?://|\$\{|exec:|file:)})) ->
         {:error, "needs a url starting with http:// or https://"}
 
       method(map) not in @methods ->
@@ -250,13 +276,44 @@ defmodule Pepe.HttpTools do
   defp typed(_, _), do: :error
 
   defp request(cfg, args) do
+    with {:ok, url} <- resolve("the url", cfg["url"]),
+         {:ok, headers} <- headers(cfg) do
+      send_request(cfg, url, headers, args)
+    end
+  end
+
+  # A vault that is locked or a variable that is not set resolves to nothing. Calling anyway
+  # would reach the endpoint without its credential and come back as a puzzling 401, so the
+  # call stops here and says which piece is missing, never what it was supposed to hold.
+  defp resolve(what, value) do
+    case Config.interpolate(value) do
+      resolved when is_binary(resolved) and resolved != "" ->
+        {:ok, resolved}
+
+      _ ->
+        {:error,
+         "#{what} could not be resolved: the environment variable is not set, or the vault command failed " <>
+           "(it only sees the variables named in secrets.vault_env)"}
+    end
+  end
+
+  defp headers(cfg) do
+    Enum.reduce_while(cfg["headers"] || %{}, {:ok, []}, fn {key, value}, {:ok, acc} ->
+      case resolve("the #{key} header", value) do
+        {:ok, resolved} -> {:cont, {:ok, [{key, resolved} | acc]}}
+        error -> {:halt, error}
+      end
+    end)
+  end
+
+  defp send_request(cfg, url, headers, args) do
     method = method(cfg)
 
     opts =
       [
         method: method |> String.downcase() |> String.to_existing_atom(),
-        url: Config.interpolate(cfg["url"]),
-        headers: headers(cfg),
+        url: url,
+        headers: headers,
         redirect: false,
         retry: false,
         receive_timeout: timeout(cfg)
@@ -271,10 +328,6 @@ defmodule Pepe.HttpTools do
 
   defp payload("GET", args), do: [params: Enum.to_list(args)]
   defp payload(_method, args), do: [json: args]
-
-  defp headers(cfg) do
-    for {key, value} <- cfg["headers"] || %{}, into: [], do: {key, Config.interpolate(value)}
-  end
 
   defp timeout(cfg) do
     case cfg["timeout_ms"] do
