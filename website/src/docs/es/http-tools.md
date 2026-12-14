@@ -46,6 +46,21 @@ permisos, así que un agente que debe trabajar solo, sin nadie que apruebe, tamb
 mix pepe agent ... # pon http__send_pin en sus herramientas y en auto_approve
 ```
 
+## Una clave guardada en una bóveda
+
+El encabezado puede apuntar a tu bóveda en lugar de a una variable de entorno, así la clave no
+tiene que copiarse al servidor:
+
+```bash
+--header "Authorization: exec:op read 'op://Boveda/item/campo'"
+```
+
+`exec:` ejecuta un comando que imprime el secreto (1Password, HashiCorp Vault, la CLI de una nube)
+y `file:` lo lee de un archivo. La referencia es el valor completo del encabezado, así que lo que
+devuelve debe ser el encabezado entero, como `Basic abc...`. El comando solo ve las variables que
+indiques en `secrets.vault_env` en `config.json`; con 1Password, `OP_SERVICE_ACCOUNT_TOKEN`. Si el
+valor no se puede obtener, la llamada no se hace.
+
 ## Qué la mantiene segura
 
 - La dirección y la clave viven en la configuración y nunca llegan al modelo.

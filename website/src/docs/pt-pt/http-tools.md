@@ -45,6 +45,21 @@ inclui em `auto_approve`.
 mix pepe agent ... # põe http__send_pin nas ferramentas e no auto_approve
 ```
 
+## Uma chave guardada no cofre
+
+O header pode apontar para o teu cofre em vez de uma variável de ambiente, por isso a chave não
+tem de ser copiada para o servidor:
+
+```bash
+--header "Authorization: exec:op read 'op://Cofre/item/campo'"
+```
+
+`exec:` corre um comando que imprime o segredo (1Password, HashiCorp Vault, a CLI de uma cloud) e
+`file:` lê-o de um ficheiro. A referência é o valor inteiro do header, pelo que o que devolve tem
+de ser o header completo, como `Basic abc...`. O comando só vê as variáveis que indicares em
+`secrets.vault_env` no `config.json`; no 1Password, `OP_SERVICE_ACCOUNT_TOKEN`. Se o valor não
+puder ser obtido, a chamada não é feita.
+
 ## O que a mantém segura
 
 - O endereço e a chave ficam na configuração e nunca chegam ao modelo.

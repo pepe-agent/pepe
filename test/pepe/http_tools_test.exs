@@ -188,6 +188,48 @@ defmodule Pepe.HttpToolsTest do
     end
   end
 
+  describe "a header kept in a vault" do
+    defp vault_tool(reference) do
+      Config.put_http_tool("vaulted", %{
+        "description" => "d",
+        "url" => "https://hooks.example.com/v",
+        "headers" => %{"Authorization" => reference}
+      })
+    end
+
+    test "is read by running the command when the call is made" do
+      vault_tool("exec:printf 'Basic %s' abc123")
+      parent = self()
+
+      Mimic.stub(Req, :request, fn opts ->
+        send(parent, {:request, opts})
+        {:ok, %Req.Response{status: 200, body: "ok"}}
+      end)
+
+      assert {:ok, _} = HttpTools.call("http__vaulted", %{})
+      assert_receive {:request, opts}
+      assert opts[:headers] == [{"Authorization", "Basic abc123"}]
+    end
+
+    test "that cannot be read stops the call, naming the header and not the command" do
+      vault_tool("exec:false # op://Private/item/field")
+      Mimic.reject(&Req.request/1)
+
+      assert {:error, msg} = HttpTools.call("http__vaulted", %{})
+      assert msg =~ "the Authorization header could not be resolved"
+      assert msg =~ "secrets.vault_env"
+      refute msg =~ "op://"
+    end
+
+    test "an unset environment variable stops the call the same way" do
+      vault_tool("${PEPE_TEST_HTTP_UNSET}")
+      Mimic.reject(&Req.request/1)
+
+      assert {:error, msg} = HttpTools.call("http__vaulted", %{})
+      assert msg =~ "could not be resolved"
+    end
+  end
+
   describe "through the tool runner" do
     test "runs, and wraps the answer as untrusted text" do
       Mimic.stub(Req, :request, fn _ -> {:ok, %Req.Response{status: 200, body: %{"ok" => true}}} end)
