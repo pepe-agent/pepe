@@ -4671,7 +4671,8 @@ defmodule Mix.Tasks.Pepe do
 
   defp dispatch_agent_tools(agent, opts) do
     cond do
-      opts[:set] == "*" -> save_agent_tools(agent, Pepe.Tools.names())
+      # Every tool, keeping the HTTP calls and MCP tools it was already given one by one.
+      opts[:set] == "*" -> save_agent_tools(agent, Enum.uniq(Pepe.Tools.names() ++ agent.tools))
       opts[:set] -> with_known_tools(opts[:set], &save_agent_tools(agent, &1))
       opts[:add] -> with_known_tools(opts[:add], &save_agent_tools(agent, Enum.uniq(agent.tools ++ &1)))
       opts[:remove] -> save_agent_tools(agent, agent.tools -- parse_tools_opt(opts[:remove]))
@@ -4682,7 +4683,7 @@ defmodule Mix.Tasks.Pepe do
   defp with_known_tools(str, fun) do
     tools = parse_tools_opt(str)
 
-    case Enum.reject(tools, &(&1 in Pepe.Tools.names())) do
+    case Enum.reject(tools, &Pepe.Tools.grantable?/1) do
       [] -> fun.(tools)
       unknown -> error("unknown tool(s): #{Enum.join(unknown, ", ")}  (mix pepe agent tools NAME with no flag lists every tool)")
     end
@@ -4697,7 +4698,7 @@ defmodule Mix.Tasks.Pepe do
 
   defp list_agent_tools(agent) do
     info("#{agent.name}: #{format_tool_list(agent.tools)}")
-    info(dim("every tool: #{Enum.join(Pepe.Tools.names(), ", ")}"))
+    info(dim("every tool: #{Enum.join(Pepe.Tools.names() ++ Pepe.Tools.http_names(), ", ")}"))
   end
 
   defp format_tool_list([]), do: "(no tools)"

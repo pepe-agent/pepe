@@ -4203,6 +4203,19 @@ defmodule Pepe.Config do
     merged
   end
 
+  @doc "Add environment-variable names to `secrets.vault_env`, keeping the ones already there."
+  @spec add_vault_env([String.t()]) :: [String.t()]
+  def add_vault_env(names) when is_list(names) do
+    merged = Enum.uniq(vault_env() ++ Enum.map(names, &to_string/1))
+
+    update(fn config ->
+      secrets = Map.put(config["secrets"] || %{}, "vault_env", merged)
+      Map.put(config, "secrets", secrets)
+    end)
+
+    merged
+  end
+
   @doc """
   Whether to mask secret-shaped substrings in tool output before it reaches the model or the
   trace (`secrets.redact_output`, on by default). See `Pepe.Secrets.Redact`.

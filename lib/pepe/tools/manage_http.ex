@@ -39,7 +39,7 @@ defmodule Pepe.Tools.ManageHttp do
       "exec:op read 'op://Vault/item/field'" (1Password, or any command that prints the \
       secret) or "file:/path". So a key that lives in a vault needs no environment variable \
       and no change to the server: point the header at it. The command only sees the \
-      variables in secrets.vault_env (e.g. OP_SERVICE_ACCOUNT_TOKEN). The stored value must \
+      variables in secrets.vault_env (e.g. OP_SERVICE_ACCOUNT_TOKEN; config_set secrets.vault_env adds one). The stored value must \
       be the full header, such as "Basic abc..."; to build it from a username and password, \
       compose it inside the command. Actions:
       - add: needs `name` (lowercase, like send_pin), `url`, `description` (what the agent \
@@ -52,8 +52,8 @@ defmodule Pepe.Tools.ManageHttp do
       - remove: delete one - needs `name`.
 
       An agent reaches a connection as http__<name> (or http__* for all). After adding, \
-      grant it with manage_agent (add_tool), and list it in the agent's auto_approve if it \
-      has to run without a person approving each call.
+      grant it with manage_agent add_tool, and if the agent answers people with nobody to \
+      approve each call, also manage_agent allow_unattended with the same http__<name>.
       """,
       %{
         "type" => "object",
@@ -95,8 +95,8 @@ defmodule Pepe.Tools.ManageHttp do
       Config.put_http_tool(name, definition)
 
       saved =
-        "HTTP tool #{name} saved. Grant an agent http__#{name} with manage_agent (add_tool), " <>
-          "and list it in auto_approve if it has to run unattended."
+        "HTTP tool #{name} saved. Grant an agent http__#{name} with manage_agent add_tool, " <>
+          "and use allow_unattended for it if that agent has nobody to approve each call."
 
       secrets = Pepe.Secrets.plaintext_in(definition["headers"] || %{})
       {:ok, saved <> Pepe.Secrets.warning(secrets, "the HTTP tool #{name}") <> HttpTools.credential_warning(definition)}

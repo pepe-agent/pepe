@@ -460,7 +460,7 @@ defmodule PepeWeb.AgentsLive do
                   >ⓘ</span>
                 </label>
                 <div class="grid gap-2 sm:grid-cols-2">
-                  <.check_card :for={t <- Pepe.Tools.names()} name="tools[]" value={t}
+                  <.check_card :for={t <- tool_options(@edit_agent.tools)} name="tools[]" value={t}
                     checked={t in @edit_agent.tools} hint={tool_hint(t)} />
                 </div>
               </div>
@@ -722,6 +722,11 @@ defmodule PepeWeb.AgentsLive do
   defp tab_cls(active, tab), do: ["space-y-6", active != tab && "hidden"]
 
   # A short, one-line description for a tool, taken from its spec.
+  # The built-in tools, the fixed HTTP calls, and whatever else this agent already holds (an
+  # MCP tool, say): a grant with no checkbox would be dropped by the next save.
+  defp tool_options(held), do: Enum.uniq(Pepe.Tools.names() ++ Pepe.Tools.http_names() ++ held)
+
+  defp tool_hint("http__" <> name), do: get_in(Pepe.HttpTools.all(), [name, "description"]) || ""
   defp tool_hint(name), do: Pepe.Tools.summary(name)
 
   # Line up a checkbox's explanation with its label text, now that the paragraph is a

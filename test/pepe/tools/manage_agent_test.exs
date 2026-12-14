@@ -548,4 +548,84 @@ defmodule Pepe.Tools.ManageAgentTest do
       assert desc =~ "exempt_message_limit"
     end
   end
+
+  describe "fixed HTTP calls" do
+    setup do
+      Config.put_http_tool("send_pin", %{"url" => "https://hooks.example.com/pin", "description" => "Send a PIN"})
+      :ok
+    end
+
+    defp act(action, value, ctx), do: ManageAgent.run(%{"action" => action, "target" => "sales", "value" => value}, ctx)
+
+    test "granted like a tool, then allowed to run with nobody to approve" do
+      admin = ctx(["sales"])
+
+      assert {:ok, msg} = act("add_tool", "http__send_pin", admin)
+      assert msg =~ "allow_unattended"
+      assert "http__send_pin" in Config.get_agent("sales").tools
+      assert Config.get_agent("sales").auto_approve == []
+
+      assert {:ok, _} = act("allow_unattended", "http__send_pin", admin)
+      assert Config.get_agent("sales").auto_approve == ["http__send_pin"]
+
+      assert {:ok, _} = act("require_approval", "http__send_pin", admin)
+      assert Config.get_agent("sales").auto_approve == []
+    end
+
+    test "revoking the call takes its unattended grant with it" do
+      admin = ctx(["sales"])
+      act("add_tool", "http__send_pin", admin)
+      act("allow_unattended", "http__send_pin", admin)
+
+      assert {:ok, _} = act("remove_tool", "http__send_pin", admin)
+      assert Config.get_agent("sales").auto_approve == []
+    end
+
+    test "a call that does not exist is refused, naming the ones that do" do
+      assert {:error, msg} = act("add_tool", "http__nope", ctx(["sales"]))
+      assert msg =~ "http__send_pin"
+    end
+
+    test "only a named call the agent holds can run unattended" do
+      admin = ctx(["sales"])
+
+      assert {:error, msg} = act("allow_unattended", "http__send_pin", admin)
+      assert msg =~ "add_tool"
+
+      for tool <- ["read_file", "bash", "http__*", "*"] do
+        assert {:error, _} = act("allow_unattended", tool, admin)
+      end
+
+      assert Config.get_agent("sales").auto_approve == []
+    end
+
+    test "a run that has read outside content cannot drop the approval" do
+      admin = ctx(["sales"])
+      act("add_tool", "http__send_pin", admin)
+
+      assert {:error, msg} = act("allow_unattended", "http__send_pin", Map.put(admin, :tainted, true))
+      assert msg =~ "outside content"
+      assert Config.get_agent("sales").auto_approve == []
+    end
+  end
+
+  test "one MCP tool can run unattended, a whole server cannot" do
+    Config.update(&Map.put(&1, "mcp", %{"crm" => %{"command" => "true"}}))
+    admin = ctx(["sales"])
+    act = &ManageAgent.run(%{"action" => &1, "target" => "sales", "value" => &2}, admin)
+
+    act.("add_tool", "mcp__crm__find")
+    act.("add_tool", "mcp__crm__*")
+
+    assert {:ok, _} = act.("allow_unattended", "mcp__crm__find")
+    assert {:error, _} = act.("allow_unattended", "mcp__crm__*")
+    assert Config.get_agent("sales").auto_approve == ["mcp__crm__find"]
+  end
+
+  test "an MCP tool is granted when its server is configured" do
+    Config.update(&Map.put(&1, "mcp", %{"sentry" => %{"command" => "true"}}))
+
+    assert Pepe.Tools.grantable?("mcp__sentry__find_issues")
+    refute Pepe.Tools.grantable?("mcp__other__find_issues")
+  end
 end
