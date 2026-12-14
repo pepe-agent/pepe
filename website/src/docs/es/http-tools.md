@@ -51,6 +51,31 @@ Aprobación automática. Para concederla desde la terminal:
 mix pepe agent tools soporte --add http__send_pin
 ```
 
+## Autentícate una vez y úsalo en varias llamadas
+
+Una **credencial** es la forma de autenticarse que creas una sola vez, con un nombre, y eliges en
+cada llamada. Pepe arma el encabezado, así que no hay que hacer base64 a mano.
+
+| Tipo | Lo que indicas | Lo que se envía |
+| --- | --- | --- |
+| `basic` | usuario y contraseña | `Authorization: Basic …` |
+| `bearer` | token | `Authorization: Bearer …` |
+| `header` | nombre y valor del encabezado | ese encabezado, como `X-API-Key` |
+
+```bash
+mix pepe http credential add automatizacion --type basic \
+  --username "exec:op read 'op://Vault/automatizacion/username'" \
+  --password "exec:op read 'op://Vault/automatizacion/password'"
+
+mix pepe http add send_pin --url https://automation.example.com/webhook/send-pin \
+  --description "Envía un código de un solo uso." --credential automatizacion
+```
+
+En el panel es el botón **+ Nueva credencial** de la página **Llamadas HTTP**. En la conversación,
+pídeselo a un agente que tenga `manage_http`: "crea la credencial de la automatización con el
+usuario y la contraseña de mi bóveda y úsala en la llamada send_pin". Al cambiar la credencial,
+todas las llamadas que la usan la siguen.
+
 ## Una clave guardada en una bóveda
 
 El encabezado puede apuntar a tu bóveda en lugar de a una variable de entorno, así la clave no

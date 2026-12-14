@@ -50,6 +50,31 @@ Aprovação automática. Para a atribuir pelo terminal:
 mix pepe agent tools suporte --add http__send_pin
 ```
 
+## Autentica uma vez, usa em várias chamadas
+
+Uma **credencial** é a forma de autenticar que registas uma vez, com um nome, e escolhes em cada
+chamada. O Pepe monta o header, por isso não há base64 para fazer à mão.
+
+| Tipo | O que indicas | O que é enviado |
+| --- | --- | --- |
+| `basic` | utilizador e palavra-passe | `Authorization: Basic …` |
+| `bearer` | token | `Authorization: Bearer …` |
+| `header` | nome e valor do header | esse header, como `X-API-Key` |
+
+```bash
+mix pepe http credential add automacao --type basic \
+  --username "exec:op read 'op://Vault/automacao/username'" \
+  --password "exec:op read 'op://Vault/automacao/password'"
+
+mix pepe http add send_pin --url https://automation.example.com/webhook/send-pin \
+  --description "Envia um código de utilização única." --credential automacao
+```
+
+No painel é o botão **+ Nova credencial** na página **Chamadas HTTP**. Na conversa, pede a um
+agente que tenha `manage_http`: "cria a credencial da automação com o utilizador e a palavra-passe
+do meu cofre e usa-a na chamada send_pin". Ao alterares a credencial, todas as chamadas que a usam
+acompanham.
+
 ## Uma chave guardada no cofre
 
 O header pode apontar para o teu cofre em vez de uma variável de ambiente, por isso a chave não

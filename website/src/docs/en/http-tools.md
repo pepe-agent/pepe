@@ -50,6 +50,30 @@ Auto-approve. To grant it from the terminal:
 mix pepe agent tools support --add http__send_pin
 ```
 
+## Sign in once, use it in many calls
+
+A **credential** is a way of signing in that you set up once, under a name, and pick on each call.
+Pepe builds the header, so there is no base64 to do by hand.
+
+| Type | You give | What is sent |
+| --- | --- | --- |
+| `basic` | username and password | `Authorization: Basic …` |
+| `bearer` | token | `Authorization: Bearer …` |
+| `header` | header name and value | that header, such as `X-API-Key` |
+
+```bash
+mix pepe http credential add automation --type basic \
+  --username "exec:op read 'op://Vault/automation/username'" \
+  --password "exec:op read 'op://Vault/automation/password'"
+
+mix pepe http add send_pin --url https://automation.example.com/webhook/send-pin \
+  --description "Send a one-time code." --credential automation
+```
+
+In the dashboard it is **+ New credential** on the **HTTP calls** page. In a conversation, ask an
+agent that has `manage_http`: "create an automation credential with the username and password in my
+vault and use it on the send_pin call". Change the credential and every call that uses it follows.
+
 ## A key kept in a vault
 
 A header can point at your vault instead of an environment variable, so the key never has to be

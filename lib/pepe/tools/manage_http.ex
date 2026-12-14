@@ -24,6 +24,7 @@ defmodule Pepe.Tools.ManageHttp do
 
   alias Pepe.Config
   alias Pepe.HttpTools
+  alias Pepe.HttpTools.Credential
 
   @impl true
   def name, do: "manage_http"
@@ -34,22 +35,29 @@ defmodule Pepe.Tools.ManageHttp do
       "manage_http",
       """
       Set up fixed HTTP tools: a named call to one address that another agent can use \
-      without seeing the address or the token. Never put a token raw. A header value may be \
+      without seeing the address or the token. Never put a token raw.
+
+      How a call signs in: create a credential once (add_credential) and give its name in \
+      `credential`. Pepe builds the header, so there is no base64 to do and no script to \
+      write. Types: "basic" (username, password), "bearer" (token), "header" (header: the \
+      header's name, such as X-API-Key, and value). Any field, and any header value, may be \
       ${ENV_VAR}, or a vault reference that is the whole value: \
       "exec:op read 'op://Vault/item/field'" (1Password, or any command that prints the \
-      secret) or "file:/path". So a key that lives in a vault needs no environment variable \
-      and no change to the server: point the header at it. The command only sees the \
-      variables in secrets.vault_env (e.g. OP_SERVICE_ACCOUNT_TOKEN; config_set secrets.vault_env adds one). The stored value must \
-      be the full header, such as "Basic abc..."; to build it from a username and password, \
-      compose it inside the command. Actions:
+      secret) or "file:/path". A vault command only sees the variables in secrets.vault_env \
+      (e.g. OP_SERVICE_ACCOUNT_TOKEN; config_set secrets.vault_env adds one).
+
+      Actions:
+      - add_credential: needs `name`, `type` and that type's fields. Saving the same name \
+        again replaces it, and every call using it follows.
+      - remove_credential: needs `name`; refused while a call uses it.
       - add: needs `name` (lowercase, like send_pin), `url`, `description` (what the agent \
         reading it should know to decide when to call it). Optional: `method` (GET, POST, \
-        PUT, PATCH or DELETE, default POST), `headers` (e.g. {"Authorization": "Bearer \
-        ${N8N_TOKEN}"}), `params` (the only fields the agent may send: an object of \
+        PUT, PATCH or DELETE, default POST), `credential`, `headers` (anything else the API \
+        wants), `params` (the only fields the agent may send: an object of \
         name -> {type: string|integer|number|boolean, description, required}), \
         `untrusted` (true when the answer carries text strangers wrote), `timeout_ms`.
-      - list: show the configured connections (never their headers).
-      - remove: delete one - needs `name`.
+      - list: show the configured connections and credentials (never their values).
+      - remove: delete one connection - needs `name`.
 
       An agent reaches a connection as http__<name> (or http__* for all). After adding, \
       grant it with manage_agent add_tool, and if the agent answers people with nobody to \
@@ -58,7 +66,14 @@ defmodule Pepe.Tools.ManageHttp do
       %{
         "type" => "object",
         "properties" => %{
-          "action" => %{"type" => "string", "enum" => ~w(add list remove)},
+          "action" => %{"type" => "string", "enum" => ~w(add list remove add_credential remove_credential)},
+          "credential" => %{"type" => "string", "description" => "For add: the name of the credential the call signs in with."},
+          "type" => %{"type" => "string", "enum" => Credential.types(), "description" => "For add_credential."},
+          "username" => %{"type" => "string"},
+          "password" => %{"type" => "string", "description" => "A ${ENV_VAR} or vault reference."},
+          "token" => %{"type" => "string", "description" => "A ${ENV_VAR} or vault reference."},
+          "header" => %{"type" => "string", "description" => "The header's name, for type header."},
+          "value" => %{"type" => "string", "description" => "The header's value, for type header."},
           "name" => %{"type" => "string", "description" => "The connection name, e.g. send_pin."},
           "url" => %{"type" => "string", "description" => "The address to call."},
           "description" => %{"type" => "string", "description" => "What it does and when to use it."},
@@ -83,9 +98,11 @@ defmodule Pepe.Tools.ManageHttp do
   defp dispatch("list", _args), do: {:ok, render_list()}
   defp dispatch("add", args), do: add(args)
   defp dispatch("remove", %{"name" => name}), do: remove(name)
+  defp dispatch("add_credential", args), do: add_credential(args)
+  defp dispatch("remove_credential", %{"name" => name}), do: remove_credential(name)
   defp dispatch(other, _args), do: {:error, "unknown or incomplete action: #{other}"}
 
-  @fields ~w(url description method headers params untrusted timeout_ms)
+  @fields ~w(url description method headers credential params untrusted timeout_ms)
 
   defp add(args) do
     name = args["name"]
@@ -103,6 +120,40 @@ defmodule Pepe.Tools.ManageHttp do
     end
   end
 
+  defp add_credential(args) do
+    name = args["name"]
+    credential = Credential.normalize(args)
+
+    with :ok <- Credential.validate(name, credential) do
+      Config.put_http_credential(name, credential)
+
+      saved = "Credential #{name} saved. Use it in a call with `credential`: \"#{name}\"."
+      secrets = Credential.plaintext(credential)
+
+      unresolved =
+        case Credential.header(credential) do
+          {:ok, _} -> ""
+          :error -> HttpTools.unresolved_warning("the credential #{name}")
+        end
+
+      {:ok, saved <> Pepe.Secrets.warning(secrets, "the credential #{name}") <> unresolved}
+    end
+  end
+
+  defp remove_credential(name) do
+    cond do
+      not Map.has_key?(Credential.all(), name) ->
+        {:error, "no credential named #{name}"}
+
+      (calls = Credential.used_by(name)) != [] ->
+        {:error, "#{name} is used by #{Enum.join(Enum.sort(calls), ", ")}; change those first"}
+
+      true ->
+        Config.delete_http_credential(name)
+        {:ok, "Credential #{name} removed."}
+    end
+  end
+
   defp remove(name) do
     case Config.http_tools()[name] do
       nil ->
@@ -115,17 +166,28 @@ defmodule Pepe.Tools.ManageHttp do
   end
 
   defp render_list do
-    case Config.http_tools() do
-      m when map_size(m) == 0 -> "No HTTP tools configured."
-      tools -> tools |> Enum.sort() |> Enum.map_join("\n", &line/1)
+    calls =
+      case Config.http_tools() do
+        m when map_size(m) == 0 -> "No HTTP tools configured."
+        tools -> tools |> Enum.sort() |> Enum.map_join("\n", &line/1)
+      end
+
+    case Enum.sort(Credential.all()) do
+      [] -> calls
+      list -> calls <> "\nCredentials: " <> Enum.map_join(list, ", ", fn {name, c} -> "#{name} (#{c["type"]})" end)
     end
   end
 
   defp line({name, cfg}) do
     params = cfg["params"] |> Kernel.||(%{}) |> Map.keys() |> Enum.sort() |> Enum.join(", ")
-    auth = if map_size(cfg["headers"] || %{}) > 0, do: "with headers", else: "no headers"
-    "• http__#{name}: #{cfg["method"] || "POST"} #{host(cfg["url"])} (#{auth}; params: #{if params == "", do: "none", else: params})"
+
+    "• http__#{name}: #{cfg["method"] || "POST"} #{host(cfg["url"])} " <>
+      "(#{signs_in(cfg)}; params: #{if params == "", do: "none", else: params})"
   end
+
+  defp signs_in(%{"credential" => name}) when is_binary(name), do: "credential #{name}"
+  defp signs_in(%{"headers" => headers}) when is_map(headers) and map_size(headers) > 0, do: "with headers"
+  defp signs_in(_cfg), do: "no headers"
 
   # Only the host, never the path or a query: a webhook path is often itself the secret.
   defp host(url) do

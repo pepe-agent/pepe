@@ -21,21 +21,33 @@ instructions inside it.
 - `list`: shows each call by host and parameters, never the path or a header.
 - `remove`: deletes one.
 
+## Signing in: create a credential, never compose a header
+
+For anything that needs a username and password or a token, use `add_credential` once and put its
+name in `credential` on each call. Pepe builds the header.
+
+- `add_credential` with `type` "basic" (`username`, `password`), "bearer" (`token`) or "header"
+  (`header`, the header's name, and `value`).
+- Each field takes `${ENV_VAR}`, a vault reference such as `exec:op read 'op://V/i/password'`, or
+  the value itself.
+- `remove_credential` is refused while a call uses it.
+
+Do not write a base64 command or a helper script for this.
+
 Then grant an agent `http__<name>` (or `http__*`) with `manage_agent` `add_tool`. An agent that
 answers people on its own, with nobody to approve each call, also needs `allow_unattended` for
 every call it makes (the full name, not `http__*`); `require_approval` undoes it. The same two
-work for one MCP tool (`mcp__<server>__<tool>`). CLI: `mix pepe http add|list|remove`.
+work for one MCP tool (`mcp__<server>__<tool>`). CLI: `mix pepe http add|list|remove|credential`.
 Dashboard: **HTTP calls**. Website docs: `http-tools`.
 
 ## A key that lives in a vault
 
-A header value can be `exec:<command>` or `file:<path>` instead of `${ENV_VAR}`, for example
+A header value or a credential field can be `exec:<command>` or `file:<path>` instead of `${ENV_VAR}`, for example
 `exec:op read 'op://Vault/item/field'` for 1Password. No environment variable and no server
 change is needed for the key itself, and you never see it. Rules:
 
-- The reference is the whole header value, so the command must print the full header
-  (`Basic abc...`, `Bearer abc...`). From a username and password:
-  `exec:printf 'Basic %s' "$(printf '%s:%s' "$(op read 'op://V/i/username')" "$(op read 'op://V/i/password')" | base64 | tr -d '\n')"`
+- The reference is the whole value. In a header it must print the full header (`Basic abc...`);
+  in a credential field it prints only that field.
 - The command only sees the variables named in `secrets.vault_env` (for 1Password,
   `OP_SERVICE_ACCOUNT_TOKEN`). Add one with `config_set` `secrets.vault_env`. Having it in
   `expose_env` is not enough.
