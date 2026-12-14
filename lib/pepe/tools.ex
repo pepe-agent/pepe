@@ -155,6 +155,35 @@ defmodule Pepe.Tools do
     end)
   end
 
+  @doc """
+  Whether `name` is something an agent can be granted: a tool from `names/0`, a configured
+  fixed HTTP call (`http__<name>` or `http__*`), or a tool of a configured MCP server
+  (`mcp__<server>__<tool>`). The one answer for every surface that grants a tool.
+  """
+  @spec grantable?(String.t()) :: boolean()
+  def grantable?(name), do: name in names() or external?(name)
+
+  @doc "The fixed HTTP calls as tool names: granted like tools, but not listed by `names/0`."
+  @spec http_names() :: [String.t()]
+  def http_names, do: Pepe.HttpTools.all() |> Map.keys() |> Enum.sort() |> Enum.map(&Pepe.HttpTools.tool_name/1)
+
+  defp external?("http__*"), do: true
+
+  defp external?(name) do
+    cond do
+      Pepe.HttpTools.http_tool?(name) -> name in http_names()
+      Pepe.MCP.mcp_tool?(name) -> mcp_server_configured?(name)
+      true -> false
+    end
+  end
+
+  defp mcp_server_configured?("mcp__" <> rest) do
+    case String.split(rest, "__", parts: 2) do
+      [server, tool] when tool != "" -> Map.has_key?(Pepe.Config.mcp_servers(), server)
+      _ -> false
+    end
+  end
+
   @doc "Look up a tool module by name."
   def get(name), do: Map.get(by_name(), name)
 

@@ -19,7 +19,8 @@ defmodule Pepe.Tools.ManageAgent do
   its config.
 
   Actions: `list`, `get`, `create`, `rename`, `set_persona`, `set_model`, `set_utility_model`,
-  `set_triage_model`, `set_flag`, `add_tool`, `remove_tool`, `allow_route`, `deny_route`, `remember`.
+  `set_triage_model`, `set_flag`, `add_tool`, `remove_tool`, `allow_unattended`,
+  `require_approval`, `allow_route`, `deny_route`, `remember`.
 
   `rename`, `allow_route` and `deny_route` used to be their own standalone tools
   (`rename_agent`, `set_route`, and a self-grant shortcut `enable_tool`) - folded in here so
@@ -38,6 +39,9 @@ defmodule Pepe.Tools.ManageAgent do
   alias Pepe.AgentMap
   alias Pepe.Config
   alias Pepe.Config.Agent
+  alias Pepe.Permissions.Grant
+  alias Pepe.Permissions.Grants
+  alias Pepe.Permissions.SessionStore
   alias Pepe.Project
 
   @impl true
@@ -139,6 +143,12 @@ defmodule Pepe.Tools.ManageAgent do
             the folder twice per command. Turn it ON for "let me undo what its commands did".
       - add_tool / remove_tool: grant or revoke one tool on the target - needs
         `target`, `value` (the tool name).
+        A fixed HTTP call (`http__<name>`) and an MCP tool (`mcp__<server>__<tool>`) are
+        granted the same way.
+      - allow_unattended / require_approval: let the target run one fixed HTTP call or MCP
+        tool with nobody approving it, or go back to asking - needs `target`, `value` (the
+        full name, never `*`). An agent that answers customers on its own needs this for
+        every call it has to make.
       - allow_route / deny_route: add or remove a directed route FROM `target` TO another
         agent - needs `target` (the sender), `value` (the recipient). Directed: allowing
         target->value does not allow value->target.
@@ -155,7 +165,7 @@ defmodule Pepe.Tools.ManageAgent do
           "action" => %{
             "type" => "string",
             "enum" =>
-              ~w(list get create rename set_persona set_model set_utility_model set_triage_model set_flag add_tool remove_tool allow_route deny_route allow_account deny_account remember),
+              ~w(list get create rename set_persona set_model set_utility_model set_triage_model set_flag add_tool remove_tool allow_unattended require_approval allow_route deny_route allow_account deny_account remember),
             "description" => "What to do."
           },
           "target" => %{"type" => "string", "description" => "The agent to act on."},
@@ -209,6 +219,15 @@ defmodule Pepe.Tools.ManageAgent do
   defp change("set_flag", target, args, _admin, ctx), do: set_flag(target, args["flag"], args["value"], ctx)
   defp change("allow_account", target, args, _admin, ctx), do: allow_account(target, args, ctx)
   defp change("create", target, args, admin, _ctx), do: create(target, args, admin)
+
+  # Taking the approval away from a call is a trust decision: not one a run that has read
+  # outside content gets to make.
+  defp change("allow_unattended", target, args, _admin, ctx) do
+    if Pepe.Permissions.tainted?(ctx),
+      do: {:error, "this conversation has read outside content, so it can't let a call run without approval"},
+      else: dispatch("allow_unattended", target, args)
+  end
+
   defp change(action, target, args, _admin, _ctx), do: dispatch(action, target, args)
 
   defp with_warning({:ok, message}, before) do
@@ -299,20 +318,51 @@ defmodule Pepe.Tools.ManageAgent do
   defp dispatch("add_tool", target, args) do
     with {:ok, tool} <- fetch(args, "value"),
          {:ok, agent} <- get(target) do
-      if tool in Pepe.Tools.names() do
-        Config.put_agent(%{agent | tools: Enum.uniq(agent.tools ++ [tool])})
-        {:ok, "Granted #{tool} to #{target}."}
+      if Pepe.Tools.grantable?(tool) do
+        Config.add_agent_tool(target, tool)
+        {:ok, "Granted #{tool} to #{target}." <> unattended_hint(agent, tool)}
       else
-        {:error, "unknown tool: #{tool}"}
+        {:error, "unknown tool: #{tool}#{http_calls_note()}"}
       end
     end
   end
 
   defp dispatch("remove_tool", target, args) do
     with {:ok, tool} <- fetch(args, "value"),
-         {:ok, agent} <- get(target) do
-      Config.put_agent(%{agent | tools: List.delete(agent.tools, tool)})
+         {:ok, _agent} <- get(target) do
+      # A grant that runs unattended goes with the tool: granting it again later starts by asking.
+      Config.remove_agent_tool(target, tool)
+      SessionStore.disallow_everywhere(tool)
       {:ok, "Revoked #{tool} from #{target}."}
+    end
+  end
+
+  # Only for one external call at a time (a fixed HTTP call, or one tool of an MCP server),
+  # named in full: it is a connection somebody set up, doing one thing. A shell or a file tool
+  # can do anything, so those stay with the dashboard and the terminal.
+  defp dispatch("allow_unattended", target, args) do
+    with {:ok, tool} <- fetch(args, "value"),
+         {:ok, agent} <- get(target),
+         :ok <- ensure_held_call(agent, target, tool) do
+      if Enum.any?(agent.auto_approve, &Grant.wildcard?/1) do
+        {:ok, "#{target} already runs every tool without asking."}
+      else
+        Grants.grant(target, tool, "manage_agent")
+        {:ok, "#{target} can now run #{tool} without asking anyone."}
+      end
+    end
+  end
+
+  defp dispatch("require_approval", target, args) do
+    with {:ok, tool} <- fetch(args, "value"),
+         {:ok, agent} <- get(target) do
+      if Enum.any?(agent.auto_approve, &Grant.wildcard?/1) do
+        {:error, "#{target} runs every tool without asking; change that on the dashboard or the terminal."}
+      else
+        Config.revoke_tool(target, tool)
+        SessionStore.disallow_everywhere(tool)
+        {:ok, "#{target} asks before running #{tool} now."}
+      end
     end
   end
 
@@ -359,6 +409,43 @@ defmodule Pepe.Tools.ManageAgent do
   end
 
   defp dispatch(other, _target, _args), do: {:error, "unknown or incomplete action: #{other}"}
+
+  defp ensure_held_call(agent, target, tool) do
+    cond do
+      not single_external_call?(tool) ->
+        {:error,
+         "only one fixed HTTP call or MCP tool, named in full, can run unattended from here" <>
+           http_calls_note()}
+
+      tool not in agent.tools ->
+        {:error, "#{target} doesn't have #{tool}; grant it with add_tool first"}
+
+      true ->
+        :ok
+    end
+  end
+
+  # A wildcard would cover calls that do not exist yet.
+  defp single_external_call?(tool) do
+    (Pepe.HttpTools.http_tool?(tool) or Pepe.MCP.mcp_tool?(tool)) and
+      not String.ends_with?(tool, "*") and Pepe.Tools.grantable?(tool)
+  end
+
+  defp unattended_hint(agent, tool) do
+    if single_external_call?(tool) and not Grant.covers?(agent.auto_approve, tool, []) do
+      " It asks for approval on each call; if #{agent.name} answers people with nobody there to approve, " <>
+        "use allow_unattended with the same tool."
+    else
+      ""
+    end
+  end
+
+  defp http_calls_note do
+    case Pepe.Tools.http_names() do
+      [] -> ""
+      names -> ". HTTP calls: #{Enum.join(names, ", ")}"
+    end
+  end
 
   # Config.rename_agent/2 can only ever rename WITHIN an agent's current project (it derives
   # the bare name from `value` and reconstructs the handle from the target's own existing

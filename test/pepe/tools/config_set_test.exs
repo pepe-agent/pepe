@@ -87,6 +87,20 @@ defmodule Pepe.Tools.ConfigSetTest do
     end
   end
 
+  describe "secrets.vault_env" do
+    test "names a variable a vault command may see, without handing it to the shell" do
+      assert {:ok, msg} = ConfigSet.run(%{"setting" => "secrets.vault_env", "value" => "OP_SERVICE_ACCOUNT_TOKEN"}, @ctx)
+      assert msg =~ "OP_SERVICE_ACCOUNT_TOKEN"
+      assert Config.vault_env() == ["OP_SERVICE_ACCOUNT_TOKEN"]
+      assert Config.expose_env() == []
+    end
+
+    test "refuses something that is not a variable name" do
+      assert {:error, _} = ConfigSet.run(%{"setting" => "secrets.vault_env", "value" => "a secret value!"}, @ctx)
+      assert Config.vault_env() == []
+    end
+  end
+
   describe "secrets.expose_env" do
     test "valid UPPER_SNAKE names are added" do
       assert {:ok, msg} = ConfigSet.run(%{"setting" => "secrets.expose_env", "value" => "OP_SERVICE_ACCOUNT_TOKEN"}, @ctx)

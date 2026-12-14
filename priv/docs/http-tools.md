@@ -21,8 +21,10 @@ instructions inside it.
 - `list`: shows each call by host and parameters, never the path or a header.
 - `remove`: deletes one.
 
-Then grant an agent `http__<name>` (or `http__*`) with `manage_agent` (add_tool), and list it in
-`auto_approve` if it has to run with nobody to approve each call. CLI: `mix pepe http add|list|remove`.
+Then grant an agent `http__<name>` (or `http__*`) with `manage_agent` `add_tool`. An agent that
+answers people on its own, with nobody to approve each call, also needs `allow_unattended` for
+every call it makes (the full name, not `http__*`); `require_approval` undoes it. The same two
+work for one MCP tool (`mcp__<server>__<tool>`). CLI: `mix pepe http add|list|remove`.
 Dashboard: **HTTP calls**. Website docs: `http-tools`.
 
 ## A key that lives in a vault
@@ -34,8 +36,9 @@ change is needed for the key itself, and you never see it. Rules:
 - The reference is the whole header value, so the command must print the full header
   (`Basic abc...`, `Bearer abc...`). From a username and password:
   `exec:printf 'Basic %s' "$(printf '%s:%s' "$(op read 'op://V/i/username')" "$(op read 'op://V/i/password')" | base64 | tr -d '\n')"`
-- The command only sees the variables named in `secrets.vault_env` in `config.json`
-  (for 1Password, `OP_SERVICE_ACCOUNT_TOKEN`). Having it in `expose_env` is not enough.
+- The command only sees the variables named in `secrets.vault_env` (for 1Password,
+  `OP_SERVICE_ACCOUNT_TOKEN`). Add one with `config_set` `secrets.vault_env`. Having it in
+  `expose_env` is not enough.
 - If it cannot be resolved, the call is not made and the error says which header failed.
 
 So do not report that a key "is not available on the server" when you can read it from a vault:

@@ -86,7 +86,7 @@ defmodule Pepe.HttpTools do
         "\nWARNING: saved, but it will not work yet: the #{Enum.join(Enum.sort(names), ", ")} header could not be " <>
           "resolved. For ${ENV_VAR}, the variable is not set on this server. To take the key from a vault instead, " <>
           "make the whole header value a reference such as exec:op read 'op://Vault/item/field', and name the " <>
-          "variable the vault needs (OP_SERVICE_ACCOUNT_TOKEN for 1Password) in secrets.vault_env in config.json."
+          "variable the vault needs (OP_SERVICE_ACCOUNT_TOKEN for 1Password) in secrets.vault_env (config_set)."
     end
   end
 

@@ -41,8 +41,13 @@ An agent reaches a call as `http__<name>`: `http__send_pin` is one call, `http__
 them. Add it to the agent's tools. Every call goes through the permission gate, so an agent that
 has to run on its own, with nobody there to approve, also lists it in `auto_approve`.
 
+In a conversation, an agent that manages the other one does both: "give `support` the
+`send_pin` call and let it run without asking" (`manage_agent` `add_tool`, then
+`allow_unattended`). On the dashboard, tick the call under **Agents**, in Tools and in
+Auto-approve. To grant it from the terminal:
+
 ```bash
-mix pepe agent ... # add http__send_pin to its tools and to auto_approve
+mix pepe agent tools support --add http__send_pin
 ```
 
 ## A key kept in a vault
@@ -57,8 +62,9 @@ copied to the server:
 `exec:` runs a command that prints the secret (1Password, HashiCorp Vault, a cloud CLI) and
 `file:` reads it from a file. The reference is the whole header value, so what it returns must be
 the full header, such as `Basic abc...`. The command only sees the variables you name in
-`secrets.vault_env` in `config.json`, for 1Password `OP_SERVICE_ACCOUNT_TOKEN`. If the value
-cannot be resolved, the call is not made.
+`secrets.vault_env`, for 1Password `OP_SERVICE_ACCOUNT_TOKEN`. Ask an agent to add it
+(`config_set secrets.vault_env`) or write it in `config.json`. If the value cannot be resolved,
+the call is not made.
 
 ## What keeps it safe
 

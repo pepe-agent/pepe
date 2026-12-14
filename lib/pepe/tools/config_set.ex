@@ -59,7 +59,10 @@ defmodule Pepe.Tools.ConfigSet do
        &set_media_audio_model/1},
       {"secrets.expose_env",
        "env var NAME(S) (comma/space separated) to keep in your own shell past the scrub - " <>
-         "e.g. OP_SERVICE_ACCOUNT_TOKEN, so you can run a vault CLI yourself. Additive; never a secret value", &set_expose_env/1}
+         "e.g. OP_SERVICE_ACCOUNT_TOKEN, so you can run a vault CLI yourself. Additive; never a secret value", &set_expose_env/1},
+      {"secrets.vault_env",
+       "env var NAME(S) a vault command may see when Pepe resolves an exec: reference (a key in an HTTP call header, " <>
+         "a model key) - e.g. OP_SERVICE_ACCOUNT_TOKEN for 1Password. Additive; never a secret value", &set_vault_env/1}
     ]
   end
 
@@ -134,6 +137,23 @@ defmodule Pepe.Tools.ConfigSet do
   # call, and tool-output redaction still masks the values, so a name added here lets the agent
   # *use* a token, not print it.
   defp set_expose_env(value) do
+    with {:ok, names} <- env_names(value) do
+      merged = Config.add_expose_env(names)
+      {:ok, "secrets.expose_env -> #{Enum.join(merged, ", ")} (takes effect on your next command)"}
+    end
+  end
+
+  # What a vault command run by Pepe itself may see. It does not put the variable in the
+  # agent's shell: that is `expose_env`, a separate and wider decision.
+  defp set_vault_env(value) do
+    with {:ok, names} <- env_names(value) do
+      merged = Config.add_vault_env(names)
+      Pepe.Secrets.Vault.flush()
+      {:ok, "secrets.vault_env -> #{Enum.join(merged, ", ")}"}
+    end
+  end
+
+  defp env_names(value) do
     names = value |> String.split(~r/[,\s]+/, trim: true) |> Enum.reject(&(&1 == ""))
 
     cond do
@@ -144,8 +164,7 @@ defmodule Pepe.Tools.ConfigSet do
         {:error, "not a valid env var name (use UPPER_SNAKE, e.g. OP_SERVICE_ACCOUNT_TOKEN)"}
 
       true ->
-        merged = Config.add_expose_env(names)
-        {:ok, "secrets.expose_env -> #{Enum.join(merged, ", ")} (takes effect on your next command)"}
+        {:ok, names}
     end
   end
 
@@ -214,6 +233,13 @@ defmodule Pepe.Tools.ConfigSet do
     do: to_string(Config.telegram()["require_mention"] != false)
 
   defp current("telegram.enabled"), do: to_string(Config.telegram()["enabled"] != false)
+
+  defp current("secrets.vault_env") do
+    case Config.vault_env() do
+      [] -> "(none)"
+      names -> Enum.join(names, ", ")
+    end
+  end
 
   defp current("secrets.expose_env") do
     case Config.expose_env() do

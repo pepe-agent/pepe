@@ -42,8 +42,13 @@ son todas. Añádela a la lista de herramientas del agente. Cada llamada pasa po
 permisos, así que un agente que debe trabajar solo, sin nadie que apruebe, también la incluye en
 `auto_approve`.
 
+En la conversación, un agente que administra al otro hace las dos cosas: "dale a `soporte`
+la llamada `send_pin` y que la ejecute sin preguntar" (`manage_agent` `add_tool` y después
+`allow_unattended`). En el panel, marca la llamada en **Agentes**, en Herramientas y en
+Aprobación automática. Para concederla desde la terminal:
+
 ```bash
-mix pepe agent ... # pon http__send_pin en sus herramientas y en auto_approve
+mix pepe agent tools soporte --add http__send_pin
 ```
 
 ## Una clave guardada en una bóveda
@@ -58,8 +63,9 @@ tiene que copiarse al servidor:
 `exec:` ejecuta un comando que imprime el secreto (1Password, HashiCorp Vault, la CLI de una nube)
 y `file:` lo lee de un archivo. La referencia es el valor completo del encabezado, así que lo que
 devuelve debe ser el encabezado entero, como `Basic abc...`. El comando solo ve las variables que
-indiques en `secrets.vault_env` en `config.json`; con 1Password, `OP_SERVICE_ACCOUNT_TOKEN`. Si el
-valor no se puede obtener, la llamada no se hace.
+indiques en `secrets.vault_env`; con 1Password, `OP_SERVICE_ACCOUNT_TOKEN`. Pídele a un agente
+que la añada (`config_set secrets.vault_env`) o escríbela en `config.json`. Si el valor no se
+puede obtener, la llamada no se hace.
 
 ## Qué la mantiene segura
 
