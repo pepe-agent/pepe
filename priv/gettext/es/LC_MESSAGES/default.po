@@ -573,7 +573,7 @@ msgstr "Clave de API"
 msgid "Add bot"
 msgstr "Agregar bot"
 
-#: lib/pepe_web/live/agents_live.ex:968
+#: lib/pepe_web/live/agents_live.ex:973
 #, elixir-autogen, elixir-format
 msgid "Agent %{name} saved."
 msgstr "Agente %{name} guardado."
@@ -616,7 +616,8 @@ msgstr "Token del bot"
 #: lib/pepe_web/live/dash_ui.ex:690
 #: lib/pepe_web/live/db_connections_live.ex:205
 #: lib/pepe_web/live/hooks_live.ex:115
-#: lib/pepe_web/live/http_tools_live.ex:222
+#: lib/pepe_web/live/http_tools_live.ex:261
+#: lib/pepe_web/live/http_tools_live.ex:313
 #: lib/pepe_web/live/learning_live.ex:96
 #: lib/pepe_web/live/models_live.ex:330
 #: lib/pepe_web/live/models_live.ex:443
@@ -699,7 +700,8 @@ msgstr "Desactivar"
 #: lib/pepe_web/live/channels_live.ex:281
 #: lib/pepe_web/live/connections_component.ex:107
 #: lib/pepe_web/live/db_connections_live.ex:132
-#: lib/pepe_web/live/http_tools_live.ex:160
+#: lib/pepe_web/live/http_tools_live.ex:202
+#: lib/pepe_web/live/http_tools_live.ex:228
 #: lib/pepe_web/live/models_live.ex:349
 #: lib/pepe_web/live/plugin_accounts_component.ex:41
 #: lib/pepe_web/live/projects_live.ex:93
@@ -713,7 +715,8 @@ msgstr "Editar"
 #: lib/pepe_web/live/agents_live.ex:259
 #: lib/pepe_web/live/channels_live.ex:397
 #: lib/pepe_web/live/db_connections_live.ex:159
-#: lib/pepe_web/live/http_tools_live.ex:182
+#: lib/pepe_web/live/http_tools_live.ex:238
+#: lib/pepe_web/live/http_tools_live.ex:269
 #: lib/pepe_web/live/models_live.ex:368
 #: lib/pepe_web/live/projects_live.ex:140
 #: lib/pepe_web/live/scheduled_live.ex:126
@@ -778,7 +781,8 @@ msgstr "Modelos"
 #: lib/pepe_web/live/board_live.ex:141
 #: lib/pepe_web/live/channels_live.ex:553
 #: lib/pepe_web/live/db_connections_live.ex:167
-#: lib/pepe_web/live/http_tools_live.ex:190
+#: lib/pepe_web/live/http_tools_live.ex:245
+#: lib/pepe_web/live/http_tools_live.ex:277
 #: lib/pepe_web/live/models_live.ex:373
 #: lib/pepe_web/live/models_live.ex:464
 #: lib/pepe_web/live/projects_live.ex:150
@@ -836,7 +840,8 @@ msgstr "Ejecutar ahora"
 #: lib/pepe_web/live/connections_component.ex:97
 #: lib/pepe_web/live/db_connections_live.ex:204
 #: lib/pepe_web/live/hooks_live.ex:114
-#: lib/pepe_web/live/http_tools_live.ex:221
+#: lib/pepe_web/live/http_tools_live.ex:260
+#: lib/pepe_web/live/http_tools_live.ex:312
 #: lib/pepe_web/live/learning_live.ex:95
 #: lib/pepe_web/live/models_live.ex:442
 #: lib/pepe_web/live/models_live.ex:498
@@ -1592,6 +1597,7 @@ msgstr ""
 #: lib/pepe_web/controllers/login_controller.ex:115
 #: lib/pepe_web/live/db_connections_live.ex:177
 #: lib/pepe_web/live/hooks_live.ex:188
+#: lib/pepe_web/live/http_tools_live.ex:113
 #, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "Contraseña"
@@ -1746,7 +1752,7 @@ msgstr "No válido: %{msg}"
 #: lib/pepe_web/live/connections_component.ex:172
 #: lib/pepe_web/live/connections_component.ex:422
 #: lib/pepe_web/live/db_connections_live.ex:162
-#: lib/pepe_web/live/http_tools_live.ex:185
+#: lib/pepe_web/live/http_tools_live.ex:272
 #: lib/pepe_web/live/projects_live.ex:143
 #: lib/pepe_web/live/scheduled_live.ex:128
 #: lib/pepe_web/live/tool_servers_live.ex:199
@@ -2180,7 +2186,7 @@ msgid "Refused: the security scan flagged this plugin as dangerous."
 msgstr "Rechazado: el análisis de seguridad marcó este plugin como peligroso."
 
 #: lib/pepe_web/live/agents_live.ex:370
-#: lib/pepe_web/live/agents_live.ex:760
+#: lib/pepe_web/live/agents_live.ex:765
 #: lib/pepe_web/live/chat_live.ex:344
 #: lib/pepe_web/live/models_live.ex:420
 #: lib/pepe_web/live/plugins_live.ex:113
@@ -2906,7 +2912,7 @@ msgstr ""
 msgid "empty Enter to finish"
 msgstr "Enter vacío para terminar"
 
-#: lib/mix/tasks/pepe.ex:6478
+#: lib/mix/tasks/pepe.ex:6479
 #, elixir-autogen, elixir-format
 msgid "language set to %{code}"
 msgstr "idioma cambiado a %{code}"
@@ -2926,17 +2932,17 @@ msgstr "n: página siguiente, p: página anterior"
 msgid "page %{page}/%{pages}"
 msgstr "página %{page}/%{pages}"
 
-#: lib/mix/tasks/pepe.ex:6255
+#: lib/mix/tasks/pepe.ex:6256
 #, elixir-autogen, elixir-format
 msgid " (a ${ENV_VAR} reference is fine)"
 msgstr " (puedes usar una referencia ${ENV_VAR})"
 
-#: lib/mix/tasks/pepe.ex:6256
+#: lib/mix/tasks/pepe.ex:6257
 #, elixir-autogen, elixir-format
 msgid " (optional)"
 msgstr " (opcional)"
 
-#: lib/mix/tasks/pepe.ex:6264
+#: lib/mix/tasks/pepe.ex:6265
 #, elixir-autogen, elixir-format
 msgid "\"%{field}\" is required. Please enter it (a ${ENV_VAR} reference is fine)."
 msgstr ""
@@ -3409,7 +3415,7 @@ msgstr "escribe fuera de su espacio de trabajo"
 msgid "Projects"
 msgstr "Proyectos"
 
-#: lib/pepe_web/live/agents_live.ex:978
+#: lib/pepe_web/live/agents_live.ex:983
 #, elixir-autogen, elixir-format
 msgid "Couldn't save %{name}: the name must be letters, digits, - or _."
 msgstr ""
@@ -3802,7 +3808,7 @@ msgstr "Esta card sigue en ejecución. ¿Archivarla igualmente?"
 msgid "%{n} runs"
 msgstr "%{n} ejecuciones"
 
-#: lib/pepe_web/live/agents_live.ex:944
+#: lib/pepe_web/live/agents_live.ex:949
 #, elixir-autogen, elixir-format
 msgid "An agent named %{name} already exists (maybe with different capitalization)."
 msgstr "Ya existe un agente llamado %{name} (quizá con otras mayúsculas)."
@@ -4159,7 +4165,7 @@ msgstr "debe ser \"project\" o \"bare\" en modo agent_field"
 msgid "project"
 msgstr "proyecto"
 
-#: lib/pepe_web/live/agents_live.ex:771
+#: lib/pepe_web/live/agents_live.ex:776
 #, elixir-autogen, elixir-format
 msgid "(builtin)"
 msgstr "(integrado)"
@@ -4247,7 +4253,7 @@ msgstr "%{n} verificaciones hasta ahora"
 msgid "%{n} tokens"
 msgstr "%{n} tokens"
 
-#: lib/pepe_web/live/agents_live.ex:764
+#: lib/pepe_web/live/agents_live.ex:769
 #, elixir-autogen, elixir-format
 msgid "+ Add an agent..."
 msgstr "+ Añadir un agente..."
@@ -4479,7 +4485,7 @@ msgstr "Próxima verificación %{at}"
 msgid "No"
 msgstr "No"
 
-#: lib/pepe_web/live/agents_live.ex:767
+#: lib/pepe_web/live/agents_live.ex:772
 #, elixir-autogen, elixir-format
 msgid "No other agent in this project to pick."
 msgstr "No hay otros agentes en este proyecto."
@@ -6189,7 +6195,7 @@ msgstr ""
 "Ya existe una conexión de modelo llamada %{name}, así que esta se guardó "
 "como %{final}."
 
-#: lib/pepe_web/live/agents_live.ex:790
+#: lib/pepe_web/live/agents_live.ex:795
 #, elixir-autogen, elixir-format
 msgid "A model on your machine hides names and free text, and can put them back in the reply."
 msgstr ""
@@ -6607,7 +6613,7 @@ msgid "Fill in the details, then paste the Webhook URL into the provider's setti
 msgstr ""
 "Completa los datos y pega la URL del webhook en los ajustes del proveedor."
 
-#: lib/pepe_web/live/agents_live.ex:789
+#: lib/pepe_web/live/agents_live.ex:794
 #, elixir-autogen, elixir-format
 msgid "Finds CPF, emails, card and phone numbers"
 msgstr "Encuentra CPF, correos, tarjetas y teléfonos"
@@ -6891,7 +6897,7 @@ msgstr ""
 msgid "Mark unused after (days)"
 msgstr "Marcar sin uso después de (días)"
 
-#: lib/pepe_web/live/agents_live.ex:792
+#: lib/pepe_web/live/agents_live.ex:797
 #, elixir-autogen, elixir-format
 msgid "Microsoft Presidio service, reached over HTTP"
 msgstr "Servicio Microsoft Presidio, al que se accede por HTTP"
@@ -7705,6 +7711,7 @@ msgstr ""
 "Se usan en orden si falla el modelo principal. La mayoría puede omitirlo."
 
 #: lib/pepe_web/live/hooks_live.ex:187
+#: lib/pepe_web/live/http_tools_live.ex:112
 #, elixir-autogen, elixir-format
 msgid "Username"
 msgstr "Usuario"
@@ -7854,7 +7861,7 @@ msgstr "Ya tienes la última versión."
 msgid "Your own patterns"
 msgstr "Tus propios patrones"
 
-#: lib/pepe_web/live/agents_live.ex:791
+#: lib/pepe_web/live/agents_live.ex:796
 #, elixir-autogen, elixir-format
 msgid "Your own service that hides personal data"
 msgstr "Tu propio servicio que oculta datos personales"
@@ -9043,144 +9050,250 @@ msgstr "Opcional. Un script que se ejecuta tras la respuesta, con lo que imprimi
 msgid "Then, once it answered"
 msgstr "Después, cuando responda"
 
-#: lib/pepe_web/live/http_tools_live.ex:182
+#: lib/pepe_web/live/http_tools_live.ex:269
 #, elixir-autogen, elixir-format
 msgid "+ New HTTP call"
 msgstr "+ Nueva llamada HTTP"
 
-#: lib/pepe_web/live/http_tools_live.ex:151
+#: lib/pepe_web/live/http_tools_live.ex:193
 #, elixir-autogen, elixir-format
 msgid "+ New call"
 msgstr "+ Nueva llamada"
 
-#: lib/pepe_web/live/http_tools_live.ex:199
+#: lib/pepe_web/live/http_tools_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "Address"
 msgstr "Dirección"
 
-#: lib/pepe_web/live/http_tools_live.ex:152
+#: lib/pepe_web/live/http_tools_live.ex:194
 #, elixir-autogen, elixir-format
 msgid "Back to calls"
 msgstr "Volver a las llamadas"
 
-#: lib/pepe_web/live/http_tools_live.ex:166
+#: lib/pepe_web/live/http_tools_live.ex:208
 #, elixir-autogen, elixir-format
 msgid "Call"
 msgstr "Llamada"
 
-#: lib/pepe_web/live/http_tools_live.ex:213
+#: lib/pepe_web/live/http_tools_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Fields"
 msgstr "Campos"
 
-#: lib/pepe_web/live/http_tools_live.ex:167
-#: lib/pepe_web/live/http_tools_live.ex:211
+#: lib/pepe_web/live/http_tools_live.ex:209
+#: lib/pepe_web/live/http_tools_live.ex:302
 #, elixir-autogen, elixir-format
 msgid "Fields the agent fills in"
 msgstr "Campos que rellena el agente"
 
-#: lib/pepe_web/live/http_tools_live.ex:282
+#: lib/pepe_web/live/http_tools_live.ex:435
 #, elixir-autogen, elixir-format
 msgid "HTTP call %{name} saved. Give an agent http__%{name} to use it."
 msgstr "Llamada HTTP %{name} guardada. Dale a un agente http__%{name} para que la use."
 
 #: lib/pepe_web/live/dash_ui.ex:541
-#: lib/pepe_web/live/http_tools_live.ex:147
+#: lib/pepe_web/live/http_tools_live.ex:188
 #, elixir-autogen, elixir-format
 msgid "HTTP calls"
 msgstr "Llamadas HTTP"
 
-#: lib/pepe_web/live/http_tools_live.ex:150
+#: lib/pepe_web/live/http_tools_live.ex:191
 #, elixir-autogen, elixir-format
 msgid "HTTP calls docs ↗"
 msgstr "Docs de llamadas HTTP ↗"
 
-#: lib/pepe_web/live/http_tools_live.ex:206
+#: lib/pepe_web/live/http_tools_live.ex:297
 #, elixir-autogen, elixir-format
 msgid "Headers"
 msgstr "Encabezados"
 
-#: lib/pepe_web/live/http_tools_live.ex:204
+#: lib/pepe_web/live/http_tools_live.ex:291
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Clave"
 
-#: lib/pepe_web/live/http_tools_live.ex:148
+#: lib/pepe_web/live/http_tools_live.ex:189
 #, elixir-autogen, elixir-format
 msgid "Lets an agent call one address that you chose, such as a webhook, without ever seeing the address or the key. The agent only fills in the fields you allow."
 msgstr "Permite que un agente llame a una dirección que tú elijas, como un webhook, sin llegar a ver ni la dirección ni la clave. El agente solo rellena los campos que permitas."
 
-#: lib/pepe_web/live/http_tools_live.ex:191
+#: lib/pepe_web/live/http_tools_live.ex:278
 #, elixir-autogen, elixir-format
 msgid "Lowercase letters, numbers and underscores. The agent uses it as http__ followed by this name."
 msgstr "Minúsculas, números y guiones bajos. El agente la usa como http__ seguido de este nombre."
 
-#: lib/pepe_web/live/http_tools_live.ex:197
+#: lib/pepe_web/live/http_tools_live.ex:284
 #, elixir-autogen, elixir-format
 msgid "Method"
 msgstr "Método"
 
-#: lib/pepe_web/live/http_tools_live.ex:170
+#: lib/pepe_web/live/http_tools_live.ex:212
 #, elixir-autogen, elixir-format
 msgid "Name for the agent"
 msgstr "Nombre para el agente"
 
-#: lib/pepe_web/live/http_tools_live.ex:176
+#: lib/pepe_web/live/http_tools_live.ex:221
 #, elixir-autogen, elixir-format
 msgid "No HTTP calls yet. Add one with “+ New call”."
 msgstr "Todavía no hay llamadas HTTP. Agrega una con “+ Nueva llamada”."
 
-#: lib/pepe_web/live/http_tools_live.ex:207
+#: lib/pepe_web/live/http_tools_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "One per line, as Name: value. Write keys as ${ENV_VAR} so they stay out of the settings file."
 msgstr "Una por línea, como Nombre: valor. Escribe las claves como ${ENV_VAR} para que no queden en el archivo de ajustes."
 
-#: lib/pepe_web/live/http_tools_live.ex:214
+#: lib/pepe_web/live/http_tools_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "One per line, as name:type, with required and a short description after it if you want. Types: string, integer, number, boolean. The agent cannot send anything else."
 msgstr "Uno por línea, como nombre:tipo, y después required y una descripción corta si quieres. Tipos: string, integer, number, boolean. El agente no puede enviar nada más."
 
-#: lib/pepe_web/live/http_tools_live.ex:161
+#: lib/pepe_web/live/http_tools_live.ex:203
 #, elixir-autogen, elixir-format
 msgid "Remove the HTTP call %{name}?"
 msgstr "¿Eliminar la llamada HTTP %{name}?"
 
-#: lib/pepe_web/live/http_tools_live.ex:192
+#: lib/pepe_web/live/http_tools_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "Renaming saves a new copy and deletes the old one. Update the agents that used the old name."
 msgstr "Al renombrar se guarda una copia nueva y se elimina la anterior. Actualiza los agentes que usaban el nombre anterior."
 
-#: lib/pepe_web/live/http_tools_live.ex:173
+#: lib/pepe_web/live/http_tools_live.ex:218
 #, elixir-autogen, elixir-format
 msgid "Sends a key in a header"
 msgstr "Envía una clave en un encabezado"
 
-#: lib/pepe_web/live/http_tools_live.ex:194
+#: lib/pepe_web/live/http_tools_live.ex:281
 #, elixir-autogen, elixir-format
 msgid "Sends a one-time code to the e-mail registered on an account."
 msgstr "Envía un código de un solo uso al correo registrado en una cuenta."
 
-#: lib/pepe_web/live/http_tools_live.ex:195
+#: lib/pepe_web/live/http_tools_live.ex:282
 #, elixir-autogen, elixir-format
 msgid "The agent reads this to decide when to use the call."
 msgstr "El agente lo lee para decidir cuándo usar la llamada."
 
-#: lib/pepe_web/live/http_tools_live.ex:216
+#: lib/pepe_web/live/http_tools_live.ex:307
 #, elixir-autogen, elixir-format
 msgid "The answer may contain text written by strangers"
 msgstr "La respuesta puede contener texto escrito por desconocidos"
 
-#: lib/pepe_web/live/http_tools_live.ex:188
+#: lib/pepe_web/live/http_tools_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "The call"
 msgstr "La llamada"
 
-#: lib/pepe_web/live/http_tools_live.ex:217
+#: lib/pepe_web/live/http_tools_live.ex:308
 #, elixir-autogen, elixir-format
 msgid "Turn this on when the answer can carry what customers typed. The agent then asks before using its other pre-approved tools."
 msgstr "Actívalo cuando la respuesta pueda incluir lo que escribieron los clientes. Entonces el agente pedirá permiso antes de usar sus otras herramientas preaprobadas."
 
-#: lib/pepe_web/live/http_tools_live.ex:194
+#: lib/pepe_web/live/http_tools_live.ex:281
 #, elixir-autogen, elixir-format
 msgid "What it does"
 msgstr "Qué hace"
+
+#: lib/pepe_web/live/http_tools_live.ex:192
+#: lib/pepe_web/live/http_tools_live.ex:238
+#, elixir-autogen, elixir-format
+msgid "+ New credential"
+msgstr "+ Nueva credencial"
+
+#: lib/pepe_web/live/http_tools_live.ex:257
+#, elixir-autogen, elixir-format
+msgid "A box left empty keeps the value already saved."
+msgstr "Un campo vacío conserva el valor ya guardado."
+
+#: lib/pepe_web/live/http_tools_live.ex:106
+#, elixir-autogen, elixir-format
+msgid "A header of the API's own"
+msgstr "Un encabezado propio de la API"
+
+#: lib/pepe_web/live/http_tools_live.ex:246
+#, elixir-autogen, elixir-format
+msgid "Calls refer to it by this name, so one change here reaches all of them."
+msgstr "Las llamadas la citan por este nombre, así que un cambio aquí llega a todas."
+
+#: lib/pepe_web/live/http_tools_live.ex:293
+#, elixir-autogen, elixir-format
+msgid "Credential"
+msgstr "Credencial"
+
+#: lib/pepe_web/live/http_tools_live.ex:397
+#, elixir-autogen, elixir-format
+msgid "Credential %{name} saved."
+msgstr "Credencial %{name} guardada."
+
+#: lib/pepe_web/live/http_tools_live.ex:223
+#, elixir-autogen, elixir-format
+msgid "Credentials"
+msgstr "Credenciales"
+
+#: lib/pepe_web/live/http_tools_live.ex:115
+#, elixir-autogen, elixir-format
+msgid "Header name"
+msgstr "Nombre del encabezado"
+
+#: lib/pepe_web/live/http_tools_live.ex:116
+#, elixir-autogen, elixir-format
+msgid "Header value"
+msgstr "Valor del encabezado"
+
+#: lib/pepe_web/live/http_tools_live.ex:243
+#, elixir-autogen, elixir-format
+msgid "How to sign in"
+msgstr "Cómo autenticarse"
+
+#: lib/pepe_web/live/http_tools_live.ex:110
+#, elixir-autogen, elixir-format
+msgid "None"
+msgstr "Ninguna"
+
+#: lib/pepe_web/live/http_tools_live.ex:229
+#, elixir-autogen, elixir-format
+msgid "Remove the credential %{name}?"
+msgstr "¿Eliminar la credencial %{name}?"
+
+#: lib/pepe_web/live/http_tools_live.ex:294
+#, elixir-autogen, elixir-format
+msgid "Set up a username and password, or a token, once with “+ New credential” and pick it here."
+msgstr "Crea una sola vez el usuario y la contraseña, o el token, con “+ Nueva credencial” y elígela aquí."
+
+#: lib/pepe_web/live/http_tools_live.ex:215
+#, elixir-autogen, elixir-format
+msgid "Signs in with %{name}"
+msgstr "Se autentica con %{name}"
+
+#: lib/pepe_web/live/http_tools_live.ex:409
+#, elixir-autogen, elixir-format
+msgid "Still used by %{calls}. Change those calls first."
+msgstr "Todavía la usan %{calls}. Cambia primero esas llamadas."
+
+#: lib/pepe_web/live/http_tools_live.ex:386
+#, elixir-autogen, elixir-format
+msgid "There is already a credential with this name."
+msgstr "Ya existe una credencial con este nombre."
+
+#: lib/pepe_web/live/http_tools_live.ex:114
+#, elixir-autogen, elixir-format
+msgid "Token"
+msgstr "Token"
+
+#: lib/pepe_web/live/http_tools_live.ex:105
+#, elixir-autogen, elixir-format
+msgid "Token (Bearer)"
+msgstr "Token (Bearer)"
+
+#: lib/pepe_web/live/http_tools_live.ex:248
+#, elixir-autogen, elixir-format
+msgid "Type"
+msgstr "Tipo"
+
+#: lib/pepe_web/live/http_tools_live.ex:104
+#, elixir-autogen, elixir-format
+msgid "Username and password"
+msgstr "Usuario y contraseña"
+
+#: lib/pepe_web/live/http_tools_live.ex:256
+#, elixir-autogen, elixir-format
+msgid "Write the value, ${ENV_VAR}, or where it is kept: exec:op read 'op://Vault/item/field' runs a command that prints it."
+msgstr "Escribe el valor, ${ENV_VAR}, o dónde se guarda: exec:op read 'op://Vault/item/field' ejecuta un comando que lo imprime."

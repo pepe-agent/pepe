@@ -3617,6 +3617,19 @@ defmodule Pepe.Config do
     end)
   end
 
+  @doc "Named ways of signing in that HTTP calls share: `%{name => %{type, ...}}`."
+  def http_credentials, do: load() |> Map.get("http_credentials", %{})
+
+  @doc "Create or replace a shared HTTP credential."
+  def put_http_credential(name, map) when is_binary(name) and is_map(map) do
+    update(fn config -> Map.update(config, "http_credentials", %{name => map}, &Map.put(&1, name, map)) end)
+  end
+
+  @doc "Delete a shared HTTP credential."
+  def delete_http_credential(name) do
+    update(fn config -> Map.update(config, "http_credentials", %{}, &Map.delete(&1, name)) end)
+  end
+
   ###
   ### db_connections (the `db_query` tool's Postgres connections)
   ###

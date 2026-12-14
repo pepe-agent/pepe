@@ -36,6 +36,9 @@ defmodule Pepe.HttpTools do
         }
       }
 
+  A way of signing in that several calls share is set up once, under a name, and a call says
+  `"credential": "name"` instead of carrying the header: see `Pepe.HttpTools.Credential`.
+
   A header value, and the url, may also point at a vault instead of an environment variable:
   `exec:<command>` or `file:<path>` (see `Pepe.Secrets.Vault`), so a key kept in 1Password
   never has to be copied into the server's environment. The reference is the whole value. A
@@ -47,6 +50,7 @@ defmodule Pepe.HttpTools do
   """
 
   alias Pepe.Config
+  alias Pepe.HttpTools.Credential
   alias Pepe.Security.ExternalContent
 
   @prefix "http__"
@@ -71,22 +75,37 @@ defmodule Pepe.HttpTools do
   def valid_name?(name), do: is_binary(name) and name != "" and Regex.match?(@name_format, name)
 
   @doc """
-  What to tell whoever just saved a connection when a header's reference cannot be resolved
-  right now, or `""` when all of them can. Said at save time so a missing token or a locked
-  vault is found by the person (or agent) setting it up, not by the first customer whose
-  request fails. Names the header, never what it points at.
+  What to tell whoever just saved a connection when a header's reference, or its credential,
+  cannot be resolved right now, or `""` when all of them can. Said at save time so a missing
+  token or a locked vault is found by the person (or agent) setting it up, not by the first
+  customer whose request fails. Names the header, never what it points at.
   """
   @spec credential_warning(map()) :: String.t()
   def credential_warning(definition) do
-    case for {key, value} <- definition["headers"] || %{}, blank?(Config.interpolate(value)), do: key do
-      [] ->
-        ""
+    headers =
+      for {key, value} <- definition["headers"] || %{}, blank?(Config.interpolate(value)), do: "the #{key} header"
 
-      names ->
-        "\nWARNING: saved, but it will not work yet: the #{Enum.join(Enum.sort(names), ", ")} header could not be " <>
-          "resolved. For ${ENV_VAR}, the variable is not set on this server. To take the key from a vault instead, " <>
-          "make the whole header value a reference such as exec:op read 'op://Vault/item/field', and name the " <>
-          "variable the vault needs (OP_SERVICE_ACCOUNT_TOKEN for 1Password) in secrets.vault_env (config_set)."
+    case Enum.sort(headers) ++ unresolved_credential(definition["credential"]) do
+      [] -> ""
+      what -> unresolved_warning(Enum.join(what, ", "))
+    end
+  end
+
+  @doc "The same warning for a shared credential on its own."
+  @spec unresolved_warning(String.t()) :: String.t()
+  def unresolved_warning(what) do
+    "\nWARNING: saved, but it will not work yet: #{what} could not be resolved. For ${ENV_VAR}, the variable " <>
+      "is not set on this server. To take a key from a vault instead, make the whole value a reference such as " <>
+      "exec:op read 'op://Vault/item/field', and name the variable the vault needs (OP_SERVICE_ACCOUNT_TOKEN " <>
+      "for 1Password) in secrets.vault_env (config_set)."
+  end
+
+  defp unresolved_credential(nil), do: []
+
+  defp unresolved_credential(name) do
+    case Credential.header(Credential.all()[name] || %{}) do
+      {:ok, _} -> []
+      :error -> ["the credential #{name}"]
     end
   end
 
@@ -143,11 +162,17 @@ defmodule Pepe.HttpTools do
         {:error, "needs a description, it is what the agent reads to decide when to use it"}
 
       true ->
-        validate_params(map["params"] || %{})
+        with :ok <- validate_credential(map["credential"]), do: validate_params(map["params"] || %{})
     end
   end
 
   def validate(_name, _map), do: {:error, "the definition must be an object"}
+
+  defp validate_credential(nil), do: :ok
+
+  defp validate_credential(name) do
+    if Map.has_key?(Credential.all(), name), do: :ok, else: {:error, "there is no credential named #{name}; create it first"}
+  end
 
   defp validate_params(params) when is_map(params) do
     Enum.find_value(params, :ok, fn {key, def} ->
@@ -298,12 +323,32 @@ defmodule Pepe.HttpTools do
   end
 
   defp headers(cfg) do
+    with {:ok, own} <- own_headers(cfg), do: sign(own, cfg["credential"])
+  end
+
+  defp own_headers(cfg) do
     Enum.reduce_while(cfg["headers"] || %{}, {:ok, []}, fn {key, value}, {:ok, acc} ->
       case resolve("the #{key} header", value) do
         {:ok, resolved} -> {:cont, {:ok, [{key, resolved} | acc]}}
         error -> {:halt, error}
       end
     end)
+  end
+
+  defp sign(headers, nil), do: {:ok, headers}
+
+  # The credential wins over a header of the same name typed on the call: it is the one place
+  # somebody changes when the key rotates.
+  defp sign(headers, name) do
+    case Credential.header(Credential.all()[name] || %{}) do
+      {:ok, {key, value}} ->
+        {:ok, [{key, value} | Enum.reject(headers, fn {k, _} -> String.downcase(k) == String.downcase(key) end)]}
+
+      :error ->
+        {:error,
+         "the credential #{name} could not be resolved: it is missing, its environment variable is not set, " <>
+           "or the vault command failed (it only sees the variables named in secrets.vault_env)"}
+    end
   end
 
   defp send_request(cfg, url, headers, args) do

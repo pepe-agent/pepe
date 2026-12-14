@@ -151,8 +151,10 @@ the top scopes every page to one project. "CLI" below means `mix pepe ...` in a 
   Sentry's MCP" (`manage_mcp`); CLI `mix pepe mcp add|list|tools|login|logout|remove`.
 - HTTP calls, one fixed address an agent can call without seeing it or its key (docs: `http-tools`): dashboard
   **HTTP calls**; chat "let Support call our send-PIN webhook" (`manage_http`), then grant it as
-  `http__<name>`; CLI `mix pepe http add|list|remove`. A key kept in 1Password or another vault needs no server
-  variable: make the whole header value `exec:op read 'op://Vault/item/field'` (details in the doc).
+  `http__<name>`; CLI `mix pepe http add|list|remove|credential`. To sign in, create a credential once
+  (username and password, token, or the API's own header; `manage_http add_credential`) and name it on each
+  call. A key kept in 1Password or another vault needs no server variable: use
+  `exec:op read 'op://Vault/item/field'` as the value (details in the doc).
 - Databases, read-only questions over your own Postgres (docs: `database`): dashboard
   **Databases**; chat "add a connection to..." (`manage_db`), then ask questions (`db_query`);
   CLI `mix pepe db add|list|remove`.

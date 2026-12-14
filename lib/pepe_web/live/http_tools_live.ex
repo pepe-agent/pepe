@@ -11,6 +11,7 @@ defmodule PepeWeb.HttpToolsLive do
   alias Ecto.Changeset
   alias Pepe.Config
   alias Pepe.HttpTools
+  alias Pepe.HttpTools.Credential
 
   @methods ~w(POST GET PUT PATCH DELETE)
 
@@ -25,7 +26,11 @@ defmodule PepeWeb.HttpToolsLive do
        tools: Config.http_tools(),
        edit_tool: nil,
        submitted?: false,
-       form: blank_form()
+       form: blank_form(),
+       credentials: Credential.all(),
+       edit_credential: nil,
+       credential_form: credential_form(%{"type" => "basic"}),
+       credential_error: nil
      )}
   end
 
@@ -36,6 +41,7 @@ defmodule PepeWeb.HttpToolsLive do
       method: :string,
       description: :string,
       headers: :string,
+      credential: :string,
       params: :string,
       untrusted: :boolean
     }
@@ -68,7 +74,11 @@ defmodule PepeWeb.HttpToolsLive do
       "params" => parse_params(Changeset.get_field(changeset, :params))
     }
     |> put_untrusted(Changeset.get_field(changeset, :untrusted))
+    |> put_credential(Changeset.get_field(changeset, :credential))
   end
+
+  defp put_credential(map, name) when is_binary(name) and name != "", do: Map.put(map, "credential", name)
+  defp put_credential(map, _), do: map
 
   defp put_untrusted(map, true), do: Map.put(map, "untrusted", true)
   defp put_untrusted(map, _), do: map
@@ -76,6 +86,36 @@ defmodule PepeWeb.HttpToolsLive do
   defp tool_form(attrs), do: to_form(tool_changeset(attrs), as: :tool)
 
   defp blank_form, do: tool_form(%{"method" => "POST"})
+
+  defp credential_form(attrs), do: to_form(attrs, as: :credential)
+
+  # A saved value never goes back to the browser unless it is a reference: a password typed in
+  # as it is stays on the server, and an empty box keeps it.
+  defp editable(name, credential) do
+    for {key, value} <- credential, into: %{"name" => name} do
+      {key, if(key in ~w(password token value) and not reference?(value), do: "", else: value)}
+    end
+  end
+
+  defp reference?(value), do: String.starts_with?(value, ["${", "exec:", "file:"])
+
+  defp type_options,
+    do: [
+      {gettext("Username and password"), "basic"},
+      {gettext("Token (Bearer)"), "bearer"},
+      {gettext("A header of the API's own"), "header"}
+    ]
+
+  defp credential_options(credentials),
+    do: [{gettext("None"), ""}] ++ Enum.map(Enum.sort(credentials), fn {name, _} -> {name, name} end)
+
+  defp field_label("username"), do: gettext("Username")
+  defp field_label("password"), do: gettext("Password")
+  defp field_label("token"), do: gettext("Token")
+  defp field_label("header"), do: gettext("Header name")
+  defp field_label("value"), do: gettext("Header value")
+
+  defp type_label(type), do: type_options() |> Enum.find_value(type, fn {label, t} -> t == type && label end)
 
   # "Key: value" per line, split on the first colon only.
   defp parse_headers(text) do
@@ -110,6 +150,7 @@ defmodule PepeWeb.HttpToolsLive do
       "method" => cfg["method"] || "POST",
       "description" => cfg["description"],
       "headers" => unparse_headers(cfg["headers"]),
+      "credential" => cfg["credential"],
       "params" => unparse_params(cfg["params"]),
       "untrusted" => cfg["untrusted"] == true
     }
@@ -148,11 +189,12 @@ defmodule PepeWeb.HttpToolsLive do
           desc={gettext("Lets an agent call one address that you chose, such as a webhook, without ever seeing the address or the key. The agent only fills in the fields you allow.")}
         >
           <.link href={docs_url("http-tools")} target="_blank" rel="noopener" class={btn_ghost()}>{gettext("HTTP calls docs ↗")}</.link>
-          <button :if={!@edit_tool} phx-click="tool_new" class={btn()}>{gettext("+ New call")}</button>
+          <button :if={!@edit_tool and !@edit_credential} phx-click="credential_new" class={btn_ghost()}>{gettext("+ New credential")}</button>
+          <button :if={!@edit_tool and !@edit_credential} phx-click="tool_new" class={btn()}>{gettext("+ New call")}</button>
           <button :if={@edit_tool} phx-click="tool_cancel" class={btn_ghost()}>&larr; {gettext("Back to calls")}</button>
         </.view_header>
         <div class="page-body flex-1 overflow-y-auto px-4 pb-8 pt-1 sm:px-8 xl:px-14">
-          <div :if={!@edit_tool} class="space-y-3">
+          <div :if={!@edit_tool and !@edit_credential} class="space-y-3">
           <div :for={{name, cfg} <- Enum.sort(@tools)} class={card()}>
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span class="font-medium">{name}</span>
@@ -169,11 +211,56 @@ defmodule PepeWeb.HttpToolsLive do
               </:item>
               <:item label={gettext("Name for the agent")} mono>http__{name}</:item>
             </.meta_list>
-            <p :if={map_size(cfg["headers"] || %{}) > 0} class="mt-2 inline-flex items-center gap-1.5 text-sm text-zinc-500">
+            <p :if={cfg["credential"]} class="mt-2 inline-flex items-center gap-1.5 text-sm text-zinc-500">
+              <.icon name="hero-key" class="size-4" /> {gettext("Signs in with %{name}", name: cfg["credential"])}
+            </p>
+            <p :if={!cfg["credential"] and map_size(cfg["headers"] || %{}) > 0} class="mt-2 inline-flex items-center gap-1.5 text-sm text-zinc-500">
               <.icon name="hero-key" class="size-4" /> {gettext("Sends a key in a header")}
             </p>
           </div>
           <.empty_state :if={@tools == %{}}>{gettext("No HTTP calls yet. Add one with “+ New call”.")}</.empty_state>
+
+          <h2 :if={@credentials != %{}} class="pt-6 text-sm font-semibold text-zinc-300">{gettext("Credentials")}</h2>
+          <div :for={{name, c} <- Enum.sort(@credentials)} class={card()}>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span class="font-medium">{name} <span class="text-sm font-normal text-zinc-500">{type_label(c["type"])}</span></span>
+              <div class="flex shrink-0 flex-wrap gap-1 text-sm">
+                <button phx-click="credential_edit" phx-value-name={name} class={btn_ghost()}>{gettext("Edit")}</button>
+                <button phx-click="credential_remove" phx-value-name={name} data-confirm={gettext("Remove the credential %{name}?", name: name)} class={[btn_ghost(), "text-red-400 hover:text-red-300"]}>✕</button>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          <div :if={@edit_credential} class="max-w-3xl">
+          <.form id="credential-form" for={@credential_form} phx-submit="credential_save" phx-change="credential_change" class="space-y-4">
+            <div class="text-lg font-semibold">
+              {if @edit_credential[:name], do: gettext("Edit %{name}", name: @edit_credential[:name]), else: gettext("+ New credential")}
+            </div>
+            <div :if={@credential_error} class="rounded-lg border border-red-900/60 bg-red-950/30 px-3.5 py-2.5 text-sm text-red-300">
+              {@credential_error}
+            </div>
+            <.form_section title={gettext("How to sign in")}>
+              <div>
+                <.input field={@credential_form[:name]} label={gettext("Name")} placeholder="n8n" readonly={@edit_credential[:name] != nil} />
+                <p class={hlp()}>{gettext("Calls refer to it by this name, so one change here reaches all of them.")}</p>
+              </div>
+              <.input field={@credential_form[:type]} type="select" label={gettext("Type")} options={type_options()} />
+              <.input
+                :for={f <- Credential.fields(@credential_form[:type].value)}
+                field={@credential_form[String.to_existing_atom(f)]}
+                label={field_label(f)}
+                class={[fld(), "font-mono"]}
+                autocomplete="off"
+              />
+              <p class={hlp()}>{gettext("Write the value, ${ENV_VAR}, or where it is kept: exec:op read 'op://Vault/item/field' runs a command that prints it.")}</p>
+              <p :if={@edit_credential[:name]} class={hlp()}>{gettext("A box left empty keeps the value already saved.")}</p>
+            </.form_section>
+            <div class="flex gap-2 pt-1">
+              <button type="submit" class={btn()}>{gettext("Save")}</button>
+              <button type="button" phx-click="credential_cancel" class={btn_ghost()}>{gettext("Cancel")}</button>
+            </div>
+          </.form>
           </div>
 
           <div :if={@edit_tool} class="max-w-3xl">
@@ -202,6 +289,10 @@ defmodule PepeWeb.HttpToolsLive do
             </.form_section>
 
             <.form_section title={gettext("Key")}>
+              <div>
+                <.input field={@form[:credential]} type="select" label={gettext("Credential")} options={credential_options(@credentials)} />
+                <p class={hlp()}>{gettext("Set up a username and password, or a token, once with “+ New credential” and pick it here.")}</p>
+              </div>
               <div>
                 <.input field={@form[:headers]} type="textarea" label={gettext("Headers")} class={[fld(), "font-mono"]} placeholder={"Authorization: Bearer ${N8N_TOKEN}"} />
                 <p class={hlp()}>{gettext("One per line, as Name: value. Write keys as ${ENV_VAR} so they stay out of the settings file.")}</p>
@@ -263,6 +354,62 @@ defmodule PepeWeb.HttpToolsLive do
     {:noreply, assign(socket, tools: Config.http_tools())}
   end
 
+  def handle_event("credential_new", _p, socket) do
+    {:noreply, assign(socket, edit_credential: %{}, credential_error: nil, credential_form: credential_form(%{"type" => "basic"}))}
+  end
+
+  def handle_event("credential_edit", %{"name" => name}, socket) do
+    case socket.assigns.credentials[name] do
+      nil ->
+        {:noreply, socket}
+
+      c ->
+        {:noreply,
+         assign(socket, edit_credential: %{name: name}, credential_error: nil, credential_form: credential_form(editable(name, c)))}
+    end
+  end
+
+  def handle_event("credential_cancel", _p, socket), do: {:noreply, assign(socket, edit_credential: nil)}
+
+  def handle_event("credential_change", %{"credential" => p}, socket),
+    do: {:noreply, assign(socket, credential_form: credential_form(p))}
+
+  def handle_event("credential_save", %{"credential" => p}, socket) do
+    original = socket.assigns.edit_credential[:name]
+    name = original || String.trim(p["name"] || "")
+    kept = if original, do: socket.assigns.credentials[original] || %{}, else: %{}
+    typed = Map.reject(p, fn {_k, v} -> String.trim(v) == "" end)
+    credential = kept |> Map.merge(typed) |> Credential.normalize()
+
+    cond do
+      is_nil(original) and Map.has_key?(socket.assigns.credentials, name) ->
+        {:noreply, credential_failed(socket, p, gettext("There is already a credential with this name."))}
+
+      (result = Credential.validate(name, credential)) != :ok ->
+        {:noreply, credential_failed(socket, p, elem(result, 1))}
+
+      true ->
+        Config.put_http_credential(name, credential)
+
+        {:noreply,
+         socket
+         |> assign(credentials: Credential.all(), edit_credential: nil)
+         |> put_flash(:info, gettext("Credential %{name} saved.", name: name))}
+    end
+  end
+
+  def handle_event("credential_remove", %{"name" => name}, socket) do
+    case Credential.used_by(name) do
+      [] ->
+        Config.delete_http_credential(name)
+        {:noreply, assign(socket, credentials: Credential.all())}
+
+      calls ->
+        list = Enum.join(Enum.sort(calls), ", ")
+        {:noreply, put_flash(socket, :error, gettext("Still used by %{calls}. Change those calls first.", calls: list))}
+    end
+  end
+
   def handle_event("set_scope", params, socket), do: {:noreply, set_scope(socket, params, "/http")}
 
   def handle_event("toggle_new_project", _p, socket),
@@ -270,12 +417,18 @@ defmodule PepeWeb.HttpToolsLive do
 
   def handle_event("project_add", params, socket), do: {:noreply, add_project(socket, params)}
 
+  defp credential_failed(socket, params, message),
+    do: assign(socket, credential_error: message, credential_form: credential_form(params))
+
   defp save(socket, cs) do
     original = socket.assigns.edit_tool[:name]
     name = field(cs, :name)
 
+    # Settings the form has no box for (a timeout set from the terminal) survive an edit.
+    kept = Map.take(socket.assigns.tools[original] || %{}, ["timeout_ms"])
+
     if original && original != name, do: Config.delete_http_tool(original)
-    Config.put_http_tool(name, definition(cs))
+    Config.put_http_tool(name, Map.merge(kept, definition(cs)))
 
     socket
     |> assign(tools: Config.http_tools(), edit_tool: nil, submitted?: false)

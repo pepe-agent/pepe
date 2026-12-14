@@ -104,4 +104,32 @@ defmodule PepeWeb.HttpToolsLiveTest do
     render_click(view, "tool_remove", %{"name" => "send_pin"})
     assert Config.http_tools() == %{}
   end
+
+  test "a credential is set up once, picked on a call, and its typed password never comes back" do
+    {:ok, view, _html} = live(conn(), "/http")
+    render_click(view, "credential_new", %{})
+
+    render_submit(view, "credential_save", %{
+      "credential" => %{"name" => "n8n", "type" => "basic", "username" => "app", "password" => "typed-in-pass"}
+    })
+
+    assert Config.http_credentials()["n8n"]["password"] == "typed-in-pass"
+
+    html = render_click(view, "credential_edit", %{"name" => "n8n"})
+    refute html =~ "typed-in-pass"
+
+    render_submit(view, "credential_save", %{"credential" => %{"type" => "basic", "username" => "app2", "password" => ""}})
+    assert Config.http_credentials()["n8n"] == %{"type" => "basic", "username" => "app2", "password" => "typed-in-pass"}
+
+    render_click(view, "tool_new", %{})
+
+    render_submit(view, "tool_save", %{
+      "tool" => %{"name" => "send_pin", "url" => "https://hooks.example.com/p", "description" => "Send", "credential" => "n8n"}
+    })
+
+    assert Config.http_tools()["send_pin"]["credential"] == "n8n"
+
+    assert render_click(view, "credential_remove", %{"name" => "n8n"}) =~ "send_pin"
+    assert Config.http_credentials()["n8n"]
+  end
 end
