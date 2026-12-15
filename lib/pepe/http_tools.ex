@@ -143,6 +143,33 @@ defmodule Pepe.HttpTools do
   def all, do: Config.http_tools()
 
   @doc """
+  Apply a partial change to a saved call: only what is in `changes` moves, the rest stays.
+  `headers` are merged into the current ones, `remove_headers` (names) drops some, `params`
+  replaces the whole set, and an empty `credential` signs it out.
+  Returns the new definition, unchecked: run `validate/2` before saving it.
+  """
+  @spec merge(map(), map()) :: map()
+  def merge(current, changes) when is_map(current) and is_map(changes) do
+    removed = changes |> Map.get("remove_headers", []) |> List.wrap() |> Enum.map(&String.downcase(to_string(&1)))
+
+    headers =
+      current
+      |> Map.get("headers", %{})
+      |> Map.merge(Map.get(changes, "headers") || %{})
+      |> Enum.reject(fn {key, _} -> String.downcase(key) in removed end)
+      |> Map.new()
+
+    changes
+    |> Map.drop(["headers", "remove_headers"])
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Enum.reduce(current, fn
+      {"credential", ""}, acc -> Map.delete(acc, "credential")
+      {key, value}, acc -> Map.put(acc, key, value)
+    end)
+    |> Map.put("headers", headers)
+  end
+
+  @doc """
   Check a connection definition before it is saved. Returns `:ok` or `{:error, reason}` with a
   sentence fit to show whoever typed it.
   """

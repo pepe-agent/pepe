@@ -142,7 +142,7 @@ defmodule Mix.Tasks.Pepe do
       mix pepe migrate SOURCE [--dry-run]         # import models/agents from another runtime
       mix pepe eval [SUITE]                     # run an agent eval suite
       mix pepe mcp add|list|tools|login|remove ... # external tool servers (MCP: local or remote)
-      mix pepe http add|list|remove ...         # fixed HTTP tools: an agent calls one address without seeing it or its token
+      mix pepe http add|update|list|remove ...         # fixed HTTP tools: an agent calls one address without seeing it or its token
       mix pepe db add|list|remove ...           # external Postgres connections for db_query (see Database)
       mix pepe slot list|set|clear ...          # which plugin (if any) owns an exclusive extension point
       mix pepe policy list|scope ...            # which agents/projects a Pepe.Permissions.Policy applies to
@@ -7946,6 +7946,40 @@ defmodule Mix.Tasks.Pepe do
     end
   end
 
+  defp http_cmd(["update", name | rest]) do
+    {opts, _, _} =
+      OptionParser.parse(rest,
+        strict: [
+          url: :string,
+          method: :string,
+          description: :string,
+          header: :keep,
+          remove_header: :keep,
+          credential: :string,
+          no_credential: :boolean,
+          param: :keep,
+          untrusted: :boolean,
+          timeout: :integer
+        ]
+      )
+
+    changes =
+      %{"remove_headers" => Keyword.get_values(opts, :remove_header)}
+      |> maybe_put("url", opts[:url])
+      |> maybe_put("method", opts[:method] && String.upcase(opts[:method]))
+      |> maybe_put("description", opts[:description])
+      |> maybe_put("untrusted", opts[:untrusted])
+      |> maybe_put("timeout_ms", opts[:timeout])
+      |> maybe_put("credential", if(opts[:no_credential], do: "", else: opts[:credential]))
+      |> maybe_put("headers", with(h when h != %{} <- parse_headers(opts), do: h))
+      |> maybe_put("params", with(p when p != %{} <- parse_http_params(opts), do: p))
+
+    case Config.http_tools()[name] do
+      nil -> error("unknown HTTP tool: #{name}")
+      current -> save_http_update(name, Pepe.HttpTools.merge(current, changes))
+    end
+  end
+
   defp http_cmd(["remove", name | _]) do
     case Config.http_tools()[name] do
       nil ->
@@ -8008,6 +8042,9 @@ defmodule Mix.Tasks.Pepe do
       add NAME --url https://host/hook --description "what it does" \\
           [--method POST] [--header "Authorization: Bearer ${TOKEN}"] \\
           [--param "email:string:required:Registered e-mail"] [--untrusted] [--timeout MS]
+      update NAME [--url U] [--method M] [--description D] [--credential C | --no-credential] \\
+          [--header "K: V"] [--remove-header K] [--param ...] [--untrusted] [--timeout MS]
+          changes only what you give; the rest of the call stays as it is
       list
       remove NAME
       credential add NAME --type basic --username U --password P
@@ -8030,6 +8067,19 @@ defmodule Mix.Tasks.Pepe do
     The command only sees the variables named in secrets.vault_env.
     GET sends the parameters in the query string, the other methods as a JSON body.
     """)
+  end
+
+  defp save_http_update(name, definition) do
+    case Pepe.HttpTools.validate(name, definition) do
+      :ok ->
+        Config.put_http_tool(name, definition)
+        ok("HTTP tool #{green(name)} updated")
+        warning = Pepe.HttpTools.credential_warning(definition)
+        if warning != "", do: error(String.trim(warning))
+
+      {:error, reason} ->
+        error("http update: #{reason}")
+    end
   end
 
   defp maybe_put(map, _key, nil), do: map
