@@ -128,23 +128,13 @@ defmodule Pepe.Tools.ManageHttp do
 
   defp update(args) do
     name = args["name"]
+    changes = Map.take(args, @fields ++ ["remove_headers"])
 
-    case Config.http_tools()[name] do
-      nil ->
-        {:error, "no HTTP tool named #{name}; use add to create it"}
+    with {:ok, definition} <- HttpTools.update(name, changes) do
+      secrets = Pepe.Secrets.plaintext_in(changes["headers"] || %{})
 
-      current ->
-        changes = Map.take(args, @fields ++ ["remove_headers"])
-        definition = HttpTools.merge(current, changes)
-
-        with :ok <- HttpTools.validate(name, definition) do
-          Config.put_http_tool(name, definition)
-          secrets = Pepe.Secrets.plaintext_in(changes["headers"] || %{})
-
-          {:ok,
-           "HTTP tool #{name} updated." <>
-             Pepe.Secrets.warning(secrets, "the HTTP tool #{name}") <> HttpTools.credential_warning(definition)}
-        end
+      {:ok,
+       "HTTP tool #{name} updated." <> Pepe.Secrets.warning(secrets, "the HTTP tool #{name}") <> HttpTools.credential_warning(definition)}
     end
   end
 

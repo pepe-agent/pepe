@@ -7971,108 +7971,11 @@ defmodule Mix.Tasks.Pepe do
       |> maybe_put("untrusted", opts[:untrusted])
       |> maybe_put("timeout_ms", opts[:timeout])
       |> maybe_put("credential", if(opts[:no_credential], do: "", else: opts[:credential]))
-      |> maybe_put("headers", with(h when h != %{} <- parse_headers(opts), do: h))
-      |> maybe_put("params", with(p when p != %{} <- parse_http_params(opts), do: p))
+      |> maybe_put("headers", if(Keyword.has_key?(opts, :header), do: parse_headers(opts)))
+      |> maybe_put("params", if(Keyword.has_key?(opts, :param), do: parse_http_params(opts)))
 
-    case Config.http_tools()[name] do
-      nil -> error("unknown HTTP tool: #{name}")
-      current -> save_http_update(name, Pepe.HttpTools.merge(current, changes))
-    end
-  end
-
-  defp http_cmd(["remove", name | _]) do
-    case Config.http_tools()[name] do
-      nil ->
-        error("unknown HTTP tool: #{name}")
-
-      _ ->
-        Config.delete_http_tool(name)
-        ok("#{green(name)} removed")
-    end
-  end
-
-  defp http_cmd(["credential", "add", name | rest]) do
-    {opts, _, _} =
-      OptionParser.parse(rest,
-        strict: [type: :string, username: :string, password: :string, token: :string, header: :string, value: :string]
-      )
-
-    credential = opts |> Map.new(fn {k, v} -> {to_string(k), v} end) |> Pepe.HttpTools.Credential.normalize()
-
-    case Pepe.HttpTools.Credential.validate(name, credential) do
-      :ok ->
-        Config.put_http_credential(name, credential)
-        ok("credential #{green(name)} saved")
-
-        if Pepe.HttpTools.Credential.header(credential) == :error,
-          do: error(String.trim(Pepe.HttpTools.unresolved_warning("the credential #{name}")))
-
-        info(dim("use it: mix pepe http add CALL --credential #{name} ..."))
-
-      {:error, reason} ->
-        error("http credential add: #{reason}")
-    end
-  end
-
-  defp http_cmd(["credential", "list" | _]) do
-    case Enum.sort(Pepe.HttpTools.Credential.all()) do
-      [] -> info(dim("no credentials. add one: mix pepe http credential add NAME --type basic --username ... --password ..."))
-      list -> Enum.each(list, fn {name, c} -> info("#{bold(name)} #{dim("(#{c["type"]})")}") end)
-    end
-  end
-
-  defp http_cmd(["credential", "remove", name | _]) do
-    cond do
-      not Map.has_key?(Pepe.HttpTools.Credential.all(), name) ->
-        error("unknown credential: #{name}")
-
-      (calls = Pepe.HttpTools.Credential.used_by(name)) != [] ->
-        error("#{name} is used by #{Enum.join(Enum.sort(calls), ", ")}; change those first")
-
-      true ->
-        Config.delete_http_credential(name)
-        ok("#{green(name)} removed")
-    end
-  end
-
-  defp http_cmd(_) do
-    info("""
-    mix pepe http - fixed HTTP tools
-
-      add NAME --url https://host/hook --description "what it does" \\
-          [--method POST] [--header "Authorization: Bearer ${TOKEN}"] \\
-          [--param "email:string:required:Registered e-mail"] [--untrusted] [--timeout MS]
-      update NAME [--url U] [--method M] [--description D] [--credential C | --no-credential] \\
-          [--header "K: V"] [--remove-header K] [--param ...] [--untrusted] [--timeout MS]
-          changes only what you give; the rest of the call stays as it is
-      list
-      remove NAME
-      credential add NAME --type basic --username U --password P
-      credential add NAME --type bearer --token T
-      credential add NAME --type header --header X-API-Key --value V
-      credential list
-      credential remove NAME
-
-    A credential is a way of signing in, set up once and used by any number of calls with
-    --credential NAME: Pepe builds the header. Each of its values takes a ${ENV_VAR} or a vault
-    reference (quote it: --password "exec:op read 'op://Vault/item/password'").
-
-    An agent calls one address that you wrote, and sees only the description and the
-    parameters you declare: never the address, never the token. Put tokens as ${ENV_VAR}
-    refs. A --param is NAME:TYPE[:required][:DESCRIPTION] with TYPE one of string, integer,
-    number, boolean; repeat it for each one. Grant an agent the tool by adding http__NAME to
-    its tools (http__* for all): mix pepe agent tools AGENT --add http__NAME.
-    A header can also come straight from a vault, as the whole value:
-      --header "Authorization: exec:op read 'op://Vault/item/field'"
-    The command only sees the variables named in secrets.vault_env.
-    GET sends the parameters in the query string, the other methods as a JSON body.
-    """)
-  end
-
-  defp save_http_update(name, definition) do
-    case Pepe.HttpTools.validate(name, definition) do
-      :ok ->
-        Config.put_http_tool(name, definition)
+    case Pepe.HttpTools.update(name, changes) do
+      {:ok, definition} ->
         ok("HTTP tool #{green(name)} updated")
         warning = Pepe.HttpTools.credential_warning(definition)
         if warning != "", do: error(String.trim(warning))

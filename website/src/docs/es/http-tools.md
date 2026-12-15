@@ -77,9 +77,10 @@ usuario y la contraseña de mi bóveda y úsala en la llamada send_pin". Al camb
 todas las llamadas que la usan la siguen.
 
 Para cambiar una llamada que ya existe, usa `update` (en la conversación: "pasa send_pin a la
-credencial de la automatización"; en la línea de comandos `mix pepe http update send_pin --credential
+credencial de la automatización y quita el header Authorization antiguo"; en la línea de comandos `mix pepe http update send_pin --credential
 automatizacion --remove-header Authorization`). Solo cambia lo que indiques y deja la dirección, la
-descripción y los parámetros como estaban.
+descripción y los parámetros como estaban. La excepción es `--param`: al usarlo se reemplaza todo
+el conjunto de parámetros, así que indícalos todos.
 
 ## Una clave guardada en una bóveda
 

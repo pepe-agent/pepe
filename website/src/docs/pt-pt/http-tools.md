@@ -76,9 +76,10 @@ do meu cofre e usa-a na chamada send_pin". Ao alterares a credencial, todas as c
 acompanham.
 
 Para alterar uma chamada que já existe, usa `update` (na conversa: "passa a send_pin para a credencial da
-automação"; na linha de comandos `mix pepe http update send_pin --credential automacao
+automação e tira o header Authorization antigo"; na linha de comandos `mix pepe http update send_pin --credential automacao
 --remove-header Authorization`). Só muda o que indicares e mantém o endereço, a descrição e os
-parâmetros como estavam.
+parâmetros como estavam. A exceção é o `--param`: ao usá-lo, todo o conjunto de parâmetros é
+substituído, por isso indica-os todos.
 
 ## Uma chave guardada no cofre
 

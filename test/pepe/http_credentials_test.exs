@@ -166,6 +166,18 @@ defmodule Pepe.HttpCredentialsTest do
       assert msg =~ "no HTTP tool named ghost"
     end
 
+    test "a header given in another capitalisation replaces the old one", %{ctx: ctx} do
+      {:ok, _} =
+        ManageHttp.run(
+          %{"action" => "update", "name" => "send_pin", "headers" => %{"authorization" => "Bearer ${PEPE_TEST_CRED_PASS}"}},
+          ctx
+        )
+
+      headers = Config.http_tools()["send_pin"]["headers"]
+      assert headers["authorization"] == "Bearer ${PEPE_TEST_CRED_PASS}"
+      refute Map.has_key?(headers, "Authorization")
+    end
+
     test "merge adds headers and replaces params only when given" do
       current = %{"url" => "https://a.example.com", "headers" => %{"A" => "1"}, "params" => %{"p" => %{}}}
       merged = HttpTools.merge(current, %{"headers" => %{"B" => "2"}, "description" => "d"})
