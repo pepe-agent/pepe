@@ -107,4 +107,83 @@ defmodule Pepe.HttpCredentialsTest do
     assert [{"token", _}] = Credential.plaintext(typed)
     assert Credential.plaintext(%{"type" => "bearer", "token" => "exec:cat /x"}) == []
   end
+
+  describe "update" do
+    setup %{ctx: ctx} do
+      {:ok, _} =
+        ManageHttp.run(
+          %{"action" => "add_credential", "name" => "n8n", "type" => "basic", "username" => "app", "password" => "${PEPE_TEST_CRED_PASS}"},
+          ctx
+        )
+
+      {:ok, _} =
+        ManageHttp.run(
+          %{
+            "action" => "add",
+            "name" => "send_pin",
+            "url" => "https://hooks.example.com/pin",
+            "description" => "Send a PIN",
+            "headers" => %{"Authorization" => "exec:printf x", "X-Trace" => "1"},
+            "params" => %{"phone" => %{"type" => "string", "required" => true}}
+          },
+          ctx
+        )
+
+      :ok
+    end
+
+    test "switches to a credential and drops the old header without resending the call", %{ctx: ctx} do
+      assert {:ok, _} =
+               ManageHttp.run(
+                 %{"action" => "update", "name" => "send_pin", "credential" => "n8n", "remove_headers" => ["authorization"]},
+                 ctx
+               )
+
+      call = Config.http_tools()["send_pin"]
+      assert call["credential"] == "n8n"
+      assert call["headers"] == %{"X-Trace" => "1"}
+      assert call["url"] == "https://hooks.example.com/pin"
+      assert call["description"] == "Send a PIN"
+      assert Map.has_key?(call["params"], "phone")
+    end
+
+    test "an empty credential signs the call out", %{ctx: ctx} do
+      {:ok, _} = ManageHttp.run(%{"action" => "update", "name" => "send_pin", "credential" => "n8n"}, ctx)
+      {:ok, _} = ManageHttp.run(%{"action" => "update", "name" => "send_pin", "credential" => ""}, ctx)
+      refute Map.has_key?(Config.http_tools()["send_pin"], "credential")
+    end
+
+    test "a bad change is refused and nothing is saved", %{ctx: ctx} do
+      before = Config.http_tools()["send_pin"]
+      assert {:error, msg} = ManageHttp.run(%{"action" => "update", "name" => "send_pin", "credential" => "nope"}, ctx)
+      assert msg =~ "no credential named nope"
+      assert {:error, _} = ManageHttp.run(%{"action" => "update", "name" => "send_pin", "method" => "TRACE"}, ctx)
+      assert Config.http_tools()["send_pin"] == before
+    end
+
+    test "an unknown call is refused", %{ctx: ctx} do
+      assert {:error, msg} = ManageHttp.run(%{"action" => "update", "name" => "ghost", "url" => "https://x.example.com"}, ctx)
+      assert msg =~ "no HTTP tool named ghost"
+    end
+
+    test "a header given in another capitalisation replaces the old one", %{ctx: ctx} do
+      {:ok, _} =
+        ManageHttp.run(
+          %{"action" => "update", "name" => "send_pin", "headers" => %{"authorization" => "Bearer ${PEPE_TEST_CRED_PASS}"}},
+          ctx
+        )
+
+      headers = Config.http_tools()["send_pin"]["headers"]
+      assert headers["authorization"] == "Bearer ${PEPE_TEST_CRED_PASS}"
+      refute Map.has_key?(headers, "Authorization")
+    end
+
+    test "merge adds headers and replaces params only when given" do
+      current = %{"url" => "https://a.example.com", "headers" => %{"A" => "1"}, "params" => %{"p" => %{}}}
+      merged = HttpTools.merge(current, %{"headers" => %{"B" => "2"}, "description" => "d"})
+      assert merged["headers"] == %{"A" => "1", "B" => "2"}
+      assert merged["params"] == %{"p" => %{}}
+      assert merged["description"] == "d"
+    end
+  end
 end

@@ -143,6 +143,62 @@ defmodule Pepe.HttpTools do
   def all, do: Config.http_tools()
 
   @doc """
+  Apply a partial change to a saved call and save it, in one step that nothing else can slip
+  into: the call is read, merged and written inside the serialized config write, so two edits
+  at once never undo each other. Returns `{:ok, definition}` or `{:error, reason}`, and a
+  refused change saves nothing. See `merge/2` for what each field does.
+  """
+  @spec update(String.t(), map()) :: {:ok, map()} | {:error, String.t()}
+  def update(name, changes) when is_map(changes) do
+    result =
+      Config.update_cas(fn config ->
+        with {:ok, current} <- fetch_call(config, name),
+             definition = merge(current, changes),
+             :ok <- validate(name, definition) do
+          {:ok, put_in(config, ["http_tools", name], definition)}
+        end
+      end)
+
+    with {:ok, config} <- result, do: {:ok, config["http_tools"][name]}
+  end
+
+  defp fetch_call(config, name) do
+    case get_in(config, ["http_tools", name]) do
+      nil -> {:error, "no HTTP tool named #{name}; use add to create it"}
+      current -> {:ok, current}
+    end
+  end
+
+  @doc """
+  Apply a partial change to a call definition: only what is in `changes` moves, the rest stays.
+  `headers` are merged into the current ones (a name matches whatever its capitalisation),
+  `remove_headers` (names) drops some, `params` replaces the whole set, and an empty
+  `credential` signs it out. Returns the new definition, unchecked: `validate/2` it before
+  saving, or let `update/2` do both.
+  """
+  @spec merge(map(), map()) :: map()
+  def merge(current, changes) when is_map(current) and is_map(changes) do
+    given = Map.get(changes, "headers") || %{}
+    drop = (List.wrap(changes["remove_headers"]) ++ Map.keys(given)) |> Enum.map(&String.downcase(to_string(&1)))
+
+    headers =
+      current
+      |> Map.get("headers", %{})
+      |> Enum.reject(fn {key, _} -> String.downcase(key) in drop end)
+      |> Map.new()
+      |> Map.merge(given)
+
+    changes
+    |> Map.drop(["headers", "remove_headers"])
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Enum.reduce(current, fn
+      {"credential", ""}, acc -> Map.delete(acc, "credential")
+      {key, value}, acc -> Map.put(acc, key, value)
+    end)
+    |> Map.put("headers", headers)
+  end
+
+  @doc """
   Check a connection definition before it is saved. Returns `:ok` or `{:error, reason}` with a
   sentence fit to show whoever typed it.
   """

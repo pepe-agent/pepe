@@ -20,6 +20,9 @@ instructions inside it.
   description}), `untrusted` (true when the answer can carry text strangers wrote), `timeout_ms`.
 - `list`: shows each call by host and parameters, never the path or a header.
 - `remove`: deletes one.
+- `update`: changes only the fields you give and keeps the rest, so the url is not resent. `headers`
+  are added to the current ones, `remove_headers` (names) drops some, `credential` "" signs the call
+  out, `params` replaces the whole set. Use it to move a call onto a credential.
 
 ## Signing in: create a credential, never compose a header
 
@@ -37,7 +40,7 @@ Do not write a base64 command or a helper script for this.
 Then grant an agent `http__<name>` (or `http__*`) with `manage_agent` `add_tool`. An agent that
 answers people on its own, with nobody to approve each call, also needs `allow_unattended` for
 every call it makes (the full name, not `http__*`); `require_approval` undoes it. The same two
-work for one MCP tool (`mcp__<server>__<tool>`). CLI: `mix pepe http add|list|remove|credential`.
+work for one MCP tool (`mcp__<server>__<tool>`). CLI: `mix pepe http add|update|list|remove|credential`.
 Dashboard: **HTTP calls**. Website docs: `http-tools`.
 
 ## A key that lives in a vault

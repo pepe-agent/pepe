@@ -74,6 +74,12 @@ In the dashboard it is **+ New credential** on the **HTTP calls** page. In a con
 agent that has `manage_http`: "create an automation credential with the username and password in my
 vault and use it on the send_pin call". Change the credential and every call that uses it follows.
 
+To change a call that already exists, use `update` (in a conversation: "switch send_pin to the automation
+credential and remove its old Authorization header"; on the command line `mix pepe http update send_pin --credential automation
+--remove-header Authorization`). It changes only what you name and keeps the address, the description
+and the parameters as they were. The one exception is `--param`: giving it replaces the
+whole set of parameters, so list all of them.
+
 ## A key kept in a vault
 
 A header can point at your vault instead of an environment variable, so the key never has to be

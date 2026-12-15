@@ -56,6 +56,10 @@ defmodule Pepe.Tools.ManageHttp do
         wants), `params` (the only fields the agent may send: an object of \
         name -> {type: string|integer|number|boolean, description, required}), \
         `untrusted` (true when the answer carries text strangers wrote), `timeout_ms`.
+      - update: needs `name`; changes only the fields you give and keeps the rest (no need \
+        to resend the url). `headers` are added to the current ones, `remove_headers` (a \
+        list of names) drops some, `credential` "" signs the call out, `params` replaces the \
+        whole set. Use it to switch a call to a credential.
       - list: show the configured connections and credentials (never their values).
       - remove: delete one connection - needs `name`.
 
@@ -66,7 +70,7 @@ defmodule Pepe.Tools.ManageHttp do
       %{
         "type" => "object",
         "properties" => %{
-          "action" => %{"type" => "string", "enum" => ~w(add list remove add_credential remove_credential)},
+          "action" => %{"type" => "string", "enum" => ~w(add update list remove add_credential remove_credential)},
           "credential" => %{"type" => "string", "description" => "For add: the name of the credential the call signs in with."},
           "type" => %{"type" => "string", "enum" => Credential.types(), "description" => "For add_credential."},
           "username" => %{"type" => "string"},
@@ -79,6 +83,7 @@ defmodule Pepe.Tools.ManageHttp do
           "description" => %{"type" => "string", "description" => "What it does and when to use it."},
           "method" => %{"type" => "string", "enum" => ~w(GET POST PUT PATCH DELETE)},
           "headers" => %{"type" => "object", "description" => "Request headers (values may be ${ENV_VAR}, exec:<command> or file:<path>)."},
+          "remove_headers" => %{"type" => "array", "items" => %{"type" => "string"}, "description" => "For update: header names to drop."},
           "params" => %{"type" => "object", "description" => "The fields the agent may send."},
           "untrusted" => %{"type" => "boolean"},
           "timeout_ms" => %{"type" => "integer"}
@@ -97,6 +102,7 @@ defmodule Pepe.Tools.ManageHttp do
 
   defp dispatch("list", _args), do: {:ok, render_list()}
   defp dispatch("add", args), do: add(args)
+  defp dispatch("update", args), do: update(args)
   defp dispatch("remove", %{"name" => name}), do: remove(name)
   defp dispatch("add_credential", args), do: add_credential(args)
   defp dispatch("remove_credential", %{"name" => name}), do: remove_credential(name)
@@ -117,6 +123,18 @@ defmodule Pepe.Tools.ManageHttp do
 
       secrets = Pepe.Secrets.plaintext_in(definition["headers"] || %{})
       {:ok, saved <> Pepe.Secrets.warning(secrets, "the HTTP tool #{name}") <> HttpTools.credential_warning(definition)}
+    end
+  end
+
+  defp update(args) do
+    name = args["name"]
+    changes = Map.take(args, @fields ++ ["remove_headers"])
+
+    with {:ok, definition} <- HttpTools.update(name, changes) do
+      secrets = Pepe.Secrets.plaintext_in(changes["headers"] || %{})
+
+      {:ok,
+       "HTTP tool #{name} updated." <> Pepe.Secrets.warning(secrets, "the HTTP tool #{name}") <> HttpTools.credential_warning(definition)}
     end
   end
 

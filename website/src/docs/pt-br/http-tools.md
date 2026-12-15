@@ -74,6 +74,12 @@ No painel é o botão **+ Nova credencial** na página **Chamadas HTTP**. Na con
 agente que tenha `manage_http`: "crie a credencial da automação com o usuário e a senha do meu
 cofre e use na chamada send_pin". Ao mudar a credencial, todas as chamadas que a usam acompanham.
 
+Para mudar uma chamada que já existe, use `update` (na conversa: "passe a send_pin para a credencial da
+automação e tire o header Authorization antigo"; na linha de comando `mix pepe http update send_pin --credential automacao
+--remove-header Authorization`). Ele muda só o que você citar e mantém o endereço, a descrição e os
+parâmetros como estavam. A exceção é o `--param`: ao usá-lo, todo o conjunto de parâmetros é
+substituído, então liste todos.
+
 ## Uma chave guardada no cofre
 
 O header pode apontar para o seu cofre em vez de uma variável de ambiente, então a chave não

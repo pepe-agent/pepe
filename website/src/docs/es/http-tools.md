@@ -76,6 +76,12 @@ pídeselo a un agente que tenga `manage_http`: "crea la credencial de la automat
 usuario y la contraseña de mi bóveda y úsala en la llamada send_pin". Al cambiar la credencial,
 todas las llamadas que la usan la siguen.
 
+Para cambiar una llamada que ya existe, usa `update` (en la conversación: "pasa send_pin a la
+credencial de la automatización y quita el header Authorization antiguo"; en la línea de comandos `mix pepe http update send_pin --credential
+automatizacion --remove-header Authorization`). Solo cambia lo que indiques y deja la dirección, la
+descripción y los parámetros como estaban. La excepción es `--param`: al usarlo se reemplaza todo
+el conjunto de parámetros, así que indícalos todos.
+
 ## Una clave guardada en una bóveda
 
 El encabezado puede apuntar a tu bóveda en lugar de a una variable de entorno, así la clave no
