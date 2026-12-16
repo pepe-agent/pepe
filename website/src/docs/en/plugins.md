@@ -578,7 +578,7 @@ declares the settings it needs. From the bundled Google example:
   "name": "google",
   "version": "0.3.0",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
-  "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
+  "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim", "tool:google_connect"],
   "files": ["google.exs"],
   "config": [
     {"key": "client_id", "label": "OAuth client ID", "type": "text", "hint": "...apps.googleusercontent.com"},
@@ -712,6 +712,7 @@ end
 | `gmail_spam` | Move to spam (only as `malicious` or `unrelated_advertising`) or take back out |
 | `gmail_trash` | Move to trash or restore; there is no permanent delete |
 | `gmail_claim` | Take a temporary lease on an email so two runs do not work on it at once |
+| `google_connect` | Connect a Google account from a conversation: a link to approve, then the token is saved |
 
 Each action is a separate tool so you can grant them one by one. Reading mail or the calendar brings in text somebody else wrote, so from then on that run asks before using a pre-approved tool. An agent that has to act alone on incoming mail needs `trust_untrusted_content`; leave `gmail_spam` and `gmail_trash` out of its `auto_approve` and those two still wait for a person.
 
@@ -730,10 +731,13 @@ export GOOGLE_CLIENT_SECRET=...
 export GOOGLE_REFRESH_TOKEN=...
 ```
 
-Get these from an OAuth client (type "Desktop app") in a Google Cloud project,
-with the Calendar and Gmail APIs enabled, after running the consent flow once
-for the scopes you use. Or fill the same fields in the plugin's Configure
-dialog, storing secrets as `${ENV_VAR}` references.
+Get the client ID and secret from an OAuth client (type "Desktop app") in a Google Cloud
+project with the Calendar and Gmail APIs enabled. You do not have to mint the refresh token by
+hand: give an agent `google_connect` and ask it to "connect my Gmail". It sends a Google link,
+you sign in and choose **Allow**, and the browser ends on a page that does not load
+(`http://localhost...`). That is expected: copy the whole address from the browser bar and send
+it back in the chat. Pepe trades it for the token and saves it, and never shows it. Or fill the
+same fields in the plugin's Configure dialog, storing secrets as `${ENV_VAR}` references.
 
 One tool's full source, showing the pattern end to end:
 

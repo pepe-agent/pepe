@@ -18,6 +18,7 @@ change; grant an agent any of the tool names and it can use them.
 | `gmail_spam` | Move to spam (only as `malicious` or `unrelated_advertising`) or take back out |
 | `gmail_trash` | Move to trash or restore; there is no permanent delete |
 | `gmail_claim` | Take a temporary lease on an email so two runs do not work on it at once |
+| `google_connect` | Connect a Google account from a conversation: a link to approve, then the token is saved |
 
 ## Letting an agent use them safely
 
@@ -69,14 +70,17 @@ export GOOGLE_REFRESH_TOKEN=...
 The plugin mints a fresh access token on each call, so there is none to paste or renew.
 
 To get these: create an OAuth client (type "Desktop app") in a Google Cloud
-project, enable the Calendar and Gmail APIs, and run the consent flow once for
-the scopes you need:
+project, enable the Calendar and Gmail APIs, and fill in the client ID and secret. The
+refresh token you do **not** have to mint by hand: give an agent `google_connect` and ask it
+to "connect my Gmail". It sends you a Google link, you sign in and choose **Allow**, and your
+browser ends on a page that does not load (`http://localhost...`). That is expected: copy the
+whole address from the browser bar and send it back in the chat. Pepe trades it for the token
+and saves it; the token is never shown. Doing it by hand needs these scopes:
 
 - `https://www.googleapis.com/auth/calendar`
 - `https://www.googleapis.com/auth/gmail.modify`
 
 While the OAuth app is external and its publishing status is "Testing", Google expires the refresh token after 7 days. For unattended use, publish the app (or make it internal to your Workspace). If the token has expired, run the consent flow again and replace it.
 
-The consent step returns the refresh token you export above. (A future
-`mix pepe oauth login google` can automate this by reusing `Pepe.OAuth`, which
-already does the Authorization-Code + PKCE loopback flow.)
+`google_connect` asks for the same two scopes. For a named mailbox, run it with that `account`
+(an agent that was given the mailbox), signed in to that mailbox on Google's page.

@@ -501,4 +501,73 @@ defmodule Pepe.GooglePluginTest do
 
   defp thread([first | _] = messages),
     do: %{"/messages/#{first["id"]}" => first, "/threads/t1" => %{"messages" => messages}}
+
+  describe "google_connect" do
+    alias Pepe.Plugins.Google.Connect
+
+    setup do
+      Pepe.Config.put_agent(%Pepe.Config.Agent{name: "setup", tools: ["google_connect"]})
+      {:ok, ctx: %{agent: Pepe.Config.get_agent("setup")}}
+    end
+
+    test "start gives the link to approve, with offline access and the client id", %{ctx: ctx} do
+      assert {:ok, msg} = Pepe.Plugins.GoogleConnect.run(%{"action" => "start"}, ctx)
+      assert msg =~ "https://accounts.google.com/o/oauth2/v2/auth?"
+      assert msg =~ "client_id=id"
+      assert msg =~ "access_type=offline"
+      assert msg =~ "prompt=consent"
+      assert msg =~ "gmail.modify"
+      refute msg =~ "secret"
+    end
+
+    test "finish trades the pasted address for a token and saves it without showing it", %{ctx: ctx} do
+      parent = self()
+
+      Mimic.stub(Req, :post, fn @token_url, opts ->
+        send(parent, {:exchanged, opts[:form]})
+        {:ok, %{status: 200, body: %{"refresh_token" => "new-refresh", "access_token" => "a"}}}
+      end)
+
+      pasted = "http://localhost/?state=default&code=4%2F0AbCd&scope=email"
+      assert {:ok, msg} = Pepe.Plugins.GoogleConnect.run(%{"action" => "finish", "redirect_url" => pasted}, ctx)
+      refute msg =~ "new-refresh"
+
+      assert_received {:exchanged, %{"code" => "4/0AbCd", "client_secret" => "secret", "grant_type" => "authorization_code"}}
+      assert Pepe.Plugins.config("google", "refresh_token") == "new-refresh"
+    end
+
+    test "finish saves into a named mailbox the agent was given", %{ctx: _} do
+      :ok = Pepe.Plugins.Accounts.put("google", "sales", %{"refresh_token" => "old"})
+      Pepe.Config.put_agent(%Pepe.Config.Agent{name: "seller", tools: ["google_connect"]})
+      Pepe.Config.allow_account("seller", "google", "sales")
+      ctx = %{agent: Pepe.Config.get_agent("seller")}
+
+      Mimic.stub(Req, :post, fn @token_url, _ -> {:ok, %{status: 200, body: %{"refresh_token" => "sales-new"}}} end)
+
+      args = %{"action" => "finish", "account" => "sales", "redirect_url" => "http://localhost/?code=4%2Fx"}
+      assert {:ok, _} = Pepe.Plugins.GoogleConnect.run(args, ctx)
+      assert Pepe.Plugins.account_config("google", "sales", "refresh_token") == "sales-new"
+    end
+
+    test "a refused or reused code says what to do", %{ctx: ctx} do
+      Mimic.stub(Req, :post, fn @token_url, _ -> {:ok, %{status: 400, body: %{"error" => "invalid_grant"}}} end)
+      args = %{"action" => "finish", "redirect_url" => "http://localhost/?code=4%2Fold"}
+      assert {:error, msg} = Pepe.Plugins.GoogleConnect.run(args, ctx)
+      assert msg =~ "start again"
+    end
+
+    test "without the OAuth client it says what to set up first", %{ctx: ctx} do
+      System.delete_env("GOOGLE_CLIENT_ID")
+      assert {:error, msg} = Pepe.Plugins.GoogleConnect.run(%{"action" => "start"}, ctx)
+      assert msg =~ "Desktop app"
+    end
+
+    test "code_from takes the address, the bare code, and explains the rest" do
+      assert Connect.code_from("http://localhost/?code=4%2Fabc&scope=x") == {:ok, "4/abc"}
+      assert Connect.code_from("  4/abc ") == {:ok, "4/abc"}
+      assert {:error, denied} = Connect.code_from("http://localhost/?error=access_denied")
+      assert denied =~ "Allow"
+      assert {:error, _} = Connect.code_from("hello")
+    end
+  end
 end
