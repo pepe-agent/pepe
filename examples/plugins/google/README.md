@@ -75,7 +75,9 @@ refresh token you do **not** have to mint by hand: give an agent `google_connect
 to "connect my Gmail". It sends you a Google link, you sign in and choose **Allow**, and your
 browser ends on a page that does not load (`http://localhost...`). That is expected: copy the
 whole address from the browser bar and send it back in the chat. Pepe trades it for the token
-and saves it; the token is never shown. Doing it by hand needs these scopes:
+and saves it; the token is never shown. While the OAuth app is External and in "Testing", add your
+Google account under **Test users** (OAuth consent screen, Audience), or Google refuses the
+approval with `access_denied`. Doing it by hand needs these scopes:
 
 - `https://www.googleapis.com/auth/calendar`
 - `https://www.googleapis.com/auth/gmail.modify`

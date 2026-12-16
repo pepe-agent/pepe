@@ -525,13 +525,22 @@ defmodule Pepe.GooglePluginTest do
 
       Mimic.stub(Req, :post, fn @token_url, opts ->
         send(parent, {:exchanged, opts[:form]})
-        {:ok, %{status: 200, body: %{"refresh_token" => "new-refresh", "access_token" => "a"}}}
+
+        {:ok,
+         %{
+           status: 200,
+           body: %{
+             "refresh_token" => "new-refresh",
+             "scope" => "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/gmail.modify"
+           }
+         }}
       end)
 
       pasted = "http://localhost/?state=default&code=4%2F0AbCd&scope=email"
       assert {:ok, msg} = Pepe.Plugins.GoogleConnect.run(%{"action" => "finish", "redirect_url" => pasted}, ctx)
       refute msg =~ "new-refresh"
 
+      assert msg =~ "Gmail and Calendar tools can be used"
       assert_received {:exchanged, %{"code" => "4/0AbCd", "client_secret" => "secret", "grant_type" => "authorization_code"}}
       assert Pepe.Plugins.config("google", "refresh_token") == "new-refresh"
     end
@@ -542,11 +551,33 @@ defmodule Pepe.GooglePluginTest do
       Pepe.Config.allow_account("seller", "google", "sales")
       ctx = %{agent: Pepe.Config.get_agent("seller")}
 
-      Mimic.stub(Req, :post, fn @token_url, _ -> {:ok, %{status: 200, body: %{"refresh_token" => "sales-new"}}} end)
+      Mimic.stub(Req, :post, fn @token_url, _ ->
+        {:ok, %{status: 200, body: %{"refresh_token" => "sales-new", "scope" => "calendar gmail"}}}
+      end)
 
       args = %{"action" => "finish", "account" => "sales", "redirect_url" => "http://localhost/?code=4%2Fx"}
       assert {:ok, _} = Pepe.Plugins.GoogleConnect.run(args, ctx)
       assert Pepe.Plugins.account_config("google", "sales", "refresh_token") == "sales-new"
+    end
+
+    test "a narrower grant is saved and says which service is missing", %{ctx: ctx} do
+      Mimic.stub(Req, :post, fn @token_url, _ ->
+        {:ok, %{status: 200, body: %{"refresh_token" => "cal-only", "scope" => "https://www.googleapis.com/auth/calendar"}}}
+      end)
+
+      args = %{"action" => "finish", "redirect_url" => "http://localhost/?code=4%2Fx"}
+      assert {:ok, msg} = Pepe.Plugins.GoogleConnect.run(args, ctx)
+      assert msg =~ "only Calendar"
+      assert msg =~ "Gmail tools will fail"
+      assert Pepe.Plugins.config("google", "refresh_token") == "cal-only"
+    end
+
+    test "connecting the default mailbox keeps the named ones", %{ctx: ctx} do
+      :ok = Pepe.Plugins.Accounts.put("google", "sales", %{"refresh_token" => "sales-token"})
+      Mimic.stub(Req, :post, fn @token_url, _ -> {:ok, %{status: 200, body: %{"refresh_token" => "d", "scope" => "calendar gmail"}}} end)
+
+      assert {:ok, _} = Pepe.Plugins.GoogleConnect.run(%{"action" => "finish", "redirect_url" => "http://localhost/?code=4%2Fx"}, ctx)
+      assert Pepe.Plugins.account_config("google", "sales", "refresh_token") == "sales-token"
     end
 
     test "a refused or reused code says what to do", %{ctx: ctx} do

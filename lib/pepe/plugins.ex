@@ -224,14 +224,18 @@ defmodule Pepe.Plugins do
   @spec put_config(String.t(), map()) :: :ok
   def put_config(name, changes) when is_binary(name) and is_map(changes) do
     {removed, kept} = Enum.split_with(changes, fn {_key, value} -> is_nil(value) end)
+    drop = Enum.map(removed, &elem(&1, 0))
 
-    merged =
-      name
-      |> Pepe.Config.plugin_config()
-      |> Map.drop(Enum.map(removed, &elem(&1, 0)))
-      |> Map.merge(Map.new(kept))
+    # Read, merge and write in one serialized step: the plugin's entry also holds its named
+    # accounts, and a copy read earlier would wipe one saved in between.
+    Pepe.Config.update(fn config ->
+      update_in(config, ["plugins"], fn plugins ->
+        plugins = plugins || %{}
+        merged = plugins |> Map.get(name, %{}) |> Map.drop(drop) |> Map.merge(Map.new(kept))
+        Map.put(plugins, name, merged)
+      end)
+    end)
 
-    Pepe.Config.put_plugin_config(name, merged)
     :ok
   end
 

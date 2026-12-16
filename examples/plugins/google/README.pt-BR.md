@@ -54,7 +54,7 @@ pepe agent add assistant --tools gcal_upcoming,gcal_create_event,gmail_search,gm
 1. Num projeto do Google Cloud, ative as APIs do Calendar e do Gmail.
 2. Crie um cliente OAuth do tipo "Desktop app".
 3. No painel, em Plugins, clique em Configurar e preencha o ID do cliente e o segredo. Também dá para usar as variáveis `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
-4. Dê a ferramenta `google_connect` a um agente e peça "conecte meu Gmail". Ele manda um link do Google, você entra na conta e escolhe **Permitir**. O navegador termina numa página que não carrega (`http://localhost...`), e isso é esperado: copie o endereço inteiro da barra e mande de volta na conversa. O Pepe troca esse endereço pelo token e o guarda, sem mostrá-lo.
+4. Dê a ferramenta `google_connect` a um agente e peça "conecte meu Gmail". Ele manda um link do Google, você entra na conta e escolhe **Permitir**. O navegador termina numa página que não carrega (`http://localhost...`), e isso é esperado: copie o endereço inteiro da barra e mande de volta na conversa. O Pepe troca esse endereço pelo token e o guarda, sem mostrá-lo. Enquanto o app OAuth for externo e estiver em "Testing", inclua a sua conta Google em **Usuários de teste** (tela de consentimento OAuth, Público), senão o Google recusa a aprovação com `access_denied`.
 
 Se preferir fazer à mão, o consentimento usa os escopos `https://www.googleapis.com/auth/calendar` e `https://www.googleapis.com/auth/gmail.modify`, e o refresh token vai no mesmo diálogo de Configurar ou na variável `GOOGLE_REFRESH_TOKEN`. Para uma caixa nomeada, use o `google_connect` com a `account` dela.
 

@@ -156,6 +156,12 @@ defmodule Pepe.Plugins.Google.Connect do
 
   def code_from(_), do: {:error, "paste the address the browser ended on"}
 
+  # The services the person actually allowed: they can untick one on Google's page.
+  defp granted(body) do
+    scope = to_string(body["scope"])
+    [calendar: "calendar", gmail: "gmail"] |> Enum.filter(fn {_, word} -> scope =~ word end) |> Enum.map(&elem(&1, 0))
+  end
+
   def exchange(client_id, client_secret, code) do
     form = %{
       "client_id" => client_id,
@@ -166,7 +172,7 @@ defmodule Pepe.Plugins.Google.Connect do
     }
 
     case Req.post(@token_url, form: form, receive_timeout: 15_000) do
-      {:ok, %{status: 200, body: %{"refresh_token" => token}}} when is_binary(token) -> {:ok, token}
+      {:ok, %{status: 200, body: %{"refresh_token" => token} = body}} when is_binary(token) -> {:ok, token, granted(body)}
       {:ok, %{status: 200}} -> {:error, "Google did not return a refresh token; start again so it asks for consent"}
       {:ok, %{status: 400, body: %{"error" => "invalid_grant"}}} -> {:error, "that code was already used or expired; start again"}
       {:ok, %{status: s, body: b}} -> {:error, "Google refused the code (#{s}): #{inspect(b)}"}
@@ -262,13 +268,22 @@ defmodule Pepe.Plugins.GoogleConnect do
 
   defp finish(input, client_id, client_secret, account) do
     with {:ok, code} <- Connect.code_from(input),
-         {:ok, token} <- Connect.exchange(client_id, client_secret, code),
+         {:ok, token, services} <- Connect.exchange(client_id, client_secret, code),
          :ok <- save(account, token) do
-      {:ok, "Google connected for the #{account} account. Gmail and Calendar tools can be used now."}
+      {:ok, connected_message(account, services)}
     else
       {:error, reason} when is_binary(reason) -> {:error, reason}
       {:error, reason} -> {:error, "could not save the token: #{inspect(reason)}"}
     end
+  end
+
+  defp connected_message(account, [_, _]), do: "Google connected for the #{account} account. Gmail and Calendar tools can be used now."
+
+  defp connected_message(account, services) do
+    {have, missing} = if services == [:gmail], do: {"Gmail", "Calendar"}, else: {"Calendar", "Gmail"}
+
+    "Google connected for the #{account} account, but only #{have} was allowed, so the #{missing} tools will fail. " <>
+      "To add #{missing}, run google_connect again and leave every box ticked on Google's page."
   end
 
   defp save("default", token), do: Pepe.Plugins.put_config("google", %{"refresh_token" => token})

@@ -736,7 +736,7 @@ project with the Calendar and Gmail APIs enabled. You do not have to mint the re
 hand: give an agent `google_connect` and ask it to "connect my Gmail". It sends a Google link,
 you sign in and choose **Allow**, and the browser ends on a page that does not load
 (`http://localhost...`). That is expected: copy the whole address from the browser bar and send
-it back in the chat. Pepe trades it for the token and saves it, and never shows it. Or fill the
+it back in the chat. Pepe trades it for the token and saves it, and never shows it. While the OAuth app is External and in "Testing", add your Google account under **Test users** (OAuth consent screen, Audience), or Google refuses the approval with `access_denied`. Or fill the
 same fields in the plugin's Configure dialog, storing secrets as `${ENV_VAR}` references.
 
 One tool's full source, showing the pattern end to end:
