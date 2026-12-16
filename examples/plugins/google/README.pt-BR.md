@@ -16,6 +16,7 @@ Agenda e Gmail como ferramentas para o seu agente do Pepe: ele consulta e cria c
 | `gmail_spam` | Move para o spam (só como `malicious` ou `unrelated_advertising`) ou tira de lá |
 | `gmail_trash` | Manda para a lixeira ou restaura; não existe exclusão definitiva |
 | `gmail_claim` | Reserva um e-mail por um tempo, para duas execuções não trabalharem nele juntas |
+| `google_connect` | Conecta uma conta Google pela conversa: um link para aprovar, e o token é guardado |
 
 ## Como liberar com segurança
 
@@ -52,8 +53,10 @@ pepe agent add assistant --tools gcal_upcoming,gcal_create_event,gmail_search,gm
 
 1. Num projeto do Google Cloud, ative as APIs do Calendar e do Gmail.
 2. Crie um cliente OAuth do tipo "Desktop app".
-3. Faça o consentimento uma vez com os escopos `https://www.googleapis.com/auth/calendar` e `https://www.googleapis.com/auth/gmail.modify`.
-4. No painel, em Plugins, clique em Configurar e preencha o ID do cliente, o segredo e o refresh token. Também dá para usar as variáveis `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REFRESH_TOKEN`.
+3. No painel, em Plugins, clique em Configurar e preencha o ID do cliente e o segredo. Também dá para usar as variáveis `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
+4. Dê a ferramenta `google_connect` a um agente e peça "conecte meu Gmail". Ele manda um link do Google, você entra na conta e escolhe **Permitir**. O navegador termina numa página que não carrega (`http://localhost...`), e isso é esperado: copie o endereço inteiro da barra e mande de volta na conversa. O Pepe troca esse endereço pelo token e o guarda, sem mostrá-lo. Enquanto o app OAuth for externo e estiver em "Testing", inclua a sua conta Google em **Usuários de teste** (tela de consentimento OAuth, Público), senão o Google recusa a aprovação com `access_denied`.
+
+Se preferir fazer à mão, o consentimento usa os escopos `https://www.googleapis.com/auth/calendar` e `https://www.googleapis.com/auth/gmail.modify`, e o refresh token vai no mesmo diálogo de Configurar ou na variável `GOOGLE_REFRESH_TOKEN`. Para uma caixa nomeada, use o `google_connect` com a `account` dela.
 
 Quem já tem um refresh token válido do mesmo cliente OAuth, com esses escopos, pode continuar usando. Quem usava só o token de acesso precisa fazer o consentimento para obter um refresh token.
 

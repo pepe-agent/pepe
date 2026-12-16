@@ -423,7 +423,7 @@ O `manifest.json` de um pacote dá nome e descrição a ele e, o mais útil de t
   "name": "google",
   "version": "0.3.0",
   "description": "Google Workspace tools: read/create Calendar events and search, read, answer and organize Gmail, as agent tools.",
-  "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim"],
+  "provides": ["tool:gcal_upcoming", "tool:gcal_create_event", "tool:gmail_search", "tool:gmail_read", "tool:gmail_send", "tool:gmail_reply", "tool:gmail_organize", "tool:gmail_spam", "tool:gmail_trash", "tool:gmail_claim", "tool:google_connect"],
   "files": ["google.exs"],
   "config": [
     {"key": "client_id", "label": "OAuth client ID", "type": "text", "hint": "...apps.googleusercontent.com"},
@@ -535,6 +535,7 @@ end
 | `gmail_spam` | Move para o spam (só como `malicious` ou `unrelated_advertising`) ou tira de lá |
 | `gmail_trash` | Manda para a lixeira ou restaura; não existe exclusão definitiva |
 | `gmail_claim` | Reserva um e-mail por um tempo, para duas execuções não trabalharem nele juntas |
+| `google_connect` | Conecta uma conta Google pela conversa: um link para aprovar, e o token é guardado |
 
 Cada ação é uma ferramenta separada, para você liberar uma a uma. Ler e-mail ou agenda traz texto escrito por outra pessoa, então dali em diante aquela execução volta a pedir autorização para ferramentas já pré-aprovadas. Um agente que precisa agir sozinho sobre os e-mails recebidos precisa de `trust_untrusted_content`; deixando `gmail_spam` e `gmail_trash` fora do `auto_approve`, essas duas continuam esperando uma pessoa.
 
@@ -551,7 +552,7 @@ export GOOGLE_CLIENT_SECRET=...
 export GOOGLE_REFRESH_TOKEN=...
 ```
 
-Você consegue esses valores criando um cliente OAuth (do tipo "Desktop app") num projeto do Google Cloud, com as APIs de Calendar e Gmail habilitadas, depois de rodar o fluxo de consentimento uma vez para os escopos que você vai usar. Ou então preenche os mesmos campos direto no diálogo de Configurar do plugin, guardando os segredos como referências `${ENV_VAR}`.
+Você consegue esses valores criando um cliente OAuth (do tipo "Desktop app") num projeto do Google Cloud, com as APIs de Calendar e Gmail habilitadas, e preenchendo o ID e o segredo. O refresh token você não precisa gerar à mão: dê a ferramenta `google_connect` a um agente e peça "conecte meu Gmail". Ele manda um link do Google, você entra e escolhe **Permitir**, e o navegador termina numa página que não carrega (`http://localhost...`). Isso é esperado: copie o endereço inteiro da barra e mande de volta na conversa. O Pepe troca o endereço pelo token e o guarda, sem mostrá-lo. Enquanto o app OAuth for externo e estiver em "Testing", inclua a sua conta Google em **Usuários de teste** (tela de consentimento OAuth, Público), senão o Google recusa a aprovação com `access_denied`. Ou então preenche os mesmos campos direto no diálogo de Configurar do plugin, guardando os segredos como referências `${ENV_VAR}`.
 
 O código completo de uma dessas ferramentas, mostrando o padrão do começo ao fim:
 

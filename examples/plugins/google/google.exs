@@ -15,6 +15,10 @@
 # --refresh-token ...`), let an agent use them (`pepe plugin account google allow sales
 # AGENT`), and its tools take an `account`. Needs a Pepe with named plugin accounts.
 #
+# No need to mint the refresh token by hand: give an agent `google_connect`, it hands you a
+# Google link to approve and saves the token itself (only the OAuth client id and secret are
+# set up beforehand).
+#
 # The refresh token needs scopes for what you use, e.g.
 #   https://www.googleapis.com/auth/calendar
 #   https://www.googleapis.com/auth/gmail.modify
@@ -101,6 +105,189 @@ defmodule Pepe.Plugins.Google.Auth do
       v -> v
     end
   end
+end
+
+defmodule Pepe.Plugins.Google.Connect do
+  @moduledoc """
+  The consent flow, so nobody has to mint a refresh token by hand. `authorize_url/2` is the
+  link the person approves; Google then sends the browser to `http://localhost` with a one-time
+  `code` in the address (the page itself does not load, and that is fine). `code_from/1` takes
+  whatever the person pasted back, the whole address or the bare code, and `exchange/3` trades
+  it for the long-lived refresh token. The code is of no use without the client secret.
+  """
+
+  @auth_url "https://accounts.google.com/o/oauth2/v2/auth"
+  @token_url "https://oauth2.googleapis.com/token"
+  @redirect "http://localhost"
+  @scopes ["https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/gmail.modify"]
+
+  def authorize_url(client_id, account) do
+    query =
+      URI.encode_query(%{
+        "client_id" => client_id,
+        "redirect_uri" => @redirect,
+        "response_type" => "code",
+        "scope" => Enum.join(@scopes, " "),
+        "access_type" => "offline",
+        "prompt" => "consent",
+        "state" => account
+      })
+
+    @auth_url <> "?" <> query
+  end
+
+  @doc "The code in what the person pasted: the address Google sent the browser to, or the code itself."
+  def code_from(input) when is_binary(input) do
+    input = String.trim(input)
+
+    code =
+      case URI.parse(input) do
+        %URI{query: query} when is_binary(query) -> query |> URI.decode_query() |> Map.get("code")
+        _ -> nil
+      end
+
+    cond do
+      is_binary(code) and code != "" -> {:ok, code}
+      String.starts_with?(input, "4/") and not String.contains?(input, [" ", "&"]) -> {:ok, input}
+      input =~ "error=access_denied" -> {:error, "you did not approve it on Google's page; start again and choose Allow"}
+      true -> {:error, "no code in that: paste the whole address the browser ended on (it starts with http://localhost)"}
+    end
+  end
+
+  def code_from(_), do: {:error, "paste the address the browser ended on"}
+
+  # The services the person actually allowed: they can untick one on Google's page.
+  defp granted(body) do
+    scope = to_string(body["scope"])
+    [calendar: "calendar", gmail: "gmail"] |> Enum.filter(fn {_, word} -> scope =~ word end) |> Enum.map(&elem(&1, 0))
+  end
+
+  def exchange(client_id, client_secret, code) do
+    form = %{
+      "client_id" => client_id,
+      "client_secret" => client_secret,
+      "code" => code,
+      "grant_type" => "authorization_code",
+      "redirect_uri" => @redirect
+    }
+
+    case Req.post(@token_url, form: form, receive_timeout: 15_000) do
+      {:ok, %{status: 200, body: %{"refresh_token" => token} = body}} when is_binary(token) -> {:ok, token, granted(body)}
+      {:ok, %{status: 200}} -> {:error, "Google did not return a refresh token; start again so it asks for consent"}
+      {:ok, %{status: 400, body: %{"error" => "invalid_grant"}}} -> {:error, "that code was already used or expired; start again"}
+      {:ok, %{status: s, body: b}} -> {:error, "Google refused the code (#{s}): #{inspect(b)}"}
+      {:error, reason} -> {:error, "could not reach Google: #{inspect(reason)}"}
+    end
+  end
+end
+
+defmodule Pepe.Plugins.GoogleConnect do
+  @moduledoc "Connect a Google account from a conversation: a link to approve, then the token is saved."
+
+  @behaviour Pepe.Tools.Tool
+  import Pepe.Tools.Tool, only: [function: 3]
+  alias Pepe.Plugins.Google.Connect
+
+  @impl true
+  def name, do: "google_connect"
+
+  @impl true
+  def spec(ctx), do: Pepe.Plugins.Google.Accounts.add_to(spec(), ctx)
+
+  @impl true
+  def spec do
+    function(
+      "google_connect",
+      """
+      Connect a Google account (Gmail and Calendar) without handling any token. Two steps: \
+      `start` returns a Google link; give it to the person, they open it, sign in and choose \
+      Allow. Their browser then ends on a page that does not load (http://localhost...). That \
+      is expected: ask them to copy the whole address from the browser bar and send it to you, \
+      then call `finish` with it as `redirect_url`. The token is saved by Pepe and never shown. \
+      Needs the OAuth client id and secret already set in the plugin's settings.
+      """,
+      %{
+        "type" => "object",
+        "properties" => %{
+          "action" => %{"type" => "string", "enum" => ["start", "finish"]},
+          "redirect_url" => %{
+            "type" => "string",
+            "description" => "For finish: the address the browser ended on after Allow (or just the code in it)."
+          }
+        },
+        "required" => ["action"]
+      }
+    )
+  end
+
+  @impl true
+  def run(%{"action" => action} = args, ctx) do
+    with {:ok, account} <- Pepe.Plugins.Google.Accounts.resolve(args, ctx),
+         {:ok, client_id, client_secret} <- client(account) do
+      case action do
+        "start" -> {:ok, start_message(client_id, account)}
+        "finish" -> finish(args["redirect_url"], client_id, client_secret, account)
+        other -> {:error, "unknown action: #{other}"}
+      end
+    end
+  end
+
+  def run(_, _), do: {:error, "needs an `action`: start or finish"}
+
+  defp client(account) do
+    id = setting(account, "client_id", "GOOGLE_CLIENT_ID")
+    secret = setting(account, "client_secret", "GOOGLE_CLIENT_SECRET")
+
+    if id && secret,
+      do: {:ok, id, secret},
+      else:
+        {:error,
+         "the OAuth client id and secret are not set. Create a \"Desktop app\" OAuth client in " <>
+           "Google Cloud, enable the Gmail and Calendar APIs, and put both under Plugins, Configure, Google."}
+  end
+
+  defp setting("default", key, env), do: Pepe.Plugins.config("google", key) || env(env)
+  defp setting(account, key, env), do: Pepe.Plugins.account_config("google", account, key) || env(env)
+
+  defp env(key) do
+    case System.get_env(key) do
+      v when v in [nil, ""] -> nil
+      v -> v
+    end
+  end
+
+  defp start_message(client_id, account) do
+    "Give the person this link to open, sign in to the Google account and choose Allow:\n\n" <>
+      Connect.authorize_url(client_id, account) <>
+      "\n\nAfter Allow the browser ends on a page that fails to load (http://localhost...). " <>
+      "That is expected. Ask them to copy the whole address from the browser bar and send it " <>
+      "to you, then call google_connect finish with it as redirect_url."
+  end
+
+  defp finish(nil, _id, _secret, _account), do: {:error, "finish needs `redirect_url`: the address the browser ended on"}
+
+  defp finish(input, client_id, client_secret, account) do
+    with {:ok, code} <- Connect.code_from(input),
+         {:ok, token, services} <- Connect.exchange(client_id, client_secret, code),
+         :ok <- save(account, token) do
+      {:ok, connected_message(account, services)}
+    else
+      {:error, reason} when is_binary(reason) -> {:error, reason}
+      {:error, reason} -> {:error, "could not save the token: #{inspect(reason)}"}
+    end
+  end
+
+  defp connected_message(account, [_, _]), do: "Google connected for the #{account} account. Gmail and Calendar tools can be used now."
+
+  defp connected_message(account, services) do
+    {have, missing} = if services == [:gmail], do: {"Gmail", "Calendar"}, else: {"Calendar", "Gmail"}
+
+    "Google connected for the #{account} account, but only #{have} was allowed, so the #{missing} tools will fail. " <>
+      "To add #{missing}, run google_connect again and leave every box ticked on Google's page."
+  end
+
+  defp save("default", token), do: Pepe.Plugins.put_config("google", %{"refresh_token" => token})
+  defp save(account, token), do: Pepe.Plugins.Accounts.change("google", account, %{"refresh_token" => token})
 end
 
 defmodule Pepe.Plugins.Google.API do
