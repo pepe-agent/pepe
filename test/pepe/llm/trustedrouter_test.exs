@@ -22,6 +22,23 @@ defmodule Pepe.LLM.TrustedRouterTest do
     refute Map.has_key?(headers, "authorization")
   end
 
+  test "a key set as a custom header stays out of the model list request too" do
+    model = %Model{base_url: @base, headers: %{"Authorization" => "Bearer sk-tr-x", "X-Team" => "a"}}
+    {_url, headers} = LLM.models_request(model)
+
+    refute Enum.any?(Map.keys(headers), &(String.downcase(&1) == "authorization"))
+    assert headers["X-Team"] == "a"
+  end
+
+  test "the host is recognized in any letter case" do
+    model = %Model{base_url: "https://API.TrustedRouter.com/v1", api_key: "sk-tr-x"}
+    {url, headers} = LLM.models_request(model)
+
+    assert url =~ "output_modalities=text"
+    refute Map.has_key?(headers, "authorization")
+    assert LLM.headers(model)["x-title"] == "Pepe"
+  end
+
   test "other providers are still asked for their models with the key" do
     {url, headers} = LLM.models_request(%Model{base_url: "https://openrouter.ai/api/v1", api_key: "sk-or-x"})
 

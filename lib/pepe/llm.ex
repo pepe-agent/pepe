@@ -165,7 +165,8 @@ defmodule Pepe.LLM do
     url = String.trim_trailing(model.base_url, "/") <> "/models"
 
     if trustedrouter?(model) do
-      {url <> "?output_modalities=text&view=compact", Map.delete(headers(model), "authorization")}
+      headers = Map.reject(headers(model), fn {name, _} -> String.downcase(name) == "authorization" end)
+      {url <> "?output_modalities=text&view=compact", headers}
     else
       {url, headers(model)}
     end
@@ -205,7 +206,8 @@ defmodule Pepe.LLM do
     Map.merge(base, Model.resolved_headers(model))
   end
 
-  defp trustedrouter?(%Model{base_url: url}), do: URI.parse(to_string(url)).host == "api.trustedrouter.com"
+  defp trustedrouter?(%Model{base_url: url}),
+    do: String.downcase(URI.parse(to_string(url)).host || "") == "api.trustedrouter.com"
 
   defp build_body(%Model{} = model, messages, opts, stream?) do
     %{"model" => model.model, "messages" => with_images(messages, opts[:images])}
