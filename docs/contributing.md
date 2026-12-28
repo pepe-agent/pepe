@@ -50,8 +50,8 @@ I've been running Pepe day-to-day on a **single** setup: the ChatGPT/Codex OAuth
 *should* work unchanged, but I genuinely haven't verified it. If you can confirm (or
 break) any of the below, please open an issue with what you tried and what happened:
 
-- **Model providers** - API-key connections to OpenRouter, Groq, DeepSeek, Together,
-  Mistral, z.ai/GLM, Kimi/Moonshot, MiniMax, NovitaAI, and local runtimes (Ollama, LM
+- **Model providers** - API-key connections to OpenRouter, TrustedRouter, Groq, DeepSeek,
+  Together, Mistral, z.ai/GLM, Kimi/Moonshot, MiniMax, NovitaAI, and local runtimes (Ollama, LM
   Studio, vLLM, llama.cpp). Ideally both **streaming** and **tool-calling** on each.
 
 - **The Claude Pro/Max OAuth sign-in** - only the ChatGPT/Codex flow has been exercised.

@@ -57,7 +57,7 @@ It exposes those core capabilities several ways:
 | **CLI** | `mix pepe ...` | Create agents & model connections, run, serve |
 
 Everything talks to providers over the **OpenAI Chat Completions** protocol, so
-OpenAI, OpenRouter, Together, Groq, DeepSeek,
+OpenAI, OpenRouter, [TrustedRouter](https://trustedrouter.com?utm_source=pepe), Together, Groq, DeepSeek,
 Mistral, z.ai/GLM, Kimi/Moonshot, MiniMax, NovitaAI, Ollama, LM Studio, vLLM,
 llama.cpp and any other compatible endpoint work with zero code changes.
 

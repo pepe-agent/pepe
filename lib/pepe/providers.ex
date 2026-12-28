@@ -102,6 +102,13 @@ defmodule Pepe.Providers do
       auth: [%{key: "api", label: "API key", type: :api_key}]
     },
     %{
+      key: "trustedrouter",
+      label: "TrustedRouter",
+      base_url: "https://api.trustedrouter.com/v1",
+      env: "TRUSTEDROUTER_API_KEY",
+      auth: [%{key: "api", label: "API key", type: :api_key}]
+    },
+    %{
       key: "typesafe",
       label: "TypeSafe Jev (decisions only, not for chat)",
       base_url: "https://api.typesafe.ai/v1/systemone",
