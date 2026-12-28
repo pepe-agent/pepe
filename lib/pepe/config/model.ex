@@ -5,7 +5,7 @@ defmodule Pepe.Config.Model do
   few generation knobs.
 
   All providers that speak the OpenAI Chat Completions protocol work out of the
-  box: OpenAI, OpenRouter, Together, Groq, Mistral, DeepSeek, Ollama, LM Studio,
+  box: OpenAI, OpenRouter, TrustedRouter, Together, Groq, Mistral, DeepSeek, Ollama, LM Studio,
   vLLM, llama.cpp, Nous Portal, z.ai/GLM, Kimi/Moonshot, MiniMax, NovitaAI, ...
   """
 

@@ -5,6 +5,10 @@ All notable changes to this project are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **TrustedRouter is a known provider.** Pick it in the dashboard or run `pepe model add trustedrouter`: the address is filled in, the key comes from `TRUSTEDROUTER_API_KEY`, and the model list is read live.
+
 ## [0.26.1] - 2026-12-08
 
 ### Fixed

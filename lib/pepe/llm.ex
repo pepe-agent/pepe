@@ -139,9 +139,9 @@ defmodule Pepe.LLM do
   end
 
   defp models_endpoint(%Model{} = model) do
-    url = String.trim_trailing(model.base_url, "/") <> "/models"
+    {url, headers} = models_request(model)
 
-    case Req.get(url, headers: headers(model), receive_timeout: 30_000, retry: :transient) do
+    case Req.get(url, headers: headers, receive_timeout: 30_000, retry: :transient) do
       {:ok, %{status: status, body: %{"data" => data}}} when status in 200..299 ->
         ids = data |> Enum.map(&(&1["id"] || &1["name"])) |> Enum.reject(&is_nil/1) |> Enum.sort()
         {:ok, ids}
@@ -155,6 +155,19 @@ defmodule Pepe.LLM do
 
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  @doc false
+  # TrustedRouter's list is public and also holds image, audio and embedding models: ask for
+  # the ones that answer in text, and leave the key out.
+  def models_request(%Model{} = model) do
+    url = String.trim_trailing(model.base_url, "/") <> "/models"
+
+    if trustedrouter?(model) do
+      {url <> "?output_modalities=text&view=compact", Map.delete(headers(model), "authorization")}
+    else
+      {url, headers(model)}
     end
   end
 
@@ -177,8 +190,10 @@ defmodule Pepe.LLM do
   defp chat_url(%Model{base_url: base}),
     do: String.trim_trailing(base, "/") <> "/chat/completions"
 
-  defp headers(%Model{} = model) do
+  @doc false
+  def headers(%Model{} = model) do
     base = %{"content-type" => "application/json"}
+    base = if trustedrouter?(model), do: Map.put(base, "x-title", "Pepe"), else: base
 
     base =
       case Model.resolved_api_key(model) do
@@ -189,6 +204,8 @@ defmodule Pepe.LLM do
 
     Map.merge(base, Model.resolved_headers(model))
   end
+
+  defp trustedrouter?(%Model{base_url: url}), do: URI.parse(to_string(url)).host == "api.trustedrouter.com"
 
   defp build_body(%Model{} = model, messages, opts, stream?) do
     %{"model" => model.model, "messages" => with_images(messages, opts[:images])}
